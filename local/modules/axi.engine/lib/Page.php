@@ -37,10 +37,9 @@ class Page
 			$docType->setOwnerDocument($doc);
 			$doc->appendChild($docType);
 			$doc->loadHTML($content);
-			$nodesLogo = $doc->querySelectorAll('.header_wrap .logo');
-			foreach ($nodesLogo as $nodeLogo) {
-				$oldLogoHtml = trim($nodeLogo->getInnerHTML());
 
+			$nodesLogo = $doc->querySelectorAll('.header .logo');
+			foreach ($nodesLogo as $nodeLogo) {
 				$logoLink      = $nodeLogo->querySelector('a');
 				$linkInnerHtml = $logoLink->getInnerHtml();
 				$linkClass     = $logoLink->getClassName();
@@ -52,7 +51,7 @@ class Page
 				$nodeLogo->setInnerHtml('');
 				$nodeLogo->appendChild($logoSpan);
 
-				$content = str_replace($oldLogoHtml, $nodeLogo->getInnerHTML(), $content);
+				$content = $doc->saveHTML();
 			}
 		}
 	}

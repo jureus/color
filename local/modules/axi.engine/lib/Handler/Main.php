@@ -52,7 +52,7 @@ class Main
 		}
 
 		// For ASPRO example
-		// Page::removeLogoLinkOnMainPage($content);
+		 Page::removeLogoLinkOnMainPage($content);
 		// Page::replaceformLicenceLink($content);
 	}
 
