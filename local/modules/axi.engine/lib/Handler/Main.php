@@ -19,7 +19,7 @@ class Main
 	public static function OnBeforeProlog(): void
 	{
 		// For ASPRO example
-		// Page::addCustomMeta();
+		 Page::addCustomMeta();
 	}
 
 	public static function OnEpilog(): void

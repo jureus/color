@@ -20,7 +20,6 @@ class Page
 	{
 		$assets = Asset::getInstance();
 		$assets->addString('<meta http-equiv="X-UA-Compatible" content="IE=edge"/>');
-		$assets->addString('<meta name="SKYPE_TOOLBAR" content="SKYPE_TOOLBAR_PARSER_COMPATIBLE"/>');
 		$assets->addString('<meta name="format-detection" content="telephone=no"/>');
 		$assets->addString('<meta name="author" content="web-studio «AXI»"/>');
 		$assets->addString('<meta name="cmsmagazine" content="3409e31470885128bfae3a42b9f15a2b"/>');
