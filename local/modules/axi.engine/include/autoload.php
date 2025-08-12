@@ -81,6 +81,7 @@ foreach ($arMixJsConfig as $ext => $arRel) {
 
 //Bitrix\Main\UI\Extension::load(['axi.core']);
 
+CJSCore::Init(["jquery3"]);
 \Axi\App::getInstance();
 \Axi\Seo\Redirect::autorun();
 \Axi\Security::autorun();
