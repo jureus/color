@@ -1,0 +1,15 @@
+@import "@scss/mixins/base";
+
+.axi-copyright {
+    color: $white;
+    transition: color .25s ease;
+
+    &:hover {
+        color: $black;
+    }
+
+    svg {
+        width: 67px;
+        height: 41px;
+    }
+}
