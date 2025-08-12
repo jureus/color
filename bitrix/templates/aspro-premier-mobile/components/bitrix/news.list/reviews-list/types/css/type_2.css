@@ -1,0 +1,15 @@
+@media screen and (min-width: 768px) {
+  .swiper:not(.swiper-initialized) .review {
+    margin-right: var(--theme-items-gap);
+  }
+
+  .review--items-2,
+  .review--items-3 {
+    width: calc(50% - var(--theme-items-gap) / 2);
+  }
+}
+@media screen and (min-width: 992px) {
+  .review--items-3 {
+    width: calc(33% - var(--theme-items-gap) / 3);
+  }
+}

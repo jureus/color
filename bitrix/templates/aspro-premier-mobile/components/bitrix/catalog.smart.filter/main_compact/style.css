@@ -1,0 +1,7 @@
+#mobilefilter .filter-panel__sort {
+  display: none;
+}
+.filter-compact-block {
+  height: 100%;
+  height: calc(100% - env(safe-area-inset-bottom, 50px));
+}

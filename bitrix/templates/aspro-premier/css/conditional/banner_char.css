@@ -1,0 +1,20 @@
+.banner-char img {
+	object-fit: cover;
+	aspect-ratio: 1 / 1;
+	display: block;
+	height: 100%;
+	width: 100%;
+
+	mix-blend-mode: normal;
+}
+
+.banner-char.banner-char--v3 .grid-list__item:nth-child(3n+1) img {
+	aspect-ratio: 16 / 9;
+}
+
+@media(min-width: 601px) {
+	.banner-char.banner-char--v3 .grid-list__item:nth-child(3n+1) {
+		grid-column-start: 1;
+		grid-column-end: 3;
+	}
+}

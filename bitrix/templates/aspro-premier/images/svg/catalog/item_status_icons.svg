@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="hidden">
+    <symbol viewBox="0 0 13 12" fill="none" xmlns="http://www.w3.org/2000/svg" id="instock">
+        <rect x="1.5" y="1" width="10" height="10" rx="4" fill="#32CB41" stroke="#32CB41" stroke-width="2"/>
+        <path d="M3.30469 5.80469L5.51172 8.20312L9.70312 3.80469" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol width="13" height="12" viewBox="0 0 13 12" fill="none" xmlns="http://www.w3.org/2000/svg" id="nostock">
+        <rect x="1.25" y="1" width="10" height="10" rx="4" fill="#FF4F64" stroke="#FF4F64" stroke-width="2"/>
+        <path d="M4.05371 8.19629L8.44629 3.80371" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8.44629 8.19629L4.05371 3.80371" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" id="instock_lg">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M7 0C3.13401 0 0 3.13401 0 7V9C0 12.866 3.13401 16 7 16H9C12.866 16 16 12.866 16 9V7C16 3.13401 12.866 0 9 0H7Z" fill="#32CB41"/>
+        <path d="M11.7071 6.70711C12.0976 6.31658 12.0976 5.68342 11.7071 5.29289C11.3166 4.90237 10.6834 4.90237 10.2929 5.29289L7 8.58579L5.70711 7.29289C5.31658 6.90237 4.68342 6.90237 4.29289 7.29289C3.90237 7.68342 3.90237 8.31658 4.29289 8.70711L6.29289 10.7071C6.68342 11.0976 7.31658 11.0976 7.70711 10.7071L11.7071 6.70711Z" fill="white"/>
+    </symbol>
+    <symbol width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" id="nostock_lg">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M0 7C0 3.13401 3.13401 0 7 0H9C12.866 0 16 3.13401 16 7V9C16 12.866 12.866 16 9 16H7C3.13401 16 0 12.866 0 9V7Z" fill="#FF4F64"/>
+        <path d="M10.7071 5.29289C11.0976 5.68342 11.0976 6.31658 10.7071 6.70711L9.41421 8L10.7071 9.29289C11.0976 9.68342 11.0976 10.3166 10.7071 10.7071C10.3166 11.0976 9.68342 11.0976 9.29289 10.7071L8 9.41421L6.70711 10.7071C6.31658 11.0976 5.68342 11.0976 5.29289 10.7071C4.90237 10.3166 4.90237 9.68342 5.29289 9.29289L6.58579 8L5.29289 6.70711C4.90237 6.31658 4.90237 5.68342 5.29289 5.29289C5.68342 4.90237 6.31658 4.90237 6.70711 5.29289L8 6.58579L9.29289 5.29289C9.68342 4.90237 10.3166 4.90237 10.7071 5.29289Z" fill="white"/>
+    </symbol>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="hidden">
+    <symbol width="12" height="12" viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" id="table">
+        <path d="M11 1H9V3H11V1Z"/>
+        <path d="M1 5H3V7H1V5Z"/>
+        <path d="M1 9H3V11H1V9Z"/>
+        <path d="M5 1H7V3H5V1Z"/>
+        <path d="M3 1H1V3H3V1Z"/>
+        <path d="M9 5H11V7H9V5Z"/>
+        <path d="M11 9H9V11H11V9Z"/>
+        <path d="M5 9H7V11H5V9Z"/>
+        <path d="M7 5H5V7H7V5Z"/>
+    </symbol>
+    <symbol width="12" height="12" viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" id="list">
+        <path d="M3 1H1V3H3V1Z"/>
+        <path d="M11 1H5V3H11V1Z"/>
+        <path d="M3 5H1V7H3V5Z"/>
+        <path d="M11 5H5V7H11V5Z"/>
+        <path d="M1 9H3V11H1V9Z"/>
+        <path d="M5 9H11V11H5V9Z"/>
+    </symbol>
+    <svg width="12" height="12" viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" id="price">
+        <path d="M11 1H1V2H11V1Z"/>
+        <path d="M11 4H1V5H11V4Z"/>
+        <path d="M1 7H11V8H1V7Z"/>
+        <path d="M11 10H1V11H11V10Z"/>
+    </svg>
+    <symbol width="12" height="12" viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" id="tile">
+        <rect x="1" y="1" width="4" height="4"/>
+        <rect x="1" y="7" width="4" height="4"/>
+        <rect x="7" y="1" width="4" height="4"/>
+        <rect x="7" y="7" width="4" height="4"/>
+    </symbol>
+
+</svg>

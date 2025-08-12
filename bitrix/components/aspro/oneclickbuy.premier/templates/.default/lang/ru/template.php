@@ -1,0 +1,20 @@
+<?
+$MESS['CAPTION_FIO'] = 'Ваше имя';
+$MESS['CAPTION_PHONE'] = 'Контактный телефон';
+$MESS['CAPTION_COMMENT'] = 'Комментарий к заказу';
+$MESS['CAPTION_EMAIL'] = 'E-mail';
+$MESS['CAPTION_SKU_SELECT'] = 'Свойства товара';
+$MESS['FORM_HEADER_CAPTION'] = 'Купить в 1 клик';
+$MESS['DELIVERY_NOTE_TITLE'] = 'Стоимость доставки'; // текст о стоимости доставки меняется в файле #SITE_DIR#include/oneclick_delivery_text.php
+$MESS['CAPTCHA_LABEL'] = 'Введите текст с картинки';
+$MESS['ADD_BTN'] = 'Добавить';
+$MESS['REMOVE_FILE'] = 'Отменить выбор файла';
+$MESS['ONE_CLICK_BUY_SMS_SENDED_TITLE'] = 'Введите код из СМС';
+$MESS['ONE_CLICK_SMS_CODE_LABEL'] = 'Код подтверждения из СМС';
+$MESS['ONE_CLICK_SMS_SEND'] = 'Отправить';
+$MESS['ONE_CLICK_REQUEST_ERROR'] = 'Ошибка запроса';
+$MESS['ORDER_SUCCESS'] = 'Спасибо за заказ!';
+$MESS['ORDER_ERROR'] = 'Ошибка!';
+$MESS['ONE_CLICK_SUCCESS'] = 'Ваш заказ <b>№#ORDER_ID#</b><br />Наш менеджер свяжется с вами в ближайшее время.';
+$MESS['ORDER_BUTTON_CAPTION'] = 'Отправить';
+$MESS['ONE_CLICK_CLOSE'] = 'Закрыть';

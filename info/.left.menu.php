@@ -1,0 +1,32 @@
+<?
+$aMenuLinks = Array(
+	Array(
+		"Реквизиты", 
+		SITE_DIR."/info/requisites/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
+		"Магазины", 
+		SITE_DIR."/contacts/stores/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
+		"Проекты", 
+		SITE_DIR."/projects/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
+		"Возможности", 
+		SITE_DIR."/info/more/", 
+		Array(), 
+		Array(), 
+		"" 
+	)
+);
+?>

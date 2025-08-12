@@ -1,0 +1,44 @@
+/* dropdown-product top */
+@media(min-width: 992px){
+  .header-compare:hover .product-dropdown-hover-block,
+  .header-favorite:hover .product-dropdown-hover-block,
+  .header-cart:hover .basket-dropdown {
+    opacity: 1;
+    visibility: visible;
+    z-index: 110;
+  }
+}
+
+/*dropdown-product top*/
+.dropdown-product__items{
+  max-height: 340px;
+}
+.dropdown-product__item-image {
+  width: 64px;
+  height: 64px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+}
+.dropdown-product__item-remove .svg{
+  transition: opacity 0.1s ease;
+  opacity: 0.35;
+}
+.dropdown-product__item-remove:hover .svg{
+  opacity: 1;
+}
+.dropdown-product__item-remove{
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+.dropdown-product__item:hover .dropdown-product__item-remove{
+  visibility: visible;
+  opacity: 1;
+}
+/* */
+
+/* BASKET TOP */
+.basket .basket-dropdown{
+  display: block;
+}

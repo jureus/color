@@ -1,0 +1,24 @@
+<?
+$MESS['PARAMETER_IBLOCK_ID'] = "Information Block ID";
+$MESS['PARAMETER_ELEMENT_ID'] = "Product ID";
+$MESS['PARAMETER_ELEMENT_QUANTITY'] = 'Item Quantity';
+$MESS['PARAMETER_SEF_FOLDER'] = "CNC directory (relative to site root)";
+$MESS['PARAMETER_OPTIONS_FROM_MODULE'] = 'Use option values ??from module settings';
+$MESS['PARAMETER_PROPERTIES'] = "Form fields";
+$MESS['PARAMETER_REQUIRED'] = "Required fields";
+$MESS['PARAMETER_DEFAULT_PERSON_TYPE'] = 'Payer type';
+$MESS['PARAMETER_DEFAULT_DELIVERY'] = 'Delivery Method';
+$MESS['PARAMETER_DEFAULT_PAYMENT'] = "Payment Method";
+$MESS['PARAMETER_DEFAULT_CURRENCY'] = "Currency";
+$MESS['PARAMETER_SHOW_LICENCE'] = 'Information about the processing of personal data';
+$MESS['PARAMETER_SHOW_OFFER'] = "Does your online store operate under a public offer?";
+$MESS['PARAMETER_SHOW_DELIVERY_NOTE'] = 'Show shipping cost text';
+$MESS['PARAMETER_USE_SKU'] = 'Use Product Offerings (SKU)';
+$MESS['PARAMETER_SKU_PROPERTIES_CODES'] = 'Product offer properties displayed in description bar';
+$MESS['PARAMETER_SKU_COUNT'] = 'Number of product offerings displayed';
+$MESS['PARAMETER_PRICE_ID'] = "price ID";
+$MESS['FIELD_OPTION_USER_NAME'] = "Name";
+$MESS['FIELD_OPTION_EMAIL'] = "Email";
+$MESS['FIELD_OPTION_PHONE'] = "Phone";
+$MESS['NOT_SET'] = 'Don\'t specify';
+$MESS['BASE_PRICE'] = "Base Price";

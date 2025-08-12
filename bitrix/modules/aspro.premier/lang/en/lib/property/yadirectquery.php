@@ -1,0 +1,33 @@
+<?
+$MESS['YADIRECTQUERY_PROP_PREMIER_TITLE'] = 'Aspro: Premier. Search query with Yandex.Direct operators';
+
+$MESS['YADIRECTQUERY_PROP_NOTE'] = 'To more accurately formulate the key phrase in the request template, you can use the operators <a href="https://yandex.ru/support/direct/keywords/symbols-and-operators.html" target=" _blank">Yandex.Direct.</a>';
+$MESS['YADIRECTQUERY_EXPLANATION_BTN_TITLE'] = 'Show explanation';
+$MESS['YADIRECTQUERY_EXPLANATION_BTN_NAME'] = 'Expand template conditions';
+$MESS['YADIRECTQUERY_EXPLANATION_EXAMPLE_NOTE'] = 'Example query:';
+$MESS['YADIRECTQUERY_EXPLANATION_EXAMPLE_ERROR_NOTE'] = 'This search query template contains errors.';
+$MESS['YADIRECTQUERY_EXPLANATION_EXAMPLE_TMP_NOTE'] = 'An explanation of the search query template will be displayed as you type.';
+$MESS['YADIRECTQUERY_EXPLANATION_WORD0'] = 'words';
+$MESS['YADIRECTQUERY_EXPLANATION_WORD1'] = 'word';
+$MESS['YADIRECTQUERY_EXPLANATION_WORD2'] = 'words';
+$MESS['YADIRECTQUERY_EXPLANATION_SHOW'] = 'Display landing page for search query';
+$MESS['YADIRECTQUERY_EXPLANATION_SHOW_'] = 'Display landing page for';
+$MESS['YADIRECTQUERY_EXPLANATION_FOR'] = 'for which';
+$MESS['YADIRECTQUERY_EXPLANATION_ANY'] = 'any';
+$MESS['YADIRECTQUERY_EXPLANATION_QUERY'] = 'search query';
+$MESS['YADIRECTQUERY_EXPLANATION_ALL_COND'] = 'all conditions are met';
+$MESS['YADIRECTQUERY_EXPLANATION_ONE_COND'] = 'condition met';
+$MESS['YADIRECTQUERY_EXPLANATION_CONTAINS'] = 'contains';
+$MESS['YADIRECTQUERY_EXPLANATION_CONTAINS_WORD'] = 'contains a word';
+$MESS['YADIRECTQUERY_EXPLANATION_CONTAINS_EQUAL'] = 'no more, no less';
+$MESS['YADIRECTQUERY_EXPLANATION_CONTAINS_MINIMAL'] = 'more is possible, but not less';
+$MESS['YADIRECTQUERY_EXPLANATION_EQUAL'] = 'exactly';
+$MESS['YADIRECTQUERY_EXPLANATION_MINIMAL'] = 'minimum';
+$MESS['YADIRECTQUERY_EXPLANATION_FIX_WORD'] = 'fixed word form';
+$MESS['YADIRECTQUERY_EXPLANATION_ALL_WORD'] = 'all word forms from the stem';
+$MESS['YADIRECTQUERY_EXPLANATION_LOGIC_AND'] = 'AND';
+$MESS['YADIRECTQUERY_EXPLANATION_LOGIC_OR'] = 'OR';
+$MESS['YADIRECTQUERY_EXPLANATION_LOGIC_NOT'] = 'NOT';
+$MESS['YADIRECTQUERY_EXPLANATION_CONTAINS_ORDER'] = 'contains the following substrings with';
+$MESS['YADIRECTQUERY_EXPLANATION_FIX_ORDER'] = 'fixed order';
+$MESS['YADIRECTQUERY_EXPLANATION_NO_MOVE'] = 'rearranging words is not allowed';

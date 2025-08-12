@@ -1,0 +1,28 @@
+.faq-accordion__wrapper.item-accordion-wrapper {
+  padding-bottom: 0;
+}
+
+.faq-accordion__preview-text {
+  margin-top: 0px;
+}
+
+.faq-accordion__detail-text p:last-child {
+  margin-bottom: 0px;
+}
+
+.faq-accordion__detail-text b,
+.faq-accordion__detail-text strong {
+  font-weight: bold;
+  font-size: 1.06667em;
+  line-height: calc(1em + 7px);
+  color: var(--white_text_black);
+}
+
+.faq-accordion__btn-wrapper {
+  margin-top: 25px;
+}
+
+.order-info-block .question-title {
+  margin-bottom: 19px;
+  color: var(--white_text_black);
+}

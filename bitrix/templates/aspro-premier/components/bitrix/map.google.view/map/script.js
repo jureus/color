@@ -1,0 +1,1 @@
+BX.Aspro.Loader.addExt('map');

@@ -1,0 +1,16 @@
+.relative {
+  position: relative;
+}
+.absolute {
+  position: absolute;
+}
+.static {
+  position: static;
+}
+
+.offset--top-right {
+  --right-offset: 0px;
+  top: var(--top-offset);
+  --top-offset: 0px;
+  right: var(--right-offset);
+}

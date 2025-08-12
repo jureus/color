@@ -1,0 +1,4 @@
+<?
+$MESS['ASPRO_PHOTOTAGS_ITEM_NAME'] = 'Aspro: Tags on photos (item)';
+$MESS['ASPRO_PHOTOTAGS_ITEM_DESCRIPTION'] = '';
+$MESS['ASPRO_PHOTOTAGS_ITEM_ASPRO'] = 'Aspro';

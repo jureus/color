@@ -1,0 +1,1 @@
+<a class="dark_link" href="<?=SITE_DIR?>include/offer_detail.php">Оферта</a>

@@ -1,0 +1,82 @@
+<?php
+
+$MESS['AS_MAPPING_SETUP'] = 'Настройка сопоставлений';
+$MESS['AS_MAPPING_SETUP_TAB_1'] = 'Разделы и свойства';
+$MESS['AS_MAPPING_SETUP_TAB_1_TITLE'] = 'Сопоставление разделов и свойств';
+$MESS['AS_MAPPING_SETUP_TAB_2'] = 'Склады';
+$MESS['AS_MAPPING_SETUP_TAB_2_TITLE'] = 'Сопоставление складов';
+$MESS['AS_SECTION_IN_BX'] = 'Разделы в каталоге';
+$MESS['AS_SECTION_IN_WB'] = 'Разделы в Wildberries';
+$MESS['AS_PROPERTIES'] = 'свойства';
+$MESS['AS_OPEN'] = 'показать';
+$MESS['AS_HIDE'] = 'спрятать';
+$MESS['AS_ONLY_REQUIRED'] = 'показать только обязательные';
+$MESS['AS_PROPERTY_IN_WB'] = 'Свойства в Wildberries';
+$MESS['AS_PROPERTY_IN_BX'] = 'Свойства в Каталоге';
+$MESS['AS_OR'] = 'или';
+$MESS['AS_LOADING'] = 'Загрузка ...';
+$MESS['AS_EMPTY_STORES'] = 'Нет складов для сопоставлений';
+$MESS['AS_CHOOSE_A_SECTION'] = 'Выберите раздел Wildberries';
+$MESS['AS_SELECT_GROUP_PRICES'] = 'Цены';
+$MESS['AS_SELECT_GROUP_PROPERTIES'] = 'Свойства';
+$MESS['AS_SELECT_NAME'] = 'Название';
+$MESS['AS_SELECT_PREVIEW_TEXT'] = 'Описание для анонса';
+$MESS['AS_SELECT_DETAIL_TEXT'] = 'Детальное описание';
+$MESS['AS_SELECT_DETAIL_PICTURE'] = 'Детальная картинка';
+$MESS['AS_SELECT_PREVIEW_PICTURE'] = 'Картинка для анонса';
+$MESS['AS_SELECT_IBLOCK'] = 'Выберите инфоблок для загрузки';
+$MESS['AS_MAPPING_SECTIONS_AND_PROPERTIES'] = 'Сопоставление разделов и свойств';
+$MESS['AS_STORE_BX'] = 'Склады';
+$MESS['AS_STORE_WB'] = 'Склады в Wildberries';
+$MESS['AS_UPLOAD_PRICES'] = 'Выгружать цены';
+$MESS['AS_UPLOAD_STORES'] = 'Выгружать остатки';
+$MESS['AS_UPLOAD_PRODUCTS'] = 'Выгружать товары';
+$MESS['AS_ERROR_REQUIRED_SECTION'] = 'Обязательное поле "Раздел" не выбран в сопоставлении';
+$MESS['AS_ERROR_REQUIRED_COUNTRY'] = 'Обязательное поле "Страна" не заполнено';
+$MESS['AS_ERROR_REQUIRED_BARCODE'] = 'Обязательное поле "Штрихкод" не заполнено';
+$MESS['AS_ERROR_REQUIRED_ARTICLE'] = 'Обязательное поле "Артикул" не заполнено';
+$MESS['AS_ERROR_REQUIRED'] = 'Обязательное поле "#CODE#" не заполнено';
+$MESS['AS_FORM_LABEL_WB_ID'] = 'WB: ID карточки (<b>id</b>)';
+$MESS['AS_FORM_LABEL_WB_IMT_ID'] = 'WB: ID созданной карточки(<b>imtId</b>)';
+$MESS['AS_FORM_LABEL_WB_NM_ID'] = 'WB: ID номенклатуры (<b>nmId</b>)';
+$MESS['AS_FORM_LABEL_WB_CHRT_ID'] = 'WB: ID варианта (<b>chrtId</b>)';
+$MESS['AS_FORM_LABEL_WB_STATUS'] = 'WB: Статус синхронизации';
+
+$MESS['AS_STATUS_VALUE_1'] = 'Успешно отправлен';
+$MESS['AS_STATUS_VALUE_2'] = 'Не отправлен, есть ошибки';
+$MESS['AS_STATUS_VALUE_3'] = 'Отправлен, есть предупреждения';
+
+$MESS['AS_FORM_LABEL_WB_BARCODE'] = 'WB: Штрих-код номенклатуры';
+$MESS['AS_FORM_LABEL_WB_ERROR_TEXT'] = 'WB: Текст с ошибками';
+$MESS['AS_SETTING_TAB'] = 'Настройки';
+$MESS['AS_SETTING_TAB_TITLE'] = 'Настройка параметров';
+$MESS['AS_FORM_LABEL_API_KEY'] = 'API Key';
+$MESS['AS_LINK_API_KEY_INFO'] = 'где получить?';
+$MESS['AS_MESSAGE_MISSING_SYSTEM_PROPERTIES_1'] = '<strong>В инфоблоке отсутствуют свойства которые участвуют в процессе экспорта</strong>';
+$MESS['AS_MESSAGE_MISSING_SYSTEM_PROPERTIES_2'] = 'Нажмите кнопку "<strong>Сохранить</strong>" и откройте текущее окно еще раз. <br/><br/> В инфоблоке будут созданы следующие свойства: ';
+$MESS['AS_CREATE_SYSTEM_PROPERTIES'] = 'Создать свойства';
+$MESS['AS_SELECT_WEIGHT'] = 'Вес (г)';
+$MESS['AS_SELECT_WIDTH'] = 'Ширина (мм)';
+$MESS['AS_SELECT_HEIGHT'] = 'Высота (мм)';
+$MESS['AS_SELECT_LENGTH'] = 'Длина (мм)';
+$MESS['AS_SELECT_WEIGHT_KG'] = 'Вес (кг)';
+$MESS['AS_SELECT_WIDTH_CM'] = 'Ширина (см)';
+$MESS['AS_SELECT_HEIGHT_CM'] = 'Высота (см)';
+$MESS['AS_SELECT_LENGTH_CM'] = 'Длина (см)';
+$MESS['AS_UPLOAD_IMAGES'] = 'Выгружать картинки';
+$MESS['CET_PROFILE_LOG_PATH'] = 'Директория логов профиля';
+$MESS['AS_FORM_LABEL_LOG_TIME'] = 'Время хранения логов (дней)';
+
+$MESS['AS_SELECT2_TOO_SHORT_3'] = 'Введите минимум 3 символа';
+$MESS['AS_SELECT2_TOO_SHORT_2'] = 'Введите минимум 2 символа';
+$MESS['AS_SELECT2_TOO_SHORT_1'] = 'Введите минимум 1 символ';
+$MESS['AS_SELECT2_SEARCHING'] = 'Поиск';
+$MESS['AS_SELECT2_ERROR_LOADING'] = 'Список пуст';
+
+$MESS['MATCHING_PROPERTY_VALUES'] = 'Настроить соответствие значений свойства. Тип в Wildberries: ';
+$MESS['SYNC_PROPERTY_VALUES'] = 'Синхронизировать значения свойства из Wildberries в Bitrix';
+$MESS['AS_UPLOAD_IMAGES_TIP'] = 'Требования к изображениям: - максимум изображений для одного товара (номенклатуры) — 30; - минимальное разрешение – 700 x 900 пикселей; - максимальный размер — 32 Мб; - минимальное качество — 65%; - форматы — JPG, PNG, BMP, GIF (статичные), WebP.';
+$MESS['AS_UPLOAD_PRICES_TIP'] = 'Для выгрузки измененных цен требуется созданная карточка товара на маркетплейсе. Она создается, если у товара выгружено изображение и первоначальная цена.';
+$MESS['AS_UPLOAD_STORES_TIP'] = 'Для выгрузки остатков требуется созданная карточка товара на маркетплейсе. Она создается, если у товара выгружено изображение и цена.';
+
+$MESS['ERROR_UNAUTHORIZED'] = 'Ошибка авторизации. Проверьте актуальность <a href="/bitrix/admin/aspro/premier/mp_wildberries.php" target="_blank">API ключа</a>';

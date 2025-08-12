@@ -1,0 +1,24 @@
+<?
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TITLE'] = '#ELEMENT_NAME# - Редактировать метки на фото';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_LEGEND_EMPTY'] = '- пустая метка';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_LEGEND_FILLED'] = '- метка с товаром';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_LEGEND'] = 'Чтобы поставить метку, сделайте двойной клик мышью в нужной части картинки. <br />Чтобы привязать товар к метке или удалить метку, кликните на нее один раз. <br />Для изменения положения метки захватите ее курсором мыши и перетащите в нужное место картинки.';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_LEGEND_ADD'] = 'Двойной клик - добавить метку';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_EMPTY_SELECTED_FIELDS'] = 'В настройках свойства укажите поля и свойства для изображений с метками';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_EMPTY_PHOTOS'] = 'Загрузите изображения в следующие поля и свойства:';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_PRESETS'] = 'Вид отображения';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_PRODUCT_TITLE'] = 'Выберите товар под меткой';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_PRODUCT_FILLED'] = 'Название товара [ID]';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_PRODUCT_EMPTY'] = 'Товар не выбран';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_PRODUCT_NONAME'] = 'Без названия';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ALERT_ERROR_TITLE'] = 'Ошибка';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ONCLOSE_NEED_SAVE_TITLE'] = 'Есть несохраненные данные';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ONCLOSE_NEED_SAVE_MESSAGE'] = 'Внесенные изменения не сохранятся';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ONCLOSE_NEED_SAVE_BUTTON_OK'] = 'Не сохранять';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_MENU_EDIT_PRODUCT'] = 'Выбрать товар';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_MENU_CHANGE_PRODUCT'] = 'Изменить товар';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_MENU_DELETE_PRODUCT'] = 'Удалить товар';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_MENU_DELETE_TAG'] = 'Удалить метку';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ONTAGDELETE_MESSAGE'] = 'Подтвердите удаление метки с изображения';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ONTAGDELETE_TITLE'] = 'Удалить?';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ONTAGDELETE_BUTTON_OK'] = 'Удалить';

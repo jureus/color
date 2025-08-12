@@ -1,0 +1,4 @@
+<?
+$MESS["ASPRO_PREMIER_MOBILE_TEMPLATE_DESCRIPTION_NAME"] = "Mobile template (Аспро: Premier)";
+$MESS["ASPRO_PREMIER_MOBILE_TEMPLATE_DESCRIPTION_DESC"] = "Mobile template";
+?>

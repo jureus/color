@@ -1,0 +1,4 @@
+<?
+$MESS['ASPRO_PHOTOTAGS_EDITOR_NAME'] = 'Аспро: Метки на фото (редактор)';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_DESCRIPTION'] = '';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ASPRO'] = 'Аспро';

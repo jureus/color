@@ -1,0 +1,17 @@
+/* regions name */
+.regions__chooser {
+	display: flex;
+	align-items: center;
+}
+.regions__name {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 170px;
+}
+
+
+/* dropdown */
+.region_wrapper .dropdown-menu-wrapper .dropdown-menu-inner {
+	max-height: 300px;
+}

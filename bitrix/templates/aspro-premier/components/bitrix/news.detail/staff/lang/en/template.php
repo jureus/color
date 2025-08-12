@@ -1,0 +1,3 @@
+<?php
+$MESS['STAFF_DETAIL__LABEL__POST'] = 'Post';
+$MESS['STAFF_DETAIL__BTN__FEEDBACK'] = 'Feedback';

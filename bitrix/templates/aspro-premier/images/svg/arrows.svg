@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="hidden">   
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 5" id="right-7-5">
+        <path d="M-2.18874e-08 4.49927L-1.9667e-07 0.500725C-2.14687e-07 0.0885367 0.513827 -0.14647 0.873321 0.101273L3.78241 2.10621C4.07302 2.3065 4.07243 2.70635 3.78123 2.90592L0.872131 4.89953C0.512454 5.14603 -3.89741e-09 4.91084 -2.18874e-08 4.49927Z" />
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 5" width="7" height="5" id="down-7-5">
+        <path d="M5.55157 0.0181274H1.45448C1.05285 0.0181274 0.815132 0.46773 1.04127 0.799648L3.08402 3.79799C3.28217 4.08883 3.71079 4.08939 3.90971 3.79907L5.96405 0.800736C6.19139 0.468921 5.9538 0.0181274 5.55157 0.0181274Z" />
+    </symbol>
+    <symbol width="16" height="17" viewBox="0 0 16 17" fill="none" xmlns="http://www.w3.org/2000/svg" id="left-16-17">
+        <path d="M6 3.42627L2 8.42627M2 8.42627L6 13.4263M2 8.42627H14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" id="right-16-16">
+        <path d="M10 3L14 8M14 8L10 13M14 8H2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- pointer arrows -->
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 12" fill="none" id="right-pointer">
+        <path d="M9 1L13 6M13 6L9 11M13 6H1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 14" fill="none" id="left-pointer">
+        <path d="M6 1L1 7M1 7L6 13M1 7H15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+
+
+    <!-- dropdown arrows -->
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 5" id="right">
+        <path d="M2.98043e-07 5L3 2.50006L0 3.57746e-08L2.98043e-07 5Z" />
+    </symbol>
+
+    <symbol xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 5 3" id="down">
+        <path d="M0.0332029 5.1656e-07L2.53314 3L5.0332 4.76837e-07L0.0332029 5.1656e-07Z" />
+    </symbol>
+
+
+    <!-- hollow arrows -->
+    <!-- todo: replace with hollow -->
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 12" fill="none" id="left-7-12">
+        <path d="M6 1L1 6L6 11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 12" fill="none" id="right-7-12">
+        <path d="M1 1L6 6L1 11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <!-- endtodo -->
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 12" fill="none" id="left-hollow">
+        <path d="M5 1L1 6L5 11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 12" fill="none" id="right-hollow">
+        <path d="M1 1L5 6L1 11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 5" fill="none" id="down-hollow">
+        <path d="M7 1L4 4L1 1" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" id="up-lg">
+        <path d="M14 10L8 5L2 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" id="down-lg">
+        <path d="M14 6L8 11L2 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+
+    <symbol width="16" height="16" fill="none" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" id="down-big">
+        <path d="M12 6L8 10L4 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" id="right-big">
+        <path d="M6 4L9 8L6 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" id="left-big">
+        <path d="M9 4L6 8L9 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol width="4" height="8" viewBox="0 0 4 8" fill="none" xmlns="http://www.w3.org/2000/svg" id="left-small">
+        <path d="M3 1L1 4L3 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" id="similar">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M5 0C5.55228 0 6 0.447715 6 1C6 1.55228 5.55228 2 5 2H4C2.89543 2 2 2.89543 2 4V5C2 5.55228 1.55228 6 1 6C0.447715 6 0 5.55228 0 5V4C0 1.79086 1.79086 0 4 0H5ZM10 1C10 0.447715 10.4477 0 11 0H12C14.2091 0 16 1.79086 16 4V5C16 5.55228 15.5523 6 15 6C14.4477 6 14 5.55228 14 5V4C14 2.89543 13.1046 2 12 2H11C10.4477 2 10 1.55228 10 1ZM10 15C10 15.5523 10.4477 16 11 16H12C14.2091 16 16 14.2091 16 12V11C16 10.4477 15.5523 10 15 10C14.4477 10 14 10.4477 14 11V12C14 13.1046 13.1046 14 12 14H11C10.4477 14 10 14.4477 10 15ZM6 15C6 15.5523 5.55228 16 5 16H4C1.79086 16 0 14.2091 0 12V11C0 10.4477 0.447715 10 1 10C1.55228 10 2 10.4477 2 11V12C2 13.1046 2.89543 14 4 14H5C5.55228 14 6 14.4477 6 15ZM6 8C6 6.89543 6.89543 6 8 6C9.10457 6 10 6.89543 10 8C10 9.10457 9.10457 10 8 10C6.89543 10 6 9.10457 6 8ZM8 4C5.79086 4 4 5.79086 4 8C4 10.2091 5.79086 12 8 12C10.2091 12 12 10.2091 12 8C12 5.79086 10.2091 4 8 4Z"/>
+    </symbol>
+
+</svg>

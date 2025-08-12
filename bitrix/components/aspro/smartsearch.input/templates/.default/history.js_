@@ -1,0 +1,12 @@
+/**
+ * overload object functions & properties by export
+ */
+
+// export function getCtr() {
+// }
+
+// export function mkResult() {
+// }
+
+// export function show() {
+// }

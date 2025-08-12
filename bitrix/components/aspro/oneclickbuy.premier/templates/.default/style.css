@@ -1,0 +1,53 @@
+#one_click_buy .delivery_note_wrapper {
+    border: 1px solid #dadada;
+    border-color: var(--input_border_color);
+    border-radius: 8px;
+    border-radius: var(--theme-button-border-radius);
+    padding: 6px 14px;
+    margin: 12px 0 32px 0;
+    background: #fff;
+    background-color: var(--input_bg_color);
+}
+#one_click_buy .delivery_note {
+    position: relative;
+    cursor: pointer;
+    padding: 3px 0 4px;
+}
+#one_click_buy .delivery_note_wrapper .text {
+    margin: 14px 0 5px -1px;
+}
+#one_click_buy .delivery_note .title {
+    color: #333;
+    color: var(--white_text_black);
+}
+#one_click_buy .delivery_note .dropdown-select__icon-down {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    margin-top: -1px;
+    transition: transform 0.3s ease;
+}
+#one_click_buy .delivery_note.opened .dropdown-select__icon-down {
+    transform: rotate(180deg);
+}
+#one_click_buy .form:not(.compact) .form-inner {
+    padding-top: 0;
+}
+#one_click_buy .form.compact ~ .goods-popup {
+    display: none;
+}
+#one_click_buy .form.compact .form-body>*:not(.form-inner),
+#one_click_buy .form.compact .licence_block,
+#one_click_buy .form.compact #one_click_buy_form_button {
+    display: none;
+}
+#one_click_buy .form:not(.compact) .btn.jqmClose,
+#one_click_buy .form.compact.form--send-sms .btn.jqmClose {
+    display: none;
+}
+#one_click_buy .form.compact .form-header .text:first-of-type {
+    display: none;
+}
+#one_click_buy .form.compact.form--send-sms .form-body .sms_confirm {
+    display: block;
+}

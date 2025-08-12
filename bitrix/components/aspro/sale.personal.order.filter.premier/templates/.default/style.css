@@ -1,0 +1,15 @@
+.personal__block--orders-filter .filter-compact-block--orders {
+	display: none;
+}
+
+/* styles for mobile template */
+@media all and (min-width: 768px) {
+	.personal__block--orders-filter .visible-767 {
+		display: none;
+	}
+}
+@media (max-width: 767px) {
+	.personal__block--orders-filter .hide-767 {
+		display: none;
+	}
+}

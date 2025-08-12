@@ -1,0 +1,30 @@
+.category-separator {
+  --margin-inline: 12px;
+  margin-inline: var(--margin-inline);
+
+  background: var(--gray_bg_black);
+
+  display: inline-block;
+  vertical-align: middle;
+
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+
+  position: relative;
+  /* top: 1px; */
+}
+.category-separator--no-margin-left {
+  margin-left: 0px;
+}
+
+.category-separator-sibling {
+  display: inline-block;
+  vertical-align: middle;
+}
+.category-separator-sibling--inline {
+  display: inline;
+}
+.category-separator-sibling--padding-right {
+  padding-right: 12px;
+}

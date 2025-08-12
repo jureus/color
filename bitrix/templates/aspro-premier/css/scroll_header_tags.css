@@ -1,0 +1,17 @@
+.scroll-header-tags__item {
+  align-items: center;
+  display: flex;
+  height: var(--panel-items-height, auto);
+}
+
+.scroll-header-tags__item.scroll-header-tags__item--bg:hover {
+  --text-opacity: 100%;
+}
+
+.scroll-header-tags__item--bg .scroll-header-tags__item-container {
+  padding: 0 12px 2px;
+
+  @media (width < 601px) {
+    padding: 0 8px 2px;
+  }
+}

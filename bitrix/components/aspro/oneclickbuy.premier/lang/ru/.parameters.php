@@ -1,0 +1,24 @@
+<?
+$MESS['PARAMETER_IBLOCK_ID'] = "ID информационного блока";
+$MESS['PARAMETER_ELEMENT_ID'] = "ID товара";
+$MESS['PARAMETER_ELEMENT_QUANTITY'] = "Количество товара";
+$MESS['PARAMETER_SEF_FOLDER'] = "Каталог ЧПУ (относительно корня сайта)";
+$MESS['PARAMETER_OPTIONS_FROM_MODULE'] = "Использовать значения опций из настроек модуля";
+$MESS['PARAMETER_PROPERTIES'] = "Поля формы";
+$MESS['PARAMETER_REQUIRED'] = "Обязательные поля";
+$MESS['PARAMETER_DEFAULT_PERSON_TYPE'] = "Тип плательщика";
+$MESS['PARAMETER_DEFAULT_DELIVERY'] = "Cпособ доставки";
+$MESS['PARAMETER_DEFAULT_PAYMENT'] = "Cпособ оплаты";
+$MESS['PARAMETER_DEFAULT_CURRENCY'] = "Валюта";
+$MESS['PARAMETER_SHOW_LICENCE'] = "Информирование об обработке персональных данных";
+$MESS['PARAMETER_SHOW_OFFER'] = "Ваш интернет-магазин работает по публичной оферте?";
+$MESS['PARAMETER_SHOW_DELIVERY_NOTE'] = "Отображать текст о стоимости доставки";
+$MESS['PARAMETER_USE_SKU'] = "Использовать товарные предложения (SKU)";
+$MESS['PARAMETER_SKU_PROPERTIES_CODES'] = "Свойства товарного предложения, выводимые в строке описания";
+$MESS['PARAMETER_SKU_COUNT'] = "Количество выводимых товарных предложений";
+$MESS['PARAMETER_PRICE_ID'] = "ID цены";
+$MESS['FIELD_OPTION_USER_NAME'] = "Имя";
+$MESS['FIELD_OPTION_EMAIL'] = "E-mail";
+$MESS['FIELD_OPTION_PHONE'] = "Телефон";
+$MESS['NOT_SET'] = "Не указывать";
+$MESS['BASE_PRICE'] = "Базовая цена";

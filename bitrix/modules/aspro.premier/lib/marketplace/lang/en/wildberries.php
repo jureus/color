@@ -1,0 +1,82 @@
+<?php
+
+$MESS['AS_MAPPING_SETUP'] = 'Setup mappings';
+$MESS['AS_MAPPING_SETUP_TAB_1'] = 'Sections and Properties';
+$MESS['AS_MAPPING_SETUP_TAB_1_TITLE'] = 'Mapping sections and properties';
+$MESS['AS_MAPPING_SETUP_TAB_2'] = 'Warehouses';
+$MESS['AS_MAPPING_SETUP_TAB_2_TITLE'] = 'Warehouse Mapping';
+$MESS['AS_SECTION_IN_BX'] = 'Sections in directory';
+$MESS['AS_SECTION_IN_WB'] = 'Sections in Wildberries';
+$MESS['AS_PROPERTIES'] = 'properties';
+$MESS['AS_OPEN'] = 'show';
+$MESS['AS_HIDE'] = 'hide';
+$MESS['AS_ONLY_REQUIRED'] = 'Show only required';
+$MESS['AS_PROPERTY_IN_WB'] = 'Properties in Wildberries';
+$MESS['AS_PROPERTY_IN_BX'] = 'Properties in the Directory';
+$MESS['AS_OR'] = 'or';
+$MESS['AS_LOADING'] = 'Loading ...';
+$MESS['AS_EMPTY_STORES'] = 'No stores to match';
+$MESS['AS_CHOOSE_A_SECTION'] = 'Select a Wildberries section';
+$MESS['AS_SELECT_GROUP_PRICES'] = 'Prices';
+$MESS['AS_SELECT_GROUP_PROPERTIES'] = 'Properties';
+$MESS['AS_SELECT_NAME'] = 'Name';
+$MESS['AS_SELECT_PREVIEW_TEXT'] = 'Description for announcement';
+$MESS['AS_SELECT_DETAIL_TEXT'] = 'Detailed description';
+$MESS['AS_SELECT_DETAIL_PICTURE'] = 'Detail picture';
+$MESS['AS_SELECT_PREVIEW_PICTURE'] = 'Preview picture';
+$MESS['AS_SELECT_IBLOCK'] = 'Select an infoblock to load';
+$MESS['AS_MAPPING_SECTIONS_AND_PROPERTIES'] = 'Mapping sections and properties';
+$MESS['AS_STORE_BX'] = 'Warehouses';
+$MESS['AS_STORE_WB'] = 'Warehouses in Wildberries';
+$MESS['AS_UPLOAD_PRICES'] = 'Upload prices';
+$MESS['AS_UPLOAD_STORES'] = 'Upload leftovers';
+$MESS['AS_UPLOAD_PRODUCTS'] = 'Upload Products';
+$MESS['AS_ERROR_REQUIRED_SECTION'] = 'Required field \'Section\' not selected in mapping';
+$MESS['AS_ERROR_REQUIRED_COUNTRY'] = 'Required field \'Country\' is empty';
+$MESS['AS_ERROR_REQUIRED_BARCODE'] = 'Required field \'Barcode\' is empty';
+$MESS['AS_ERROR_REQUIRED_ARTICLE'] = 'Required field \'Article\' is empty';
+$MESS['AS_ERROR_REQUIRED'] = 'Required field "#CODE#" is empty';
+$MESS['AS_FORM_LABEL_WB_ID'] = 'WB: Card ID (<b>id</b>)';
+$MESS['AS_FORM_LABEL_WB_IMT_ID'] = 'WB: Created card ID(<b>imtId</b>)';
+$MESS['AS_FORM_LABEL_WB_NM_ID'] = 'WB: Item ID (<b>nmId</b>)';
+$MESS['AS_FORM_LABEL_WB_CHRT_ID'] = 'WB: Variant ID (<b>chrtId</b>)';
+$MESS['AS_FORM_LABEL_WB_STATUS'] = 'WB: Synchronization status';
+
+$MESS['AS_STATUS_VALUE_1'] = 'Successfully sent';
+$MESS['AS_STATUS_VALUE_2'] = 'Not sent, there are errors';
+$MESS['AS_STATUS_VALUE_3'] = 'Sent, there are warnings';
+
+$MESS['AS_FORM_LABEL_WB_BARCODE'] = 'WB: Item Barcode';
+$MESS['AS_FORM_LABEL_WB_ERROR_TEXT'] = 'WB: Text with errors';
+$MESS['AS_SETTING_TAB'] = 'Settings';
+$MESS['AS_SETTING_TAB_TITLE'] = 'Setting options';
+$MESS['AS_FORM_LABEL_API_KEY'] = 'API Key';
+$MESS['AS_LINK_API_KEY_INFO'] = 'where can I get it?';
+$MESS['AS_MESSAGE_MISSING_SYSTEM_PROPERTIES_1'] = '<strong>There are no properties in the infoblock that are involved in the export process</strong>';
+$MESS['AS_MESSAGE_MISSING_SYSTEM_PROPERTIES_2'] = 'Click the "<strong>Save</strong>" button and open the current window again. <br/><br/> The following properties will be created in the infoblock: ';
+$MESS['AS_CREATE_SYSTEM_PROPERTIES'] = 'Create Properties';
+$MESS['AS_SELECT_WEIGHT'] = 'Weight (g)';
+$MESS['AS_SELECT_WIDTH'] = 'Width (mm)';
+$MESS['AS_SELECT_HEIGHT'] = 'Height (mm)';
+$MESS['AS_SELECT_LENGTH'] = 'Length (mm)';
+$MESS['AS_SELECT_WEIGHT_KG'] = 'Weight (kg)';
+$MESS['AS_SELECT_WIDTH_CM'] = 'Width (cm)';
+$MESS['AS_SELECT_HEIGHT_CM'] = 'Height (cm)';
+$MESS['AS_SELECT_LENGTH_CM'] = 'Length (cm)';
+$MESS['AS_UPLOAD_IMAGES'] = 'Upload pictures';
+$MESS['CET_PROFILE_LOG_PATH'] = 'Profile log directory';
+$MESS['AS_FORM_LABEL_LOG_TIME'] = 'Log storage time (days)';
+
+$MESS['AS_SELECT2_TOO_SHORT_3'] = 'Input more then 3 points';
+$MESS['AS_SELECT2_TOO_SHORT_2'] = 'Input more then 2 points';
+$MESS['AS_SELECT2_TOO_SHORT_1'] = 'Input more then 1 points';
+$MESS['AS_SELECT2_SEARCHING'] = 'Search';
+$MESS['AS_SELECT2_ERROR_LOADING'] = 'Empty list';
+
+$MESS['MATCHING_PROPERTY_VALUES'] = 'Configure mapping property values. Type in Wildberries: ';
+$MESS['SYNC_PROPERTY_VALUES'] = 'Sync property values from Wildberries in Bitrix';
+$MESS['AS_UPLOAD_IMAGES_TIP'] = 'Conditions: - max images — 30; - min resolution – 700 x 900; - max size — 32 Mb; - min quality — 65%; - formats — JPG, PNG, BMP, GIF, WebP.';
+$MESS['AS_UPLOAD_PRICES_TIP'] = 'For export prices required created card on marketplace. It will be create if item has image and price.';
+$MESS['AS_UPLOAD_STORES_TIP'] = 'For export stores amount required created card on marketplace. It will be create if item has image and price.';
+
+$MESS['ERROR_UNAUTHORIZED'] = 'Authorization error. Check <a href="/bitrix/admin/aspro/premier/mp_wildberries.php" target="_blank">your API key</a>';

@@ -1,0 +1,2 @@
+<script type="text/javascript" src="//yastatic.net/share2/share.js" async="async" data-charset="utf-8"></script>
+<div class="ya-share2 yashare-auto-init" data-services="vkontakte,odnoklassniki,moimir,twitter,viber,whatsapp,telegram"></div>

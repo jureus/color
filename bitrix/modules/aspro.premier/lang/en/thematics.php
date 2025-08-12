@@ -1,0 +1,3 @@
+<?
+$MESS['THEMATIC_UNIVERSAL_TITLE'] = 'Интернет-магазин';
+$MESS['THEMATIC_UNIVERSAL_DESCRIPTION'] = '';

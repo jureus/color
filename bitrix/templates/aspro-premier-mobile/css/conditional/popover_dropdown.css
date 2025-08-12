@@ -1,0 +1,17 @@
+@media (min-width: 768px) {
+  .xpopover--no-block-gutters-from-381 {
+    --xpopover-pb: 0px;
+    --xpopover-pt: 0px;
+  }
+
+  .xpopover--dropdown {
+    max-width: 450px;
+    width: max-content;
+  }
+}
+
+.xpopover--dropdown .xpopover-content {
+  --xpopover-content-pb: 8px;
+  --xpopover-content-pt: 8px;
+  --xpopover-content-pi: 8px;
+}

@@ -1,0 +1,5 @@
+<?
+$MESS ['CATALOG_COMPARE_ELEMENTS'] = "Compare";
+$MESS ['CATALOG_COMPARE_ELEMENTS_ALL'] = "List of compared elements";
+$MESS ['CATALOG_COMPARE_ELEMENTS_COUNT'] = "empty";
+?>

@@ -1,0 +1,9 @@
+<?
+$MESS['ASPRO_REGION_PHONE_PROP_TITLE'] = 'Аспро: Премьер. Телефон для региона';
+$MESS['ASPRO_REGION_PHONE_ICON_TITLE'] = 'Иконка';
+$MESS['ASPRO_REGION_PHONE_PHONE_TITLE'] = 'Заголовок *';
+$MESS['ASPRO_REGION_PHONE_HREF_TITLE'] = 'Ссылка';
+$MESS['ASPRO_REGION_PHONE_DESCRIPTION_TITLE'] = 'Описание';
+$MESS['ASPRO_REGION_PHONE_DESCRIPTION_FIELD_DISABLED_NOTE'] = 'без описания (вывод поля отключен)';
+$MESS['ASPRO_REGION_PHONE_DRAG_TITLE'] = 'Переместить';
+$MESS['ASPRO_REGION_PHONE_DELETE_TITLE'] = 'Удалить';

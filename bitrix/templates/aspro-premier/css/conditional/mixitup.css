@@ -1,0 +1,3 @@
+.mixitup-container:not(.mixitup-ready) div[data-ref="mixitup-target"] {
+  display: none;
+}

@@ -1,0 +1,19 @@
+<?
+$MESS['CAPTION_FIO'] = 'Your Name';
+$MESS['CAPTION_PHONE'] = 'Contact Phone';
+$MESS['CAPTION_COMMENT'] = 'Order comment';
+$MESS['CAPTION_EMAIL'] = 'Email';
+$MESS['CAPTION_SKU_SELECT'] = 'Product properties';
+$MESS['FORM_HEADER_CAPTION'] = 'Buy in 1 click';
+$MESS['DELIVERY_NOTE_TITLE'] = 'Delivery Cost'; // the text about the delivery cost is changed in the file #SITE_DIR#include/oneclick_delivery_text.php
+$MESS['CAPTCHA_LABEL'] = 'Enter text from image';
+$MESS['ADD_BTN'] = 'Add';
+$MESS['REMOVE_FILE'] = 'Remove file selection';
+$MESS['ONE_CLICK_SMS_CODE_LABEL'] = 'SMS Confirmation Code';
+$MESS['ONE_CLICK_SMS_SEND'] = 'Send';
+$MESS['ONE_CLICK_REQUEST_ERROR'] = 'Request error';
+$MESS['ORDER_SUCCESS'] = 'Thank you for your order!';
+$MESS['ORDER_ERROR'] = 'Error!';
+$MESS['ONE_CLICK_SUCCESS'] = 'Your order <b>##ORDER_ID#</b><br />Our manager will contact you shortly.';
+$MESS['ORDER_BUTTON_CAPTION'] = 'Submit';
+$MESS['ONE_CLICK_CLOSE'] = 'Close';

@@ -1,0 +1,29 @@
+.shadow {
+  box-shadow: 0px 5px 30px rgba(34, 34, 40, 0.08);
+}
+.shadow-hovered {
+  transition: box-shadow ease 0.3s, background ease 0.3s;
+}
+.shadow-no-border-hovered {
+  transition: box-shadow ease 0.3s, border ease 0.3s, background ease 0.3s;
+}
+
+@media (any-hover: hover) {
+  .shadow-hovered:hover {
+    box-shadow: 0px 5px 30px rgba(34, 34, 40, 0.08);
+  }
+  .shadow-no-border-hovered:hover {
+    border-color: var(--stroke_black_hover);
+    background-color: var(--card_bg_hover);
+  }
+  .shadow-no-border-hovered:hover .shadow-no-border-hovered__target {
+    border: 0;
+    box-shadow: none;
+  }
+  .shadow-no-border-hovered--with-picture:hover {
+    background-color: var(--card_bg_hover_grey);
+  }
+  .shadow-parent-all:hover .shadow-target {
+    box-shadow: 0px 5px 20px rgba(0, 0, 0, 0.1);
+  }
+}

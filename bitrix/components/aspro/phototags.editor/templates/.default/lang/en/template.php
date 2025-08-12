@@ -1,0 +1,24 @@
+<?
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TITLE'] = '#ELEMENT_NAME# - Edit tags on photos';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_LEGEND_EMPTY'] = '- empty label';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_LEGEND_FILLED'] = '- product tag';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_LEGEND'] = 'To add a tag, double-click the desired part of the picture. <br />To link a product to a tag or delete a tag, click on it once. <br />To change the position of the mark, grab it with the mouse cursor and drag it to the desired place in the picture.';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_LEGEND_ADD'] = 'Double click - add tag';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_EMPTY_SELECTED_FIELDS'] = 'In the property settings, specify fields and properties for tagged images';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_EMPTY_PHOTOS'] = 'Load images into the following fields and properties:';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_PRESETS'] = 'Display view';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_PRODUCT_TITLE'] = 'Select a product under the tag';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_PRODUCT_FILLED'] = 'Product name [ID]';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_PRODUCT_EMPTY'] = 'Product not selected';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_PRODUCT_NONAME'] = 'Untitled';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ALERT_ERROR_TITLE'] = 'Error';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ONCLOSE_NEED_SAVE_TITLE'] = 'There is unsaved data';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ONCLOSE_NEED_SAVE_MESSAGE'] = 'Changes made will not be saved';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ONCLOSE_NEED_SAVE_BUTTON_OK'] = 'Don\'t save';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_MENU_EDIT_PRODUCT'] = 'Select product';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_MENU_CHANGE_PRODUCT'] = 'Change product';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_MENU_DELETE_PRODUCT'] = 'Delete product';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_TAG_MENU_DELETE_TAG'] = 'Delete tag';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ONTAGDELETE_MESSAGE'] = 'Confirm deleting tag from image';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ONTAGDELETE_TITLE'] = 'Delete?';
+$MESS['ASPRO_PHOTOTAGS_EDITOR_ONTAGDELETE_BUTTON_OK'] = 'Delete';
