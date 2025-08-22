@@ -258,6 +258,13 @@ foreach ($arParams['MAIN_LINKS_ORDER'] as $link) {
 		}
 	}
 }
+$arMainLinks[] = [
+	'name' => 'Документы',
+	'dsc'  => 'Счета и акты',
+	'url'  => '/personal/documents/',
+	'icon' => '<i class="svg inline orders fill-theme svg-inline-more_icon inline" aria-hidden="true"><svg width="48" height="48"><use xlink:href="/bitrix/components/aspro/personal.section.premier-custom/templates/.default/images/svg/main_links.svg#orders-32-32"></use></svg></i>',
+];
+
 ?>
 <? if ($arMainLinks): ?>
 	<div class="grid-list grid-list--items grid-list--no-gap gap gap--12 grid-list--items-4-from-768 grid-list--items-3-from-601 mobile-scrolled mobile-scrolled--items-2 mobile-offset">

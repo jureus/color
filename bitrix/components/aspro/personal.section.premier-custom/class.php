@@ -146,6 +146,7 @@ class PersonalSection extends CBitrixComponent
 			'unsubscribe'       => 'unsubscribe/',
 			'unsubscribe_old'   => 'subscribe/unsubscribe.php',
 			'favorite'          => 'favorite/',
+			'documents'         => 'documents/',
 		];
 
 		if (!$bSaleMode) {

@@ -57,6 +57,13 @@ $aMenuLinks = Array(
 		"" 
 	),
 	Array(
+		"Документы",
+		SITE_DIR."/personal/documents/",
+		Array(),
+		Array(),
+		"TSolution::isPersonalSectionAvailable()"
+	),
+	Array(
 		"Выйти", 
 		"?logout=yes&login=yes", 
 		Array(), 
