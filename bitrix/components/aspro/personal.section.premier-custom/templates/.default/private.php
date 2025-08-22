@@ -1,0 +1,32 @@
+<?php
+
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
+	die();
+}
+
+use Bitrix\Main\Localization\Loc;
+
+Loc::loadMessages(__FILE__);
+
+if ($arParams['SET_TITLE'] === 'Y') {
+	$APPLICATION->SetTitle(Loc::getMessage('SPS_TITLE_PRIVATE'));
+}
+$APPLICATION->AddChainItem(Loc::getMessage('SPS_CHAIN_PRIVATE'));
+
+$this->__component->correctUserPhones();
+?>
+<div class="personal__wrapper">
+	<?php $APPLICATION->IncludeComponent(
+		"bitrix:main.profile",
+		"main",
+		[
+			"SET_TITLE"                 => "N",
+			"AJAX_MODE"                 => $arParams["AJAX_MODE_PRIVATE"],
+			"SEND_INFO"                 => $arParams["SEND_INFO_PRIVATE"],
+			"CHECK_RIGHTS"              => $arParams["CHECK_RIGHTS_PRIVATE"],
+			"SHOW_CHANGE_PASSWORD_FORM" => $arResult["SHOW_CHANGE_PASSWORD_FORM"],
+		],
+		$component,
+		["HIDE_ICONS" => "Y"]
+	); ?>
+</div>

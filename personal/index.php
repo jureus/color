@@ -4,7 +4,7 @@ $APPLICATION->SetTitle("Личный кабинет");
 ?>
 
 <?$APPLICATION->IncludeComponent(
-	"aspro:personal.section.premier", 
+	"aspro:personal.section.premier-custom",
 	".default", 
 	array(
 		"ACCOUNT_PAYMENT_ELIMINATED_PAY_SYSTEMS" => array(
