@@ -1233,9 +1233,9 @@ class CAsproPremier
                     </div>
                 <?break;
                 case 'BURGER':?>
-                    <div class="burger js-burger light-opacity-hover fill-theme-hover banner-light-icon-fill menu-light-icon-fill fill-dark-light-block">
+                    <button type="button" class="btn--no-btn-appearance burger js-burger light-opacity-hover fill-theme-hover banner-light-icon-fill menu-light-icon-fill fill-dark-light-block" title="Mobile menu">
                         <?= Solution::showSpriteIconSvg(SITE_TEMPLATE_PATH . '/images/svg/header_icons.svg#burger-16-12', '', ['WIDTH' => 16, 'HEIGHT' => 12]); ?>
-                    </div>
+                    </button>
                 <?break;
                 case 'CABINET':?>
                     <div class="header-cabinet fill-dark-parent-all color-dark-parent-all">
@@ -1603,7 +1603,7 @@ class CAsproPremier
                         <?if ($arConfig['ICONS']):?>
                             <span class="countdown__icon countdown__item"></span>
                         <?endif;?>
-                        <span class="countdown__items"><span class="countdown__item">0</span><span class="countdown__item">0</span><span class="countdown__item">0</span><span class="countdown__item">0</span></span>
+                        <span class="countdown__items visible-when-inited"><span class="countdown__item">0</span><span class="countdown__item">0</span><span class="countdown__item">0</span><span class="countdown__item">0</span></span>
                     </div>
 
                 </div>
@@ -2633,7 +2633,7 @@ class CAsproPremier
 
                     $arItems[$itemKey]['IS_SELECTED'] = strlen($url) && ($APPLICATION->GetCurPage() === $url || (\CSite::InDir($url) && $url != SITE_DIR));
                     $arItems[$itemKey]['IS_SHOW_TEXT'] = ($arItem['PROPERTY_SHOW_TEXT_VALUE'] == 'Y');
-                    $bBasket = $bRegion = false;
+                    $bBasket = false;
                     $counterClass = "";
                     $wrapCounterClass = "";
                     $bShowCounter = false;
@@ -2667,8 +2667,8 @@ class CAsproPremier
                             $userID = Solution::GetUserID();
                             if($userID){
                                 $svgFromSprite['PATH'] = SITE_TEMPLATE_PATH."/images/svg/header_icons.svg#log-in";
-                                $svgFromSprite['WIDTH'] = 20;
-                                $svgFromSprite['HEIGHT'] = 20;
+                                $svgFromSprite['WIDTH'] = 18;
+                                $svgFromSprite['HEIGHT'] = 18;
                             } else {
                                 $svgFromSprite['PATH'] = SITE_TEMPLATE_PATH."/images/svg/header_icons.svg#log-out";
                                 $svgFromSprite['WIDTH'] = 18;
@@ -2684,9 +2684,10 @@ class CAsproPremier
                                 continue;
                             }
                             $svgFromSprite['PATH'] = SITE_TEMPLATE_PATH."/images/svg/header_icons.svg#region-md";
-                            $svgFromSprite['WIDTH'] = 18;
-                            $svgFromSprite['HEIGHT'] = 18;
-                            $bRegion = true;
+                            $svgFromSprite['WIDTH'] = 17;
+                            $svgFromSprite['HEIGHT'] = 17;
+
+                            Extensions::init('bottom_icons_panel.region');
                         }
                         elseif(
                             $arProperty['XML_ID'] === 'tariffs'
@@ -2754,9 +2755,8 @@ class CAsproPremier
 
                     if($arItem['CODE']){
                         $svgFromSprite['PATH'] = SITE_TEMPLATE_PATH."/images/svg/panel_icons.svg#".$arItem['CODE'];
-                        $svgSize = Solution::getSvgSizeFromName($arItem['CODE'], ['WIDTH' => 18, 'HEIGHT' => 18]);
-                        $svgFromSprite['WIDTH'] = $svgSize['WIDTH'];
-                        $svgFromSprite['HEIGHT'] = $svgSize['HEIGHT'];
+                        $svgFromSprite['WIDTH'] = 20;
+                        $svgFromSprite['HEIGHT'] = 20;
                     }
 
                     $arItems[$itemKey]['SVG_FROM_SPRITE'] = $svgFromSprite;
@@ -2767,7 +2767,6 @@ class CAsproPremier
                     $arItems[$itemKey]['WRAP_COUNTER_CLASS'] = $wrapCounterClass;
                     $arItems[$itemKey]['COUNTER_COUNT'] = $count;
                     $arItems[$itemKey]['IS_COUNTER'] = $bShowCounter;
-                    $arItems[$itemKey]['IS_REGION'] = $bRegion;
                     $arItems[$itemKey]['IS_BASKET'] = $bBasket;
                 }
                 /**/

@@ -210,6 +210,7 @@ trait UI
         static $arStores;
         static $arSearchBlogs;
         static $arSearchForum;
+        static $arAgreement;
 
         $optionName = $arOption['TITLE'];
         $optionType = htmlspecialcharsbx($arOption['TYPE']);
@@ -251,23 +252,23 @@ trait UI
                     }
                     unset($arItem);
                     if ($arIblocks) {
+                        ?>
+                        <table width="100%">
+                            <?foreach ($arIblocks as $arIblock):?>
+                                <tr>
+                                    <td class="adm-detail-content-cell-l" width="50%">
+                                        <?=GetMessage('SUCCESS_SEND_FORM', ['#IBLOCK_CODE#' => $arIblock['NAME']]);?>
+                                    </td>
+                                    <td class="adm-detail-content-cell-r" width="50%">
+                                        <input type="text" <?=(isset($arOption['PARAMS']) && isset($arOption['PARAMS']['WIDTH'])) ? 'style="width:'.$arOption['PARAMS']['WIDTH'].'"' : '';?> <?=$optionController;?> size="<?=$optionSize;?>" maxlength="255" value="<?=htmlspecialcharsbx($arIblock['THEME_VALUE']);?>" name="<?=htmlspecialcharsbx($optionCode).'_'.htmlspecialcharsbx($arIblock['CODE']).'_'.$optionsSiteID;?>" <?=$optionDisabled;?>>
+                                    </td>
+                                </tr>
+                            <?endforeach;?>
+                            <?unset($arIblock);?>
+                        </table>
+                        <?php
+                    }
                     ?>
-                    <table width="100%">
-                        <?foreach ($arIblocks as $arIblock):?>
-                            <tr>
-                                <td class="adm-detail-content-cell-l" width="50%">
-                                    <?=GetMessage('SUCCESS_SEND_FORM', ['#IBLOCK_CODE#' => $arIblock['NAME']]);?>
-                                </td>
-                                <td class="adm-detail-content-cell-r" width="50%">
-                                    <input type="text" <?=(isset($arOption['PARAMS']) && isset($arOption['PARAMS']['WIDTH'])) ? 'style="width:'.$arOption['PARAMS']['WIDTH'].'"' : '';?> <?=$optionController;?> size="<?=$optionSize;?>" maxlength="255" value="<?=htmlspecialcharsbx($arIblock['THEME_VALUE']);?>" name="<?=htmlspecialcharsbx($optionCode).'_'.htmlspecialcharsbx($arIblock['CODE']).'_'.$optionsSiteID;?>" <?=$optionDisabled;?>>
-                                </td>
-                            </tr>
-                        <?endforeach;?>
-                        <?unset($arIblock);?>
-                    </table>
-                    <?php
-                }
-                ?>
                 </div>
             <?endif;?>
         <?elseif ($optionType == 'note'):?>
@@ -315,7 +316,7 @@ trait UI
 
                 $admMessageClass = 'adm-info-message adm-info-message--conditional';
                 if (!$bShowAdminMessage) {
-                    $admMessageClass .= ' _adm-hidden';
+                    $admMessageClass .= ' aspro-admin-hidden';
                 }
                 ?>
                 <div class="<?=$admMessageClass;?>" data-message="<?=$arOption['IFRAME']['SUCCESS_MESSAGE'];?>">
@@ -546,6 +547,24 @@ trait UI
                                 }
                             }
                             $optionList = $arCurrencies;
+                        } elseif($arOption['TYPE_SELECT'] == 'AGREEMENT') {
+                            if ($arAgreement === null) {
+                                $agreementList = \Bitrix\Main\UserConsent\Agreement::getActiveList();
+                                foreach ($agreementList as $id => $agreeName) {
+                                    $arAgreement[$id] = "[$id] $agreeName";
+                                }
+                                unset($id, $agreeName);
+                            }
+
+                            $optionList = $arAgreement;
+
+                            if (isset($arOption['ADD_DEFAULT']) && $arOption['ADD_DEFAULT'] === 'Y') {
+                                $optionList['DEFAULT'] = Loc::getMessage("AGREEMENT_DEFAULT");
+                            } else {
+                                $optionList['0'] = Loc::getMessage("AGREEMENT_NO_CHOOSE");
+                            }
+
+                            ksort($optionList, SORT_NUMERIC);
                         }
                     }
                     if (!is_array($optionList)) {

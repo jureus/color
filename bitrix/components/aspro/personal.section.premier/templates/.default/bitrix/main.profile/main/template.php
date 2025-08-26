@@ -7,7 +7,7 @@ Loc::loadMessages(__FILE__);
 $this->setFrameMode(false);
 global $arTheme;
 
-$arExtensions = ['tabs.history', 'validate', 'phone_input', 'phone_mask'];
+$arExtensions = ['tabs.history', 'validate', 'phone_input', 'phone_mask', 'eye.password'];
 if (Tsolution::GetFrontParametrValue('USE_INTL_PHONE') === 'Y') {
 	$arExtensions[] = 'intl_phone_input';
 }
@@ -28,7 +28,7 @@ $bChangePassword = ($_REQUEST['type'] ?? '') === 'pass';
 <div class="personal__block personal__block--private">
 	<div class="form<?=(($arResult['SHOW_SMS_FIELD'] && !$arResult['strProfileError']) ? ' form--send-sms' : '')?>">
 		<?if(
-			$arResult['SHOW_SMS_FIELD'] && 
+			$arResult['SHOW_SMS_FIELD'] &&
 			!$arResult['strProfileError']
 		):?>
 			<div class="personal__top-form bordered outer-rounded-x p p--32">
@@ -88,7 +88,7 @@ $bChangePassword = ($_REQUEST['type'] ?? '') === 'pass';
 								response === 'true'
 							) {
 								let $form = $(input).closest('form');
-		
+
 								if (
 									$form.length &&
 									!$form.find('button[type=submit].loadings').length
@@ -127,7 +127,7 @@ $bChangePassword = ($_REQUEST['type'] ?? '') === 'pass';
 					<?if($arResult['strProfileError']):?>
 						<div class="alert alert-danger"><?=$arResult['strProfileError']?></div>
 					<?endif;?>
-				<?endif;?>					
+				<?endif;?>
 
 				<form id="profile-form" method="post" name="form1" class="main-form mt mt--32" action="<?=$arResult['FORM_TARGET']?>" enctype="multipart/form-data">
 					<?=$arResult['BX_SESSION_CHECK']?>
@@ -149,7 +149,7 @@ $bChangePassword = ($_REQUEST['type'] ?? '') === 'pass';
 							<?
 							$strName = trim(
 								implode(
-									' ', 
+									' ',
 									[
 										$arResult['arUser']['LAST_NAME'],
 										$arResult['arUser']['NAME'],
@@ -233,7 +233,7 @@ $bChangePassword = ($_REQUEST['type'] ?? '') === 'pass';
 								});
 
 								let confirmedPhone = '<?=($bConfirmed ? preg_replace('/[^\d]/', '', $arResult['arUser']['PHONE_NUMBER']) : '')?>';
-								
+
 								$('#PHONE_NUMBER').on('change keyup paste', function() {
 									let phone = $(this).val().trim();
 									phone = phone.replace(/[^\d]/g, '');
@@ -242,7 +242,7 @@ $bChangePassword = ($_REQUEST['type'] ?? '') === 'pass';
 
 									if (phone.length) {
 										$(this).closest('.form-group').removeClass('form-group--phone-empty')
-										
+
 										if (phone == confirmedPhone) {
 											$(this).closest('.form-group').addClass('form-group--phone-confirmed');
 										}
@@ -348,7 +348,7 @@ $bChangePassword = ($_REQUEST['type'] ?? '') === 'pass';
 							</div>
 							<div class="secondary-color font_13 mt mt--4"><?=Loc::getMessage('PERSONAL_PASWORD_TEXT');?></div>
 						</div>
-						
+
 						<div class="form-group"></div>
 
 						<div class="form-group">

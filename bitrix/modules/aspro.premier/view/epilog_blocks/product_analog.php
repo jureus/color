@@ -42,6 +42,8 @@ if ($templateData['PRODUCT_ANALOG']) {
             'TYPE_SKU' => 'TYPE_2',
             'BLOCK_TITLE' => TSolution::GetFrontParametrValue('EXPRESSION_FOR_OUT_OF_PRODUCTION'),
             'BLOCK_NOTE' => TSolution::GetFrontParametrValue('EXPRESSION_FOR_OUT_OF_PRODUCTION_NOTE'),
+            'ADD_SECTIONS_CHAIN' => 'N',
+            'ADD_ELEMENT_CHAIN' => 'N',
         ],
         false,
         ['HIDE_ICONS' => 'Y']

@@ -417,16 +417,6 @@ $MESS['SEARCH_VIEW_TYPE_TITLE'] = 'Вид страницы поиска';
 $MESS['SEARCH_VIEW_TYPE_NORMAL'] = 'С меню';
 $MESS['SEARCH_VIEW_TYPE_FILTER'] = 'С фильтром';
 
-$MESS["LICENCE_AS_CHECKBOX_TITLE"] = "Отображать явное согласие об обработке персональных данных в формах";
-$MESS["SHOW_LICENCE_TITLE"] = "Информирование об обработке персональных данных";
-$MESS["LICENCE_CHECKED_TITLE"] = "Галочка об информировании обработки персональных данных проставлена?";
-$MESS["LICENCE_TEXT_TITLE"] = "Уведомление об обработке персональных данных";
-$MESS['SHOW_OFFER_GROUP'] = 'Публичная оферта';
-$MESS["OFFER_CHECKED_TITLE"] = "Галочка о согласии с публичной офертой проставлена?";
-$MESS["OFFER_TEXT_TITLE"] = "Уведомление о публичной оферте";
-$MESS["LICENCE_AND_OFFER_TEXT_TITLE"] = "Уведомление об обработке персональных данных и о оферте";
-$MESS['SHOW_OFFER_TITLE'] = 'Информирование о публичной оферте';
-
 $MESS['HOVER_TYPE_IMG_TITLE'] = 'Тип наведения на картинки';
 $MESS['USE_LAZY_LOAD_TITLE'] = 'Использовать "ленивую" (LazyLoad) подгрузку изображений (отображение только видимых картинок)';
 $MESS['LAZY_LOAD_EXCEPTIONS_TITLE'] = 'Страницы, на которых не будет отрабатывать LazyLoad (от корня сайта, через ;)';
@@ -906,6 +896,7 @@ $MESS['CAPTCHA_TYPE_BITRIX_TITLE'] = 'обычная';
 $MESS['CAPTCHA_TYPE_GOOGLE_TITLE'] = 'Google reCaptcha';
 $MESS['CAPTCHA_TYPE_YANDEX_TITLE'] = 'Yandex SmartCaptcha';
 $MESS['CAPTCHA_SERVICE_EXCLUDE_PAGES_TITLE'] = 'Маска исключения';
+$MESS['CAPTCHA_ON_SUBSCRIBE_TITLE'] = 'Использовать капчу для подписки';
 
 $MESS['GOOGLE_RECAPTCHA'] = 'Google reCaptcha';
 $MESS['GOOGLE_RECAPTCHA_VERSION_TITLE'] = 'Версия';
@@ -1560,3 +1551,33 @@ $MESS['MOBILE_INDEX_PAGE'] = 'Главная';
 $MESS['INDEX_PAGE_MOBILE_GROUP'] = 'Главная';
 $MESS['SHOW_MOBILE_INDEX_TYPE'] = 'Пользовательский порядок блоков для мобильного шаблона';
 $MESS['SHOW_MOBILE_INDEX_TYPE_HINT'] = 'При переключении включается возможность настраивать состав и порядок блоков на главной в мобильной версии. По-умолчанию настройки дублируются с главной для Desktop-версии сайта';
+
+$MESS['USER_AGREEMENT'] = 'Пользовательские соглашения';
+$MESS['AGREEMENT_FORMS_NOTE_TEXT'] = '<div>Выбрать соглашения для форм можно на вкладке <a class="forms-settings-link" href="javascript:void(0)">Формы</a>.</div>';
+$MESS['AGREEMENT_ONE_CLICK_BUY'] = 'Соглашение для функционала "Купить в 1 клик"';
+$MESS['AGREEMENT_ORDER'] = 'Соглашение для оформления заказа';
+$MESS['AGREEMENT_REGISTRATION'] = 'Соглашение на странице регистрации';
+$MESS['AGREEMENT_SUBSCRIBE'] = 'Соглашение для подписки';
+$MESS['AGREEMENT_COMMENT'] = 'Соглашение для отзывов и комментариев';
+$MESS['AGREEMENT_USE_UNIQUE'] = 'Использовать для каждой формы свое соглашение';
+$MESS['LICENCE_AS_CHECKBOX_TITLE'] = 'Отображать явное согласие об обработке персональных данных в формах';
+$MESS['LICENCE_TYPE_TITLE'] = 'Тип соглашения';
+$MESS['LICENCE_TYPE_SOLUTION_TITLE'] = 'Аспро: Премьер — без сбора согласий в административной части';
+$MESS['LICENCE_TYPE_BITRIX_TITLE'] = '1С-Битрикс — со сбором согласий в административной части';
+$MESS['SHOW_LICENCE_TITLE'] = 'Информирование об обработке персональных данных';
+$MESS['LICENCE_CHECKED_TITLE'] = 'Галочка об информировании обработки персональных данных проставлена?';
+$MESS['LICENCE_TEXT_TITLE'] = 'Подпись к уведомлению';
+$MESS['AGREEMENT_TITLE'] = 'Соглашение по умолчанию (<a href="/bitrix/admin/agreement_admin.php?lang='.LANGUAGE_ID.'" target="_blank">список соглашений</a>)';
+$MESS['T_FORM_AGREEMENT'] = 'Соглашение (<a href="javascript:void(0)" class="forms-settings-backlink">настройки соглашений</a>)';
+$MESS['AGREEMENT_DEFAULT'] = 'Соглашение по умолчанию';
+$MESS['AGREEMENT_NO_CHOOSE'] = '-- не выбрано --';
+$MESS['SHOW_OFFER_GROUP'] = 'Публичная оферта';
+$MESS['SHOW_OFFER_TITLE'] = 'Ваш интернет-магазин работает по публичной оферте?';
+$MESS['OFFER_CHECKED_TITLE'] = 'Галочка о согласии с публичной офертой проставлена?';
+$MESS['OFFER_TEXT_TITLE'] = 'Подпись к уведомлению об оферте';
+$MESS['OFFER_DETAIL_TEXT_NOTE'] = 'По умолчанию файл с публичной офертой находится в папке include. Не забудьте изменить текст с учетом данных вашей компании в файле «offer_detail.php»
+<br>
+По вашему усмотрению вы можете переместить файл в другую папку. В этом случае не забудьте скорректировать ссылку на файл в настройках подписи к уведомлению.';
+$MESS['LICENCE_DETAIL_TEXT_NOTE'] = 'По умолчанию файл с соглашением на обработку персональных данных находится в папке include. Не забудьте изменить текст с учетом данных вашей компании в файле «licenses_detail.php»
+<br>
+По вашему усмотрению вы можете переместить файл в другую папку. В этом случае не забудьте скорректировать ссылку на файл в настройках подписи к уведомлению.';

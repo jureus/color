@@ -5,8 +5,10 @@ use Aspro\Premier\Captcha;
 use Aspro\Premier\Comment\Review;
 use Aspro\Premier\Functions\Extensions;
 use Aspro\Premier\Itemaction\Favorite;
-use Bitrix\Main\Application;
+use Aspro\Premier\Validation;
 use Bitrix\Main\Config\Option;
+use Bitrix\Main\Context;
+use Bitrix\Main\Entity;
 use Bitrix\Main\Event;
 use Bitrix\Main\EventResult;
 use Bitrix\Main\Loader;
@@ -64,6 +66,20 @@ class CPremierEvents
                     $arFields[$mark] = $arCurrentRegion[$field]['TEXT'];
                 } else {
                     $arFields[$mark] = $arCurrentRegion[$field];
+                }
+            }
+        }
+    }
+
+    public static function onBeforeUserRegisterHandler(&$arFields)
+    {
+        if (Validation::isSolutionForm()) {
+            if (Validation::isAgreementsRequired()) {
+                $licenseField = $_REQUEST['order']['licenses_popup'] ?? $_REQUEST['licenses_popup'] ?? '';
+                if (empty($licenseField)) {
+                    $GLOBALS['APPLICATION']->ThrowException(Loc::getMessage('ERROR_FORM_LICENSE'));
+
+                    return false;
                 }
             }
         }
@@ -1723,16 +1739,17 @@ class CPremierEvents
 
     public static function onBeforeResultAddHandler($WEB_FORM_ID, &$arFields, &$arrVALUES)
     {
-        if (!defined('ADMIN_SECTION') && isset($_REQUEST['aspro_premier_form_validate'])) {
+        if (Validation::isSolutionForm()) {
             global $APPLICATION;
-            $arTheme = Solution::GetFrontParametrsValues(SITE_ID);
 
             if ($arrVALUES['nspm'] && !isset($arrVALUES['captcha_sid'])) {
                 $APPLICATION->ThrowException(Loc::getMessage('ERROR_FORM_CAPTCHA'));
             }
 
-            if ($arTheme['SHOW_LICENCE'] == 'Y' && ((!isset($arrVALUES['licenses_popup']) || !$arrVALUES['licenses_popup']) && (!isset($arrVALUES['licenses_inline']) || !$arrVALUES['licenses_inline']))) {
-                $APPLICATION->ThrowException(Loc::getMessage('ERROR_FORM_LICENSE'));
+            if (Validation::isAgreementsRequired()) {
+                if (empty($arrVALUES['licenses_popup'])) {
+                    $APPLICATION->ThrowException(Loc::getMessage('ERROR_FORM_LICENSE'));
+                }
             }
         }
     }
@@ -2005,14 +2022,60 @@ class CPremierEvents
 
     public static function OnBeforeSubscriptionAddHandler(&$arFields)
     {
-        if (!defined('ADMIN_SECTION')) {
+        if (Validation::isSolutionForm()) {
             global $APPLICATION;
-            $arTheme = Solution::GetFrontParametrsValues(SITE_ID);
 
-            if ($arTheme['SHOW_LICENCE'] == 'Y' && !isset($_REQUEST['licenses_subscribe'])) {
-                $APPLICATION->ThrowException(Loc::getMessage('ERROR_FORM_LICENSE'));
+            if (Validation::isAgreementsRequired()) {
+                if (!isset($_REQUEST['licenses_subscribe'])) {
+                    $APPLICATION->ThrowException(Loc::getMessage('ERROR_FORM_LICENSE'));
 
-                return false;
+                    return false;
+                }
+            }
+
+            if (Validation::isCaptchaOnSubscribeRequired()) {
+                if (empty($_REQUEST['captcha_word']) || !$APPLICATION->CaptchaCheckCode($_REQUEST['captcha_word'], $_REQUEST['captcha_sid'])) {
+                    $APPLICATION->ThrowException(Loc::getMessage('ERROR_FORM_CAPTCHA'));
+
+                    return false;
+                }
+            }
+        }
+    }
+
+    public static function onBeforeProductSubscribeHandler(Entity\Event $event)
+    {
+        global $APPLICATION, $USER;
+
+        if (!$USER->IsAuthorized()) {
+            $request = Context::getCurrent()->getRequest();
+
+            if (Validation::isAgreementsRequired()) {
+                if (!isset($request['licenses_subscribe'])) {
+                    $result = new Entity\EventResult();
+                    $result->addError(
+                        new Entity\EntityError(
+                            Loc::getMessage('ERROR_FORM_LICENSE'),
+                            'ERROR_FORM_LICENSE'
+                        )
+                    );
+
+                    return $result;
+                }
+            }
+
+            if (Validation::isCaptchaOnSubscribeRequired()) {
+                if (empty($_REQUEST['captcha_word']) || !$APPLICATION->CaptchaCheckCode($_REQUEST['captcha_word'], $_REQUEST['captcha_sid'])) {
+                    $result = new Entity\EventResult();
+                    $result->addError(
+                        new Entity\EntityError(
+                            Loc::getMessage('ERROR_FORM_CAPTCHA'),
+                            'ERROR_FORM_CAPTCHA'
+                        )
+                    );
+
+                    return $result;
+                }
             }
         }
     }
@@ -2074,8 +2137,19 @@ class CPremierEvents
     /* Reviews handlers block */
     public static function OnBeforeCommentAddHandler(&$arFields)
     {
-        $application = Application::getInstance();
-        $request = $application->getContext()->getRequest();
+        global $APPLICATION;
+
+        $request = Context::getCurrent()->getRequest();
+
+        if (Validation::isSolutionForm()) {
+            if (Validation::isAgreementsRequired()) {
+                if (empty($request->get('licenses_popup'))) {
+                    $APPLICATION->ThrowException(Loc::getMessage('ERROR_FORM_LICENSE'));
+
+                    return false;
+                }
+            }
+        }
 
         if (isset($request['rating'])) {
             if ($request['rating']) {
@@ -2096,8 +2170,6 @@ class CPremierEvents
                     }
                 }
             } elseif (!$request['parentId']) {
-                global $APPLICATION;
-
                 $APPLICATION->throwException(Loc::getMessage('RATING_IS_REQUIRED'));
 
                 return false;
@@ -2167,8 +2239,17 @@ class CPremierEvents
 
     public static function OnBeforeCommentUpdateHandler($id, &$arFields)
     {
-        $application = Application::getInstance();
-        $request = $application->getContext()->getRequest();
+        $request = Context::getCurrent()->getRequest();
+
+        if (Validation::isSolutionForm()) {
+            if (Validation::isAgreementsRequired()) {
+                if (empty($request->get('licenses_popup'))) {
+                    $APPLICATION->ThrowException(Loc::getMessage('ERROR_FORM_LICENSE'));
+
+                    return false;
+                }
+            }
+        }
 
         if (isset($request['approve_comment_id']) || isset($request['unapprove_comment_id'])) {
             $bStatus = isset($request['approve_comment_id']);
@@ -2189,8 +2270,7 @@ class CPremierEvents
 
     public static function OnCommentUpdateHandler($commentID, &$arFields)
     {
-        $application = Application::getInstance();
-        $request = $application->getContext()->getRequest()->toArray();
+        $request = Context::getCurrent()->getRequest()->toArray();
 
         if (isset($request['rating'])) {
             if ($request['deleted_images']) {

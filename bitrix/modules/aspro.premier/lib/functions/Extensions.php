@@ -6,15 +6,36 @@ use CPremier as Solution;
 
 class Extensions
 {
-    public static function register($templatePath = '')
+    public static function get(string $code, string $templatePath = ''): array
     {
-        $path = $templatePath ? $templatePath : SITE_TEMPLATE_PATH;
+        $arExtensions = static::getList($templatePath);
+
+        $extension = $arExtensions[$code] ?? [];
+        if ($extension) {
+            $extension = array_filter($extension, fn($key) => in_array($key, ['js', 'css']), ARRAY_FILTER_USE_KEY);
+            foreach ($extension as $type => $files) {
+                foreach ($files as $key => $path) {
+                    $fp = \Bitrix\Main\Application::getDocumentRoot().$path;
+                    if (\Bitrix\Main\IO\File::isFileExists($fp)) {
+                        $filetime = filemtime($fp);
+                        $extension[$type][$key] .= '?'.$filetime;
+                    }
+                }
+            }
+        }
+
+        return $extension;
+    }
+
+    protected static function getList(string $templatePath = ''): array
+    {
+        $path = $templatePath ?: SITE_TEMPLATE_PATH;
 
         if (Solution::isMobileTemplate() && !$templatePath) {
             $path = \Aspro\Premier\Mobile\General::$solutionPath;
         }
 
-        $arConfig = [
+        return [
             'accordion' => [
                 'css' => $path.'/css/autoload/accordion.css',
                 'js' => $path.'/js/autoload/accordion.js',
@@ -56,6 +77,9 @@ class Extensions
             'bottom_icons_panel' => [
                 'css' => $path.'/css/bottom-icons-panel.min.css',
             ],
+            'bottom_icons_panel.region' => [
+                'js' => $path.'/js/conditional/bottom-icons-panel.region.js',
+            ],
             'brands' => [
                 'css' => $path.'/css/conditional/brands.min.css',
             ],
@@ -95,12 +119,12 @@ class Extensions
                 'js' => $path.'/vendor/jquery.cookie.js',
             ],
             'countdown' => [
-                'css' => $path.'/css/autoload/countdown.min.css',
+                'css' => $path.'/css/conditional/countdown.css',
                 'js' => [
                     $path.'/js/jquery.plugin.min.js',
                     $path.'/js/jquery.countdown.min.js',
                     $path.'/js/jquery.countdown-ru.min.js',
-                    $path.'/js/conditional/countdown.min.js',
+                    $path.'/js/conditional/countdown.js',
                 ],
             ],
             'deal' => [
@@ -492,6 +516,11 @@ class Extensions
                 'js' => $path.'/js/conditional/vote.min.js',
             ],
         ];
+    }
+
+    public static function register($templatePath = '')
+    {
+        $arConfig = static::getList($templatePath);
 
         foreach ($arConfig as $ext => $arExt) {
             \CJSCore::RegisterExt(static::getRealCode($ext), array_merge($arExt, ['skip_core' => true]));

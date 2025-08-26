@@ -57,6 +57,10 @@ class General
 
         // need for solution class and variables
         include_once $_SERVER['DOCUMENT_ROOT'].SITE_TEMPLATE_PATH.'/vendor/php/solution.php';
+
+        if (Solution::IsOrderPage()) {
+            Solution::showUserConsentOrder();
+        }
     }
 
     public static function addPageProperties()
@@ -170,7 +174,11 @@ class General
         }
 
         if ($type === 'footer') {
-            $file = $type.'_'.$arTheme['FOOTER_TYPE']['VALUE'].'.php';
+            if (Solution::IsBasketPage() || Solution::IsOrderPage()) {
+                $file = $type.'_simple_'.$arTheme['FOOTER_SIMPLE']['VALUE'].'.php';
+            } else {
+                $file = $type.'_'.$arTheme['FOOTER_TYPE']['VALUE'].'.php';
+            }
         }
         include_once $_SERVER['DOCUMENT_ROOT'].self::$solutionPath.'/page_blocks/'.$file;
     }

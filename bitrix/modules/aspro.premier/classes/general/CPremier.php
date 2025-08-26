@@ -9,6 +9,7 @@ if (!defined('PREMIER_MODULE_ID')) {
 }
 
 use Aspro\Functions\CAsproPremier as SolutionFunctions;
+use Aspro\Premier\Functions\Extensions as SolutionExtensions;
 use Aspro\Premier\Itemaction;
 use Aspro\Premier\Phones\Factory as Phones;
 use Aspro\Premier\Property\TextWithLink;
@@ -29,6 +30,7 @@ class CPremier
     use Traits\Admin\Options;
     use Traits\Admin\Presets;
     use Traits\Admin\UI;
+    use Traits\Consent;
     use Traits\Css;
     use Traits\Serialize;
 
@@ -2985,7 +2987,7 @@ class CPremier
         static::setCssVariables($arTheme);
 
         // register js and css libs
-        Aspro\Premier\Functions\Extensions::register();
+        SolutionExtensions::register();
 
         // mutation observer
         $APPLICATION->AddHeadScript(SITE_TEMPLATE_PATH.'/js/observer.js');
@@ -2999,7 +3001,7 @@ class CPremier
 
         // bootstrap
         if ($arTheme['USE_BOOTSTRAP'] === 'Y') {
-            Aspro\Premier\Functions\Extensions::init('bootstrap');
+            SolutionExtensions::init('bootstrap');
         } else {
             $APPLICATION->SetAdditionalCSS(SITE_TEMPLATE_PATH.'/css/lite.bootstrap.css');
             $APPLICATION->AddHeadScript(SITE_TEMPLATE_PATH.'/js/lite.bootstrap.js');
@@ -3050,10 +3052,8 @@ class CPremier
         // $APPLICATION->AddHeadScript(SITE_TEMPLATE_PATH.'/js/jquery.alphanumeric.js');
         $APPLICATION->AddHeadScript(SITE_TEMPLATE_PATH.'/js/jqModal.js');
 
-        $APPLICATION->AddHeadScript(SITE_TEMPLATE_PATH.'/js/jquery.countdown.min.js');
-        $APPLICATION->AddHeadScript(SITE_TEMPLATE_PATH.'/js/jquery.countdown-ru.js');
         $APPLICATION->AddHeadScript(SITE_TEMPLATE_PATH.'/js/scrollTabs.js');
-        Aspro\Premier\Functions\Extensions::init('file_input');
+        SolutionExtensions::init('file_input');
 
         static::setBlocksJs();
 
@@ -3117,7 +3117,7 @@ class CPremier
         static::showBgImage(SITE_ID, $arTheme);
 
         CAjax::Init();
-        Aspro\Premier\Functions\Extensions::init(['metrika.goals', 'logo']);
+        SolutionExtensions::init(['metrika.goals', 'logo']);
         static::addExtensionsByCondition();
         static::addCodeByCondition();
 
@@ -3125,10 +3125,16 @@ class CPremier
         include_once $_SERVER['DOCUMENT_ROOT'].SITE_TEMPLATE_PATH.'/vendor/php/solution.php';
 
         static::SetJSOptions();
+
+        if (static::IsOrderPage()) {
+            static::showUserConsentOrder();
+        }
     }
 
     public static function addExtensionsByCondition()
     {
+        $arExtensions = [];
+
         // get site options
         $arTheme = static::GetFrontParametrsValues(SITE_ID);
 
@@ -3138,34 +3144,39 @@ class CPremier
             || $arTheme['SHOW_FAVORITE'] === 'Y'
         ) {
             /* item action & notice */
-            Aspro\Premier\Functions\Extensions::init('item_action');
-            Aspro\Premier\Functions\Extensions::init('notice');
+            $arExtensions['item_action'] = 'item_action';
+            $arExtensions['notice'] = 'notice';
         } elseif ($arTheme['CABINET'] === 'Y') {
             /* only notice */
-            Aspro\Premier\Functions\Extensions::init('notice');
+            $arExtensions['notice'] = 'notice';
         }
 
         /* basket */
         if (static::IsBasketPage()) {
-            Aspro\Premier\Functions\Extensions::init('basket');
+            $arExtensions['basket'] = 'basket';
             if ($arTheme['SHOW_SHARE_BASKET'] === 'Y') {
-                Aspro\Premier\Functions\Extensions::init('share');
+                $arExtensions['share'] = 'share';
             }
         }
 
         /* order */
         if (static::IsOrderPage()) {
-            Aspro\Premier\Functions\Extensions::init('order');
+            $arExtensions['eye.password'] = 'eye.password';
+            $arExtensions['order'] = 'order';
         }
 
         /* scroll_to_top */
         if ($arTheme['SCROLLTOTOP_TYPE'] !== 'NONE') {
-            Aspro\Premier\Functions\Extensions::init('scroll_to_top');
+            $arExtensions['scroll_to_top'] = 'scroll_to_top';
         }
 
         /* define real region */
         if ($arTheme['USE_REGIONALITY'] === 'Y') {
-            Aspro\Premier\Functions\Extensions::init('regions.define');
+            $arExtensions['regions.define'] = 'regions.define';
+        }
+
+        if ($arExtensions) {
+            SolutionExtensions::init(array_keys($arExtensions));
         }
     }
 
@@ -4132,7 +4143,7 @@ class CPremier
                 }
                 ?>
                 <?if ($bGallery && $arPhotos):?>
-                    <?Aspro\Premier\Functions\Extensions::init(['fancybox', 'swiper']); ?>
+                    <?SolutionExtensions::init(['fancybox', 'swiper']); ?>
                     <?php
                     $countSlides = count($arPhotos);
                     $arOptions = [

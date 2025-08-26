@@ -115,6 +115,16 @@ trait Options
                                             'CONDITIONAL_VALUE' => 'CRM',
                                             'THEME' => 'N',
                                         ],
+                                        'AGREEMENT_'.$code => [
+                                            'TITLE' => GetMessage('T_FORM_AGREEMENT'),
+                                            'TO_TOP' => 'Y',
+                                            'TYPE' => 'selectbox',
+                                            'TYPE_SELECT' => 'AGREEMENT',
+                                            'ADD_DEFAULT' => 'Y',
+                                            'CONDITIONAL_VALUE' => 'COMPLEX',
+                                            'DEFAULT' => 'DEFAULT',
+                                            'THEME' => 'N',
+                                        ],
                                     ],
                                 ];
                             }

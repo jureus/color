@@ -68,7 +68,7 @@ class Review
                             default => 'reviewBody',
                         };
 
-                    if ($type === 'comment') {
+                    if ($itemprop === 'reviewBody') {
                         $review[$itemprop] = $text;
                     } else {
                         $review[$itemprop] = [

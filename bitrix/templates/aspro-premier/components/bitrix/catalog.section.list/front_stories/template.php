@@ -56,7 +56,7 @@ $arOptions = Json::encode([
                         ?>
                         <div class="<?=TSolution\Utils::implodeClasses($storyItemClassList);?>"
                             id="<?=$this->GetEditAreaId($arSection['ID']);?>"
-                            data-section-id=<?=$arSection['ID'];?>
+                            data-section-id="<?=$arSection['ID'];?>"
                             data-index=<?=$sectionIndex++;?>
                         >
                             <?if ($arSection['PICTURE']['SRC']):?>

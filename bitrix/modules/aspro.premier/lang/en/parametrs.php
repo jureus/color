@@ -122,6 +122,7 @@ $MESS['CAPTCHA_TYPE_BITRIX_TITLE'] = 'regular';
 $MESS['CAPTCHA_TYPE_GOOGLE_TITLE'] = 'Google reCaptcha';
 $MESS['CAPTCHA_TYPE_YANDEX_TITLE'] = 'Yandex SmartCaptcha';
 $MESS['CAPTCHA_SERVICE_EXCLUDE_PAGES_TITLE'] = 'Exclusion mask';
+$MESS['CAPTCHA_ON_SUBSCRIBE_TITLE'] = 'Use captcha for subscription';
 $MESS['CATALOG_COMPARE_TITLE'] = 'Display product comparison';
 $MESS['CATALOG COMPATIBLE_MODE TITLE'] = 'Enable compatibility mode';
 $MESS['SHOW_FAVORITE_TITLE'] = 'Favorite products';
@@ -970,20 +971,6 @@ $MESS['SHOW_HEAD_BLOCK_TYPE_TITLE'] = 'Top block type';
 $MESS['SHOW_HEAD_BLOCK_TYPE_YEARS_LINKS'] = 'Filter by years (links)';
 $MESS['SHOW_HEAD_BLOCK_TYPE_YEARS_MIX'] = 'Filter by years (mix)';
 
-$MESS["LICENCE_AS_CHECKBOX_TITLE"] = "Display visible agree the processing of personal data in forms";
-$MESS["SHOW_LICENCE_TITLE"] = "Informing about the processing of personal data";
-$MESS["LICENCE_TEXT_TITLE"] = "Notice about the processing of personal data";
-$MESS["OFFER_TEXT_TITLE"] = "Notice of Public Offer";
-$MESS["LICENCE_AND_OFFER_TEXT_TITLE"] = "Notice about the processing of personal data and about the offer";
-$MESS["LICENCE_TEXT_VALUE"] = "I agree to the processing of personal data";
-$MESS["OFFER_TEXT_VALUE"] = "I agree with the public offer";
-$MESS["LICENCE_AND_OFFER_TEXT_VALUE"] = "I agree to the processing of personal data and the public offer";
-$MESS["LICENCE_TEXT_VALUE_HINT"] = "If this option is enabled, a mandatory checkmark with the text from the settings will appear in all feedback forms and on the checkout page. In this case, the visitor will not be able to send a message through the web form until he accepts the user agreement.";
-$MESS["LICENCE_CHECKED_TITLE"] = "Is there a tick about informing the processing of personal data?";
-$MESS['SHOW_OFFER_GROUP'] = 'Public offer';
-$MESS["OFFER_CHECKED_TITLE"] = "Is there a check mark on consent to the public offer?";
-$MESS['SHOW_OFFER_TITLE'] = 'Does your online store work on a public offer?';
-
 $MESS['SHOW_MENU'] = 'Show Sections';
 $MESS['SHOW_MULTY_VALUES_NOTE'] = 'Use the <b> Ctrl </b> key to select multiple values';
 $MESS['SHOW_NEXT'] = 'Without hiding';
@@ -1340,7 +1327,7 @@ $MESS['USE_REGIONALITY_HINT_TEXT'] = '
 </div>
 ';
 $MESS['SHOW_ONE_CLICK_BUY_TEXT_VALUE_HINT'] = 'Activates the ability to view product information without reloading the page in the pop-up window.';
-$MESS['PROJECTS_SHOW_HEAD_BLOCK_TEXT_VALUE_HINT'] = 'Mix clicking on the tab does not require reloading the current page.Links РїС—Р… clicking on the tab requires reloading the current page.';
+$MESS['PROJECTS_SHOW_HEAD_BLOCK_TEXT_VALUE_HINT'] = 'Mix clicking on the tab does not require reloading the current page.Links Р С—РЎвЂ”Р вЂ¦ clicking on the tab requires reloading the current page.';
 $MESS['SHOW_SEND_BASKET_2EMAIL_TITLE'] = 'Display the "button <i> send to email </ i>"';
 $MESS['SHOW_DOWNLOAD_BASKET_TITLE'] = 'Display the "<i> button download the file </ i>"';
 $MESS['SHOW_SHARE_BASKET_TITLE'] = 'Display the "button <i> Share the basket </ i>"';
@@ -1543,7 +1530,7 @@ $MESS['CHANGE_TITLE_ITEM_LIST_TITLE'] = 'Substitute the title of the offer in th
 $MESS['CHANGE_TITLE_ITEM_DETAIL_TITLE'] = 'Substitute the title of the offer in the name of the product on the detailed page';
 
 $MESS['CATALOG_CACHEABLE_PARAMS_TITLE'] = 'GET parameters that affect the formation of the catalog component cache (separated by semicolons)';
-$MESS['CATALOG_CACHEABLE_PARAMS_NOTE'] = 'This field is for customized projects in which the catalog logic has been changed. If you do not change the standard logic of the solution, leave this field blank — the required values are taken into account by default. <br><br> List the GET parameters, separated by semicolons, the presence of which in the page address affects the formation of the cache of the product list components and the product detail page. The parameter can be written as a template with the "*" symbol, which corresponds to any number of any characters in the parameter name.<br>Example: section_id;anyFilter*';
+$MESS['CATALOG_CACHEABLE_PARAMS_NOTE'] = 'This field is for customized projects in which the catalog logic has been changed. If you do not change the standard logic of the solution, leave this field blank вЂ” the required values are taken into account by default. <br><br> List the GET parameters, separated by semicolons, the presence of which in the page address affects the formation of the cache of the product list components and the product detail page. The parameter can be written as a template with the "*" symbol, which corresponds to any number of any characters in the parameter name.<br>Example: section_id;anyFilter*';
 $MESS['ONECLICKUY_PROPERTIES_NOTE'] = 'When renaming/deleting the order properties, do not forget to update the list of fields on this page';
 
 $MESS['LINKABLE_PROPERTY_GROUP'] = 'Linkable properties';
@@ -1562,3 +1549,33 @@ $MESS['MOBILE_INDEX_PAGE'] = 'Mainpage';
 $MESS['INDEX_PAGE_MOBILE_GROUP'] = 'Mainpage';
 $MESS['SHOW_MOBILE_INDEX_TYPE'] = 'User order of blocks for a mobile template';
 $MESS['SHOW_MOBILE_INDEX_TYPE_HINT'] = 'When switching, the ability to configure the composition and order of the blocks on the main in the mobile version is turned on. The settings are duplicated with the main site for the site desktop version';
+
+$MESS['USER_AGREEMENT'] = 'User Agreements';
+$MESS['AGREEMENT_FORMS_NOTE_TEXT'] = '<div>You can select agreements for forms on the <a class="forms-settings-link" href="javascript:void(0)">Forms</a> tab.</div>';
+$MESS['AGREEMENT_ONE_CLICK_BUY'] = 'Agreement for the "Buy in 1 click" functionality';
+$MESS['AGREEMENT_ORDER'] = 'Agreement for placing an order';
+$MESS['AGREEMENT_REGISTRATION'] = 'Agreement on the registration page';
+$MESS['AGREEMENT_SUBSCRIBE'] = 'Agreement for subscription';
+$MESS['AGREEMENT_COMMENT'] = 'Agreement for reviews and comments';
+$MESS['AGREEMENT_USE_UNIQUE'] = 'Use a separate agreement for each form';
+$MESS['LICENCE_AS_CHECKBOX_TITLE'] = 'Display explicit consent to the processing of personal data in forms';
+$MESS['LICENCE_TYPE_TITLE'] = 'Agreement type';
+$MESS['LICENCE_TYPE_SOLUTION_TITLE'] = 'Aspro: Premier — without collecting consents in the administrative part';
+$MESS['LICENCE_TYPE_BITRIX_TITLE'] = '1C-Bitrix — with collecting consents in the administrative part';
+$MESS['SHOW_LICENCE_TITLE'] = 'Informing about the processing of personal data';
+$MESS['LICENCE_CHECKED_TITLE'] = 'Have you checked the box about informing about processing of personal data?';
+$MESS['LICENCE_TEXT_TITLE'] = 'Notification signature';
+$MESS['AGREEMENT_TITLE'] = 'Default agreement (<a href="/bitrix/admin/agreement_admin.php?lang='.LANGUAGE_ID.'" target="_blank">list of agreements</a>)';
+$MESS['T_FORM_AGREEMENT'] = 'Agreement (<a href="javascript:void(0)" class="forms-settings-backlink">agreement settings</a>)';
+$MESS['AGREEMENT_DEFAULT'] = 'Default agreement';
+$MESS['AGREEMENT_NO_CHOOSE'] = '-- not selected --';
+$MESS['SHOW_OFFER_GROUP'] = 'Public offer';
+$MESS['SHOW_OFFER_TITLE'] = 'Does your online store operate under a public offer?';
+$MESS['OFFER_CHECKED_TITLE'] = 'Have you checked the box about agreeing to the public offer?';
+$MESS['OFFER_TEXT_TITLE'] = 'Signature to the offer notification';
+$MESS['OFFER_DETAIL_TEXT_NOTE'] = 'By default, the file with the public offer is located in the include folder. Do not forget to change the text to reflect your company data in the file "offer_detail.php"
+<br>
+You can move the file to another folder at your discretion. In this case, do not forget to adjust the link to the file in the notification signature settings.';
+$MESS['LICENCE_DETAIL_TEXT_NOTE'] = 'By default, the file with the agreement on the processing of personal data is located in the include folder. Do not forget to change the text taking into account your company data in the file "licenses_detail.php"
+<br>
+At your discretion, you can move the file to another folder. In this case, do not forget to adjust the link to the file in the notification signature settings.';

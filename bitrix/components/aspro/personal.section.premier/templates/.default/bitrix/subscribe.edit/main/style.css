@@ -2,10 +2,6 @@
 	text-align: left;
 	padding-bottom: 0;
 }
-.personal__block--subscribe .licence_block label.error {
-	top: -16px;
-	position: absolute;
-}
 .personal__block--subscribe .subscribes-block .form-checkbox__label {
 	margin-left: 0;
 	margin-bottom: 12px;

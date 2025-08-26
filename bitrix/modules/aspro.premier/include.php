@@ -41,8 +41,9 @@ CModule::AddAutoloadClasses(
         'Aspro\Premier\Traits\Admin\Options' => 'lib/traits/admin/options.php',
         'Aspro\Premier\Traits\Admin\Presets' => 'lib/traits/admin/presets.php',
         'Aspro\Premier\Traits\Admin\UI' => 'lib/traits/admin/ui.php',
-        'Aspro\Premier\Traits\Events\User' => 'lib/traits/events/user.php',
+        'Aspro\Premier\Traits\Consent' => 'lib/traits/consent.php',
         'Aspro\Premier\Traits\Css' => 'lib/traits/css.php',
+        'Aspro\Premier\Traits\Events\User' => 'lib/traits/events/user.php',
         'Aspro\Premier\Traits\Serialize' => 'lib/traits/serialize.php',
     ]
 );

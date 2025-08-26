@@ -224,7 +224,7 @@ if (typeof window.JVoteProducts === "undefined") {
             let postId = item.dataset.postid;
             postId = postId ? parseInt(postId) : 0;
 
-            this.feedback(id, productId, postId);
+            this.feedback(id);
           }
         }
       },
@@ -344,7 +344,7 @@ if (typeof window.JVoteProducts === "undefined") {
       }
     },
 
-    feedback: function (id, productId, postId, rate) {
+    feedback: function (id) {
       if (id > 0) {
         let rating = this.node
           ? this.node.querySelector('.grid-list__item[data-id="' + id + '"] .votes--slider__product__rating')
@@ -366,36 +366,6 @@ if (typeof window.JVoteProducts === "undefined") {
         if (ignore) {
           ignore.classList.add("hidden");
         }
-
-        let data = {
-          ELEMENT_ID: productId,
-          POST_ID: postId,
-          BLOG_URL: this.config.params.BLOG_URL,
-        };
-
-        if (id != productId) {
-          data.OFFER_ID = id;
-        }
-
-        if (rate >= 1 && rate <= 5) {
-          data.RATE = rate;
-        }
-
-        let trigger = document.createElement("div");
-        trigger.setAttribute("data-event", "jqm");
-        trigger.setAttribute("data-name", "vote");
-        trigger.setAttribute("data-param-form_id", "vote");
-        trigger.setAttribute("data-param-params", JSON.stringify(data));
-        trigger.style.display = "none";
-        document.body.append(trigger);
-
-        let event = new Event("click", {
-          cancelable: true,
-          bubbles: true,
-          composed: true,
-        });
-        trigger.dispatchEvent(event);
-        trigger.remove();
 
         if (rating) {
           rating.classList.remove("hidden");

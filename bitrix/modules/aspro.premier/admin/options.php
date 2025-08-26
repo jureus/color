@@ -1170,6 +1170,50 @@ $context->Show();
                 }
             }
 
+            function navigateToSetting(selector, contextEl) {
+                const $context = $(contextEl).closest('.tabs-wrapper');
+                if (!$context.length) {
+                    console.warn('Unable to determine site context for clicked element.');
+                    return;
+                }
+
+                const $target = $context.find(selector);
+                if (!$target.length) {
+                    console.warn('Target element not found within site block:', selector);
+                    return;
+                }
+
+                const tabCode = $target?.closest('.tab')?.data('prop_code');
+                if (!tabCode) {
+                    console.warn('Unable to determine tab code for target element.');
+                    return;
+                }
+
+                const $tabHead = $context.find('.tabs-heading .head[data-code="' + tabCode + '"]');
+                if (!$tabHead.hasClass('active')) {
+                    $tabHead.click();
+                }
+
+                $('html, body').scrollTop($target.offset().top - 60);
+            }
+
+            function checkFormsAgreement(formsAgreements, context) {
+                if (!formsAgreements) {
+                    return;
+                }
+
+                const tab = $(context);
+
+                const isBitrixLicence = tab.find('select[name^="LICENCE_TYPE"]').val() === 'BITRIX';
+                const isUniqueFormAgreement = tab.find('input[name^="AGREEMENT_USE_UNIQUE"]').prop('checked');
+
+                if (isBitrixLicence && isUniqueFormAgreement) {
+                    formsAgreements.removeClass('aspro-admin-hidden');
+                } else {
+                    formsAgreements.addClass('aspro-admin-hidden');
+                }
+            }
+
             $(document).ready(function() {
                 BX.message({
                     SHAREPRESET_EXPORT_BLOCKS_TOGGLE: '<?=Loc::getMessage('SHAREPRESET_EXPORT_BLOCKS_TOGGLE');?>',
@@ -1382,6 +1426,12 @@ $context->Show();
                         if (_this.data('code') !== 'SHARE') {
                             document.cookie = 'activeTab_'+_this.closest('td').attr('class')+'='+_this.index()+';path=<?=$GLOBALS['APPLICATION']->GetCurPage(true);?>';
                         }
+                    }
+
+                    // recalc fixed bottom buttons panel on change group
+                    let bxButtonsPanel = BX('tabControl_buttons_div');
+                    if (bxButtonsPanel && bxButtonsPanel.BXFIXER) {
+                        bxButtonsPanel.BXFIXER._recalc_pos();
                     }
                 });
 
@@ -1676,9 +1726,9 @@ $context->Show();
                                 var depend_block = $(this);
                                 if (typeof(depend_block.data('show')) != 'undefined') {
                                     if (depend_block.data('show') == value) {
-                                        depend_block.fadeIn(300);
+                                        depend_block.show();
                                     } else {
-                                        depend_block.fadeOut(100);
+                                        depend_block.hide();
                                     }
                                 }
                             })
@@ -2171,29 +2221,6 @@ $context->Show();
                     }
                 });
 
-                $('input[name^="LICENCE_AS_CHECKBOX"]').change(function() {
-                    const isChecked = $(this).is(':checked');
-                    const tab = $(this).parents('.adm-detail-content-item-block');
-
-                    const license = tab.find('div[data-class="LICENCE_CHECKED"]')
-                    const offerta = tab.find('div[data-class="OFFER_CHECKED"]')
-
-                    if (isChecked) {
-                        if (tab.find('input[name^="SHOW_LICENCE"]').is(':checked')) {
-                            license.fadeIn();
-                        } else {
-                            license.fadeOut();
-                        }
-                    } else {
-                        license.fadeOut();
-                    }
-                });
-
-                $('input[name^="SHOW_LICENCE"]').change(function(e) {
-                    const tab = $(this).parents('.adm-detail-content-item-block');
-                    tab.find('input[name^="LICENCE_AS_CHECKBOX"]').change();
-                });
-
                 $('.tabs-wrapper .tabs-content .subtitle.link').click(function() {
                     var _this = $(this);
                     var tab = _this.data('tab');
@@ -2218,6 +2245,70 @@ $context->Show();
                 $('select[name^="SCROLLTOTOP_TYPE"]').change();
                 $('select[name^="SCROLLTOTOP_POSITION"]').change();
                 $('.block_with_img .link-item.current').trigger('click');
+
+                $('select[name^="LICENCE_TYPE"]').change(function() {
+                    let val = $(this).val();
+                    let tab = $(this).parents('.adm-detail-content-item-block');
+                    let formsAgreement = tab.find('.FORMS_OPTIONS_GROUP [data-optioncode^="AGREEMENT_"]');
+
+                    if (formsAgreement.length) {
+                        checkFormsAgreement(formsAgreement, tab);
+                    }
+
+                    if (val != 'BITRIX') {
+                        tab.find('[data-optioncode="LICENCE_TEXT"]').removeClass('aspro-admin-hidden');
+                        tab.find('[data-optioncode="LICENCE_DETAIL_TEXT_NOTE"]').removeClass('aspro-admin-hidden');
+                        tab.find('[data-optioncode="AGREEMENT"]').addClass('aspro-admin-hidden');
+                        tab.find('[data-optioncode="AGREEMENT_USE_UNIQUE"]').addClass('aspro-admin-hidden');
+                    } else {
+                        tab.find('[data-optioncode="LICENCE_TEXT"]').addClass('aspro-admin-hidden');
+                        tab.find('[data-optioncode="LICENCE_DETAIL_TEXT_NOTE"]').addClass('aspro-admin-hidden');
+                        tab.find('[data-optioncode="AGREEMENT"]').removeClass('aspro-admin-hidden');
+                        tab.find('[data-optioncode="AGREEMENT_USE_UNIQUE"]').removeClass('aspro-admin-hidden');
+                    }
+
+                    tab.find('input[name^="AGREEMENT_USE_UNIQUE"]').trigger('change');
+                });
+
+                $('input[name^="AGREEMENT_USE_UNIQUE"]').change(function() {
+                    const _this = $(this);
+                    let tab = _this.parents('.adm-detail-content-item-block');
+                    let formsAgreement = tab.find('.FORMS_OPTIONS_GROUP [data-optioncode^="AGREEMENT_"]');
+                    let licenceTypeBitrix = tab.find('select[name^="LICENCE_TYPE"]').val() === 'BITRIX';
+
+                    if (formsAgreement.length) {
+                        checkFormsAgreement(formsAgreement, tab);
+                    }
+
+                    const uniqueAgreementOptionCodes = [
+                        'AGREEMENT_SUBSCRIBE',
+                        'AGREEMENT_FORMS_NOTE',
+                        'AGREEMENT_REGISTRATION',
+                        'AGREEMENT_ONE_CLICK_BUY',
+                        'AGREEMENT_ORDER',
+                        'AGREEMENT_COMMENT',
+                    ];
+                    const hideOption = !_this.prop('checked') || !licenceTypeBitrix;
+
+                    uniqueAgreementOptionCodes.forEach(code => {
+                        tab.find(`[data-optioncode^="${code}"]`).toggleClass('aspro-admin-hidden', hideOption);
+                    });
+                });
+
+                $(document).on('change', 'input[name^="SHOW_LICENCE"]', function(e) {
+                    const tab = $(this).parents('.adm-detail-content-item-block');
+                    tab.find('select[name^="LICENCE_TYPE"]').trigger('change');
+                });
+
+                $(document).on('click', '.forms-settings-link', function(e) {
+                    e.preventDefault();
+                    navigateToSetting('.FORMS_OPTIONS_GROUP', this);
+                });
+
+                $(document).on('click', '.forms-settings-backlink', function(e) {
+                    e.preventDefault();
+                    navigateToSetting('.SHOW_LICENCE_GROUP', this);
+                });
 
                 $('[name^="VK_API_CLIENT_ID"] + .adm-btn--popup').on('click', function() {
                     const nodeInput = this.previousElementSibling;
@@ -2252,7 +2343,7 @@ $context->Show();
                             const nodeInfoMessage = this.closest('.inner_wrapper').querySelector('.adm-info-message');
                             if (nodeInfoMessage) {
                                 nodeInfoMessage.innerHTML = nodeInfoMessage.dataset.message.replace('#ID#', clientId);
-                                nodeInfoMessage.classList.remove('_adm-hidden');
+                                nodeInfoMessage.classList.remove('aspro-admin-hidden');
                             }
 
                             window.removeEventListener('message', callback);
@@ -2281,7 +2372,8 @@ $context->Show();
                 $('select[name^="GOOGLE_RECAPTCHA_SIZE"]').change();
                 $('select[name^="GOOGLE_RECAPTCHA_VERSION"]').change();
                 $('select[name^="YANDEX_SMARTCAPTCHA_SIZE"]').change();
-                $('input[name^="LICENCE_AS_CHECKBOX"]').change();
+
+                $('input[name^="SHOW_LICENCE"]').change();
             });
         </script>
     <?$tabControl->End();?>

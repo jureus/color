@@ -96,7 +96,22 @@ Loc::loadMessages(__FILE__);
                                         </div>
                                     </div>
 
-                                    <a class="votes--slider__product__feedback font_14 fw-500 no-decoration relative z-index-2" href="javascript:" rel="nofollow"><span><?=Loc::getMessage('VP_T_FEEDBACK_PRODUCT')?></span></a>
+                                    <?php
+                                    $itemData = [
+                                        'ELEMENT_ID' => $arItem['PRODUCT_ID'],
+                                        'POST_ID' => $arItem['POST_ID'],
+                                        'BLOG_URL' => $arParams['BLOG_URL'],
+                                    ];
+                                    if ($arItem['ID'] != $arItem['PRODUCT_ID']) {
+                                        $itemData['OFFER_ID'] = $arItem['ID'];
+                                    }
+                                    ?>
+                                    <button type="button" class="btn--no-btn-appearance votes--slider__product__feedback font_14 fw-500 no-decoration relative z-index-2"
+                                        data-event="jqm"
+                                        data-name="vote"
+                                        data-param-form_id="vote"
+                                        data-param-params='<?=Bitrix\Main\Web\Json::encode($itemData);?>'
+                                        ><span><?=Loc::getMessage('VP_T_FEEDBACK_PRODUCT')?></span></button>
                                 </div>
                             </div>
                         </div>
