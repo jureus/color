@@ -5434,9 +5434,18 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				this.showPickUp(deliveryNode);
 
 				this.getZipLocationInput(deliveryNode);
+
+				this.showPropInDelivery("DATE", deliveryNode);
+				this.showPropInDelivery("FLAT", deliveryNode);
+				this.showPropInDelivery("FLOOR", deliveryNode);
+				this.showPropInDelivery("INTERCOM", deliveryNode);
+				this.showPropInDelivery("NAME_RECIPIENT", deliveryNode);
+				this.showPropInDelivery("PHONE_RECIPIENT", deliveryNode);
+
 				if (this.params.HIDE_ORDER_DESCRIPTION !== "Y") {
 					this.editPropsComment(deliveryNode);
 				}
+
 				this.getBlockFooter(deliveryContent);
 			}
 			if (!activeNodeMode || !this.initialized.delivery) {
@@ -5502,6 +5511,13 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 					childrenBlocks.push($comment);
 				}
 
+				this.addCompactProp(".DATE input", "Дата и время доставки", childrenBlocks);
+				this.addCompactProp(".FLAT input", "Квартира", childrenBlocks);
+				this.addCompactProp(".FLOOR input", "Этаж", childrenBlocks);
+				this.addCompactProp(".INTERCOM input", "Домофон", childrenBlocks);
+				this.addCompactProp(".PHONE_RECIPIENT input", "Телефон получателя", childrenBlocks);
+				this.addCompactProp(".NAME_RECIPIENT input", "Имя получателя", childrenBlocks);
+
 				if (currentDelivery["PRICE_FORMATED"]) {
 					const $price = BX.create("div", {
 						props: {className: "bx-compact-prop"},
@@ -5533,6 +5549,17 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				this.deliveryBlockNode.querySelector(".bx-compact-wrapper").appendChild($wrapper);
 			}
 		},
+
+		addCompactProp: function (selector, title, childrenBlocks) {
+			const el = this.deliveryBlockNode.querySelector(selector);
+			if (el && el.value) {
+				childrenBlocks.push(BX.create("div", {
+					props: { className: "bx-compact-prop" },
+					html: this.getDerivedBlock(title, el.value)
+				}));
+			}
+		},
+
 		getDerivedBlock: function (name, value) {
 			return (
 				'<div class="bx-compact__prop-title">' +
@@ -7493,9 +7520,17 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 						this.deliveryLocationInfo.loc == property.getId() ||
 						this.deliveryLocationInfo.zip == property.getId() ||
 						this.deliveryLocationInfo.city == property.getId() ||
-						property.getSettings().CODE === "ADDRESS"
+						property.getSettings().CODE === "ADDRESS" ||
+						property.getSettings().CODE === "FLAT" ||
+						property.getSettings().CODE === "FLOOR" ||
+						property.getSettings().CODE === "DATE" ||
+						property.getSettings().CODE === "INTERCOM" ||
+						property.getSettings().CODE === "PHONE_RECIPIENT" ||
+						property.getSettings().CODE === "NAME_RECIPIENT"
 					)
 						continue;
+					console.log(property);
+					console.log(propsInnerWrapper);
 					this.getPropertyRowNode(property, propsInnerWrapper, false);
 				}
 			}
