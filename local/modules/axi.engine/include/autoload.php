@@ -35,6 +35,11 @@ $arModuleJsConfig = [
 		'css' => 'waitMe.min.css',
 		'rel' => ['axi'],
 	],
+	'axi.dadata' => [
+		'js'  => 'jquery.suggestions.min.js',
+		'css' => 'suggestions.css',
+		'rel' => ['jquery'],
+	],
 ];
 $moduleJsPath     = '/local/modules/axi.engine/js';
 foreach ($arModuleJsConfig as $ext => $arExt) {

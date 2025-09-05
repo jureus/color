@@ -290,6 +290,8 @@ $this->addExternalJs($templateFolder . '/order_ajax.js');
 $this->addExternalJs($templateFolder . '/script.js');
 $this->addExternalJs($templateFolder . '/scripts/order.js');
 
+CJSCore::Init(['axi.dadata']);
+
 
 $APPLICATION->AddViewContent(
 	'cowl_buttons',

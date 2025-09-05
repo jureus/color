@@ -144,6 +144,7 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 			this.initOptions();
 			this.editOrder();
 			this.bindEvents();
+			this.initSuggestions();
 
 			this.orderBlockNode.removeAttribute("style");
 			this.basketBlockScrollCheck();
@@ -198,6 +199,7 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 						switch (action) {
 							case "refreshOrderAjax":
 								this.refreshOrder(result);
+								this.initSuggestions();
 
 								if (actionData && actionData["change-profile"]) {
 									document.querySelector(".pandd .bx-active .change-info").click();
@@ -5609,6 +5611,19 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 					if (property.getSettings().CODE === propCode) {
 						this.getPropertyRowNode(property, $propInner, false, false);
 						isAddProp = true;
+
+						if (property.getSettings().DESCRIPTION && property.getSettings().DESCRIPTION.length) {
+							const propertyContainer = $propInner.querySelector(".soa-property-container");
+
+							const hintNode = BX.create("DIV", {
+								props: {className: "hint"},
+								html:
+									"<span class='hint__icon bordered rounded bg-theme-hover border-theme-hover'><i>?</i></span>" +
+									"<div class='tooltip'>" + property.getSettings().DESCRIPTION + "</div>"
+							});
+
+							propertyContainer.appendChild(hintNode);
+						}
 					}
 				}
 			}
@@ -7529,8 +7544,7 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 						property.getSettings().CODE === "NAME_RECIPIENT"
 					)
 						continue;
-					console.log(property);
-					console.log(propsInnerWrapper);
+
 					this.getPropertyRowNode(property, propsInnerWrapper, false);
 				}
 			}
@@ -9447,6 +9461,97 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 
 		hasUserProfiles: function () {
 			return !!(this.result.USER_PROFILES && BX.util.object_keys(this.result.USER_PROFILES).length);
+		},
+
+		initSuggestions: function () {
+			if (!$.isFunction($.fn.suggestions)) {
+				console.error("suggestions() is not exist");
+				return;
+			}
+
+			const $addr = $('.ADDRESS textarea');
+			if (!$addr.length || $addr.data('dadata-bound')) {
+				return;
+			}
+
+			const token = "d6e021c158df14a711b8fc1b2455901912cab287";
+			const serviceUrl = "https://suggestions.dadata.ru/suggestions/api/4_1/rs";
+
+			const chooseDelivery = (text) => {
+				const deliveryMap = {
+					"Центр": "5",
+					"Кузнецк": "7",
+					"Куйбышев": "6",
+					"Заводск": "8",
+					"Орджоникидз": "9",
+					"Новоильин": "10"
+				};
+
+				let deliveryCode = "2";
+
+				for (const district in deliveryMap) {
+					const regex = new RegExp(district, "i");
+					if (regex.test(text)) {
+						deliveryCode = deliveryMap[district];
+						break;
+					}
+				}
+
+				this.setDeliveryByCode(deliveryCode);
+			};
+
+			const handleFreeInput = () => {
+				const value = $addr.val();
+				if (value) {
+					chooseDelivery(value);
+				}
+			};
+
+			$addr.suggestions({
+				serviceUrl: serviceUrl,
+				token: token,
+				minChars: 2,
+				type: "ADDRESS",
+				constraints: {
+					locations: [{ city: "Новокузнецк" }]
+				},
+
+				onSelect: (suggestion) => {
+					const area = suggestion.data.city_district;
+					chooseDelivery(area);
+				},
+
+				onSelectNothing: handleFreeInput,
+			});
+
+			$addr.on('blur', handleFreeInput);
+			$addr.data('dadata-bound', true);
+		},
+
+
+		setDeliveryByCode: function (code) {
+			let deliveryId = null;
+
+			for (let i = 0; i < this.result.DELIVERY.length; i++) {
+				const d = this.result.DELIVERY[i];
+				if (d.CODE === code || d.ID === code) {
+					deliveryId = d.ID;
+					break;
+				}
+			}
+
+			if (deliveryId) {
+				const input = document.querySelector(
+					'input[name="DELIVERY_ID"][value="' + deliveryId + '"]'
+				);
+				if (input) {
+					input.checked = true;
+					BX.fireEvent(input, 'change');
+					this.sendRequest();
+				}
+			} else {
+				console.warn("Доставка с кодом/ID", code, "не найдена");
+			}
 		},
 	};
 })();

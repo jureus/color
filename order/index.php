@@ -8,7 +8,7 @@ if (TSolution::GetFrontParametrValue('ORDER_VIEW') !== 'Y') {
 ?>
 <?$APPLICATION->IncludeComponent(
 	"bitrix:sale.order.ajax", 
-	"v2", 
+	"custom",
 	array(
 		"PAY_FROM_ACCOUNT" => "N",
 		"ONLY_FULL_PAY_FROM_ACCOUNT" => "N",

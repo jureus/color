@@ -1616,6 +1616,20 @@ body #bx-soa-order-main .bx-soa-tooltip-coupon {
     margin-bottom: 0px;
 }
 
+.bx-soa-pp-company-item.ADDRESS .bx-soa-customer-field .soa-property-container {
+    position: relative;
+}
+
+.bx-soa-pp-company-item.ADDRESS .bx-soa-customer-field .soa-property-container .hint {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+}
+
+#bx-soa-delivery .bx-soa-pp-item-container .bx-soa-pp-company-item:not(:last-of-type) {
+    pointer-events: none;
+}
+
 .bx-soa-extraservices input.form-control {
     margin-bottom: 0px;
 }
