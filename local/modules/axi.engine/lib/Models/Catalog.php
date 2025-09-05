@@ -6,6 +6,10 @@ use CCatalogProduct;
 
 class Catalog
 {
+	public const CATALOG_IBLOCK_ID = 14;
+	public const CATALOG_OFFER_IBLOCK_ID = 15;
+	public const CATALOG_COLOR_REFERENCE_HLBLOCK_ID = 3;
+
 	public static function getProductPrice($productID, $qty = 1)
 	{
 		global $USER;

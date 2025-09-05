@@ -616,10 +616,10 @@ class Highloadblock
 					$arField['NAME'] = mb_substr($arField['NAME'], 3);
 				}
 				if (empty($arField['LABEL']['ru'])) {
-					$arField['LABEL']['ru'] = $arField['NAME']
+					$arField['LABEL']['ru'] = $arField['NAME'];
 				}
 				if (empty($arField['LABEL']['en'])) {
-					$arField['LABEL']['en'] = $arField['NAME']
+					$arField['LABEL']['en'] = $arField['NAME'];
 				}
 				if (empty($arField['TYPE'])) {
 					$arField['TYPE'] = 'string';

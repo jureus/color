@@ -15,6 +15,8 @@ $arEventsMap = [
 		"OnEpilog",
 	],
 	"iblock"                => [
+		"OnBeforeIBlockElementAdd",
+		"OnBeforeIBlockElementUpdate",
 	],
 	"catalog"               => [
 		"Bitrix\Catalog\Model\Price::OnAfterUpdate",
