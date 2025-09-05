@@ -3,7 +3,7 @@
 use Axi\Iblock\Element;
 use Bitrix\Main\UserTable;
 
-\TSolution\Extensions::init(['docs']);
+\TSolution\Extensions::init(['docs', 'fancybox', 'ui-card']);
 
 class UserFilesComponent extends CBitrixComponent
 {
