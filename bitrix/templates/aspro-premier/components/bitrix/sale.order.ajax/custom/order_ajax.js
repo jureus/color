@@ -5427,11 +5427,12 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				this.getErrorContainer(deliveryContent);
 
 				deliveryNode = BX.create("DIV", {props: {className: "bx-soa-pp row"}});
+
+				this.showPropInDelivery("ADDRESS", deliveryNode, BX.message("SOA_ADDRESS"));
+
 				this.editDeliveryItems(deliveryNode);
 				deliveryContent.appendChild(deliveryNode);
 				this.editDeliveryInfo(deliveryNode);
-
-				this.showPropInDelivery("ADDRESS", deliveryNode, BX.message("SOA_ADDRESS"));
 
 				this.showPickUp(deliveryNode);
 
