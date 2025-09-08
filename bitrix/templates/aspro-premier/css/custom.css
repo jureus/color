@@ -10,3 +10,16 @@
 
 /* Hide compare button */
 /* a.compare_item { display: none !important;  }*/
+
+.logo {
+    max-width: 221px;
+}
+
+#headerfixed .logo {
+    max-width: 262px;
+}
+
+#mobileheader .mobileheader .logo {
+    max-width: 221px;
+    height: 64px;
+}
