@@ -5,7 +5,7 @@ $APPLICATION->SetTitle("Каталог");
 ?><?$APPLICATION->IncludeComponent(
 	"bitrix:catalog", 
 	"main", 
-	array(
+	[
 		"IBLOCK_TYPE" => "aspro_premier_catalog",
 		"IBLOCK_ID" => "14",
 		"HIDE_NOT_AVAILABLE" => "Y",
@@ -30,24 +30,24 @@ $APPLICATION->SetTitle("Каталог");
 		"USE_ELEMENT_COUNTER" => "Y",
 		"USE_FILTER" => "Y",
 		"FILTER_NAME" => "arRegionLink",
-		"FILTER_FIELD_CODE" => array(
+		"FILTER_FIELD_CODE" => [
 			0 => "",
 			1 => "",
-		),
-		"FILTER_PROPERTY_CODE" => array(
+		],
+		"FILTER_PROPERTY_CODE" => [
 			0 => "IN_STOCK",
 			1 => "STORES_FILTER",
 			2 => "CML2_ARTICLE",
 			3 => "",
-		),
-		"FILTER_PRICE_CODE" => array(
+		],
+		"FILTER_PRICE_CODE" => [
 			0 => "BASE",
-		),
-		"FILTER_OFFERS_FIELD_CODE" => array(
+		],
+		"FILTER_OFFERS_FIELD_CODE" => [
 			0 => "NAME",
 			1 => "",
-		),
-		"FILTER_OFFERS_PROPERTY_CODE" => array(
+		],
+		"FILTER_OFFERS_PROPERTY_CODE" => [
 			0 => "STORES_FILTER",
 			1 => "VOLUME",
 			2 => "SIZES",
@@ -58,25 +58,25 @@ $APPLICATION->SetTitle("Каталог");
 			7 => "COLOR",
 			8 => "CML2_LINK",
 			9 => "",
-		),
-		"USE_REVIEW" => "Y",
+		],
+		"USE_REVIEW" => "N",
 		"MESSAGES_PER_PAGE" => "",
 		"USE_CAPTCHA" => "Y",
 		"REVIEW_AJAX_POST" => "Y",
 		"PATH_TO_SMILE" => "/bitrix/images/forum/smile/",
-		"FORUM_ID" => "",
+		"FORUM_ID" => "1",
 		"URL_TEMPLATES_READ" => "",
 		"SHOW_LINK_TO_FORUM" => "Y",
 		"POST_FIRST_MESSAGE" => "N",
 		"USE_COMPARE" => "Y",
 		"COMPARE_NAME" => "CATALOG_COMPARE_LIST",
-		"COMPARE_FIELD_CODE" => array(
+		"COMPARE_FIELD_CODE" => [
 			0 => "NAME",
 			1 => "TAGS",
 			2 => "PREVIEW_PICTURE",
 			3 => "",
-		),
-		"COMPARE_PROPERTY_CODE" => array(
+		],
+		"COMPARE_PROPERTY_CODE" => [
 			0 => "HIT",
 			1 => "BRAND",
 			2 => "PODBORKI",
@@ -197,36 +197,34 @@ $APPLICATION->SetTitle("Каталог");
 			117 => "PROP_2062",
 			118 => "PROP_2061",
 			119 => "",
-		),
-		"COMPARE_OFFERS_FIELD_CODE" => array(
+		],
+		"COMPARE_OFFERS_FIELD_CODE" => [
 			0 => "NAME",
 			1 => "PREVIEW_PICTURE",
 			2 => "",
-		),
-		"COMPARE_OFFERS_PROPERTY_CODE" => array(
+		],
+		"COMPARE_OFFERS_PROPERTY_CODE" => [
 			0 => "ARTICLE",
 			1 => "VOLUME",
 			2 => "SIZES",
 			3 => "COLOR_REF",
 			4 => "",
-		),
+		],
 		"COMPARE_ELEMENT_SORT_FIELD" => "shows",
 		"COMPARE_ELEMENT_SORT_ORDER" => "asc",
 		"DISPLAY_ELEMENT_SELECT_BOX" => "N",
-		"PRICE_CODE" => array(
+		"PRICE_CODE" => [
 			0 => "BASE",
-		),
+		],
 		"USE_PRICE_COUNT" => "Y",
 		"SHOW_PRICE_COUNT" => "1",
 		"PRICE_VAT_INCLUDE" => "Y",
 		"PRICE_VAT_SHOW_VALUE" => "N",
-		"PRODUCT_PROPERTIES" => array(
-		),
+		"PRODUCT_PROPERTIES" => "",
 		"USE_PRODUCT_QUANTITY" => "Y",
 		"CONVERT_CURRENCY" => "Y",
 		"CURRENCY_ID" => "RUB",
-		"OFFERS_CART_PROPERTIES" => array(
-		),
+		"OFFERS_CART_PROPERTIES" => "",
 		"SHOW_TOP_ELEMENTS" => "Y",
 		"SECTION_COUNT_ELEMENTS" => "Y",
 		"SECTION_TOP_DEPTH" => "4",
@@ -238,21 +236,21 @@ $APPLICATION->SetTitle("Каталог");
 		"ELEMENT_SORT_ORDER" => "asc",
 		"ELEMENT_SORT_FIELD2" => "sort",
 		"ELEMENT_SORT_ORDER2" => "asc",
-		"LIST_PROPERTY_CODE" => array(
+		"LIST_PROPERTY_CODE" => [
 			0 => "",
 			1 => "",
-		),
+		],
 		"INCLUDE_SUBSECTIONS" => "Y",
 		"LIST_META_KEYWORDS" => "-",
 		"LIST_META_DESCRIPTION" => "-",
 		"LIST_BROWSER_TITLE" => "-",
-		"LIST_OFFERS_FIELD_CODE" => array(
+		"LIST_OFFERS_FIELD_CODE" => [
 			0 => "NAME",
 			1 => "CML2_LINK",
 			2 => "DETAIL_PAGE_URL",
 			3 => "",
-		),
-		"LIST_OFFERS_PROPERTY_CODE" => array(
+		],
+		"LIST_OFFERS_PROPERTY_CODE" => [
 			0 => "STORES_FILTER",
 			1 => "MORE_PHOTO",
 			2 => "SIZES2",
@@ -264,13 +262,13 @@ $APPLICATION->SetTitle("Каталог");
 			8 => "COLOR_REF",
 			9 => "SPORT",
 			10 => "",
-		),
+		],
 		"LIST_OFFERS_LIMIT" => "10",
-		"SORT_BUTTONS" => array(
+		"SORT_BUTTONS" => [
 			0 => "POPULARITY",
 			1 => "NAME",
 			2 => "PRICE",
-		),
+		],
 		"SORT_PRICES" => "REGION_PRICE",
 		"DEFAULT_LIST_TEMPLATE" => "block",
 		"SECTION_DISPLAY_PROPERTY" => "UF_SECTION_TEMPLATE",
@@ -278,7 +276,7 @@ $APPLICATION->SetTitle("Каталог");
 		"SECTION_PREVIEW_PROPERTY" => "DESCRIPTION",
 		"SHOW_SECTION_PICTURES" => "Y",
 		"SHOW_SECTION_SIBLINGS" => "Y",
-		"DETAIL_PROPERTY_CODE" => array(
+		"DETAIL_PROPERTY_CODE" => [
 			0 => "HIT",
 			1 => "BRAND",
 			2 => "VIDEO_YOUTUBE",
@@ -462,18 +460,18 @@ $APPLICATION->SetTitle("Каталог");
 			180 => "VIDEO",
 			181 => "INSTRUCTIONS",
 			182 => "",
-		),
+		],
 		"DETAIL_META_KEYWORDS" => "-",
 		"DETAIL_META_DESCRIPTION" => "-",
 		"DETAIL_BROWSER_TITLE" => "-",
-		"DETAIL_OFFERS_FIELD_CODE" => array(
+		"DETAIL_OFFERS_FIELD_CODE" => [
 			0 => "NAME",
 			1 => "PREVIEW_PICTURE",
 			2 => "DETAIL_PICTURE",
 			3 => "DETAIL_PAGE_URL",
 			4 => "",
-		),
-		"DETAIL_OFFERS_PROPERTY_CODE" => array(
+		],
+		"DETAIL_OFFERS_PROPERTY_CODE" => [
 			0 => "STORES_FILTER",
 			1 => "MORE_PHOTO",
 			2 => "ARTICLE",
@@ -502,7 +500,7 @@ $APPLICATION->SetTitle("Каталог");
 			25 => "FRSOSTAVCANDLE",
 			26 => "FRFORM",
 			27 => "",
-		),
+		],
 		"PROPERTIES_DISPLAY_LOCATION" => "TAB",
 		"SHOW_BRAND_PICTURE" => "Y",
 		"SHOW_ASK_BLOCK" => "Y",
@@ -518,7 +516,7 @@ $APPLICATION->SetTitle("Каталог");
 		"USE_ALSO_BUY" => "Y",
 		"ALSO_BUY_ELEMENT_COUNT" => "5",
 		"ALSO_BUY_MIN_BUYES" => "2",
-		"USE_STORE" => "N",
+		"USE_STORE" => "Y",
 		"USE_STORE_PHONE" => "Y",
 		"USE_STORE_SCHEDULE" => "Y",
 		"USE_MIN_AMOUNT" => "N",
@@ -552,44 +550,51 @@ $APPLICATION->SetTitle("Каталог");
 		"ADD_PROPERTIES_TO_BASKET" => "N",
 		"PARTIAL_PRODUCT_PROPERTIES" => "N",
 		"DETAIL_CHECK_SECTION_ID_VARIABLE" => "N",
-		"STORES" => array(
+		"STORES" => [
+			0 => "1",
+			1 => "2",
+			2 => "3",
+			3 => "4",
+			4 => "",
+		],
+		"USER_FIELDS" => [
 			0 => "",
 			1 => "",
-		),
-		"USER_FIELDS" => array(
-			0 => "",
-			1 => "",
-		),
-		"FIELDS" => array(
-			0 => "",
-			1 => "",
-		),
-		"SHOW_EMPTY_STORE" => "Y",
-		"SHOW_GENERAL_STORE_INFORMATION" => "N",
+		],
+		"FIELDS" => [
+			0 => "TITLE",
+			1 => "ADDRESS",
+			2 => "PHONE",
+			3 => "SCHEDULE",
+			4 => "COORDINATES",
+			5 => "",
+		],
+		"SHOW_EMPTY_STORE" => "N",
+		"SHOW_GENERAL_STORE_INFORMATION" => "Y",
 		"TOP_ELEMENT_COUNT" => "8",
 		"TOP_LINE_ELEMENT_COUNT" => "4",
 		"TOP_ELEMENT_SORT_FIELD" => "sort",
 		"TOP_ELEMENT_SORT_ORDER" => "asc",
 		"TOP_ELEMENT_SORT_FIELD2" => "sort",
 		"TOP_ELEMENT_SORT_ORDER2" => "asc",
-		"TOP_PROPERTY_CODE" => array(
+		"TOP_PROPERTY_CODE" => [
 			0 => "STORES_FILTER",
 			1 => "",
-		),
+		],
 		"COMPONENT_TEMPLATE" => "main",
 		"DETAIL_SET_CANONICAL_URL" => "Y",
 		"SHOW_DEACTIVATED" => "N",
-		"TOP_OFFERS_FIELD_CODE" => array(
+		"TOP_OFFERS_FIELD_CODE" => [
 			0 => "ID",
 			1 => "",
-		),
-		"TOP_OFFERS_PROPERTY_CODE" => array(
+		],
+		"TOP_OFFERS_PROPERTY_CODE" => [
 			0 => "STORES_FILTER",
 			1 => "",
-		),
+		],
 		"TOP_OFFERS_LIMIT" => "10",
 		"SECTION_TOP_BLOCK_TITLE" => "Лучшие предложения",
-		"OFFER_TREE_PROPS" => array(
+		"OFFER_TREE_PROPS" => [
 			0 => "COLOR_REF",
 			1 => "SIZES",
 			2 => "VOLUME",
@@ -599,7 +604,7 @@ $APPLICATION->SetTitle("Каталог");
 			6 => "SIZES3",
 			7 => "SIZES4",
 			8 => "SIZES5",
-		),
+		],
 		"USE_BIG_DATA" => "Y",
 		"BIG_DATA_RCM_TYPE" => "similar",
 		"SHOW_DISCOUNT_PERCENT" => "Y",
@@ -654,7 +659,7 @@ $APPLICATION->SetTitle("Каталог");
 		"SECTIONS_LIST_PREVIEW_DESCRIPTION" => "Y",
 		"SALE_STIKER" => "SALE_TEXT",
 		"SHOW_DISCOUNT_TIME" => "Y",
-		"SHOW_RATING" => "Y",
+		"SHOW_RATING" => "N",
 		"COMPOSITE_FRAME_MODE" => "A",
 		"COMPOSITE_FRAME_TYPE" => "AUTO",
 		"DETAIL_OFFERS_LIMIT" => "0",
@@ -693,12 +698,12 @@ $APPLICATION->SetTitle("Каталог");
 		"COMMON_ADD_TO_BASKET_ACTION" => "ADD",
 		"TOP_ADD_TO_BASKET_ACTION" => "ADD",
 		"SECTION_ADD_TO_BASKET_ACTION" => "ADD",
-		"DETAIL_ADD_TO_BASKET_ACTION" => array(
+		"DETAIL_ADD_TO_BASKET_ACTION" => [
 			0 => "BUY",
-		),
-		"DETAIL_ADD_TO_BASKET_ACTION_PRIMARY" => array(
+		],
+		"DETAIL_ADD_TO_BASKET_ACTION_PRIMARY" => [
 			0 => "BUY",
-		),
+		],
 		"TOP_PROPERTY_CODE_MOBILE" => "",
 		"TOP_VIEW_MODE" => "SECTION",
 		"TOP_PRODUCT_BLOCKS_ORDER" => "price,props,sku,quantityLimit,quantity,buttons,compare",
@@ -725,12 +730,12 @@ $APPLICATION->SetTitle("Каталог");
 		"DETAIL_IMAGE_RESOLUTION" => "16by9",
 		"DETAIL_PRODUCT_INFO_BLOCK_ORDER" => "sku,props",
 		"DETAIL_PRODUCT_PAY_BLOCK_ORDER" => "rating,price,priceRanges,quantityLimit,quantity,buttons",
-		"DETAIL_BLOCKS_ORDER" => "complect,kit,sku,tabs,buy_services,big_gallery,gift,services,expandables,associated,articles,recoms,catalog_comments",
+		"DETAIL_BLOCKS_ORDER" => "complect,kit,sku,tabs,buy_services,big_gallery,gift,services,expandables,associated,articles,recoms",
 		"DETAIL_SHOW_SLIDER" => "N",
-		"DETAIL_DETAIL_PICTURE_MODE" => array(
+		"DETAIL_DETAIL_PICTURE_MODE" => [
 			0 => "POPUP",
 			1 => "MAGNIFIER",
-		),
+		],
 		"DETAIL_DISPLAY_PREVIEW_TEXT_MODE" => "E",
 		"MESS_PRICE_RANGES_TITLE" => "Цены",
 		"MESS_DESCRIPTION_TAB" => "Описание",
@@ -754,7 +759,7 @@ $APPLICATION->SetTitle("Каталог");
 		"BLOCK_SERVICES_NAME" => "",
 		"BLOCK_DOCS_NAME" => "",
 		"ELEMENT_DETAIL_TYPE_VIEW" => "FROM_MODULE",
-		"SHOW_CHEAPER_FORM" => "Y",
+		"SHOW_CHEAPER_FORM" => "N",
 		"LANDING_TITLE" => "Популярные категории",
 		"LANDING_SECTION_COUNT" => "10",
 		"LANDING_SEARCH_TITLE" => "Похожие запросы",
@@ -793,14 +798,14 @@ $APPLICATION->SetTitle("Каталог");
 		"VIEW_BLOCK_TYPE" => "N",
 		"SHOW_HOW_BUY" => "Y",
 		"TITLE_HOW_BUY" => "Как купить",
-		"SHOW_DELIVERY" => "Y",
+		"SHOW_DELIVERY" => "N",
 		"TITLE_DELIVERY" => "Доставка",
-		"SHOW_PAYMENT" => "Y",
+		"SHOW_PAYMENT" => "N",
 		"TITLE_PAYMENT" => "Оплата",
-		"SHOW_GARANTY" => "Y",
+		"SHOW_GARANTY" => "N",
 		"TITLE_GARANTY" => "Условия гарантии",
 		"TITLE_SLIDER" => "Рекомендуем",
-		"SHOW_SEND_GIFT" => "Y",
+		"SHOW_SEND_GIFT" => "N",
 		"SEND_GIFT_FORM_NAME" => "",
 		"BLOCK_LANDINGS_NAME" => "",
 		"BLOCK_BLOG_NAME" => "",
@@ -818,7 +823,7 @@ $APPLICATION->SetTitle("Каталог");
 		"OFFER_SHOW_PREVIEW_PICTURE_PROPS" => "",
 		"LANDING_IBLOCK_ID" => "24",
 		"DETAIL_BLOCKS_TAB_ORDER" => "desc,video,catalog_comments,char,faq,buy,docs,payment,delivery,dops",
-		"DETAIL_BLOCKS_ALL_ORDER" => "complect,kit,sku,buy_services,goods,desc,video,char,catalog_comments,docs,faq,big_gallery,articles,services,buy,payment,delivery,dops,catalog_comments,expandables,associated,gift,recoms",
+		"DETAIL_BLOCKS_ALL_ORDER" => "complect,kit,sku,buy_services,desc,video,char,catalog_comments,docs,faq,big_gallery,articles,services,buy,payment,delivery,dops,catalog_comments,expandables,associated,gift,recoms,reviews",
 		"DELIVERY_CALC" => "Y",
 		"DELIVERY_CALC_NAME" => "",
 		"ASK_TAB" => "",
@@ -871,16 +876,16 @@ $APPLICATION->SetTitle("Каталог");
 		"SEARCH_CHECK_DATES" => "Y",
 		"SEARCH_USE_SEARCH_RESULT_ORDER" => "N",
 		"SKU_IBLOCK_ID" => "15",
-		"SKU_TREE_PROPS" => array(
+		"SKU_TREE_PROPS" => [
 			0 => "COLOR_REF",
 			1 => "SIZES",
 			2 => "VOLUME",
 			3 => "SIZES3",
 			4 => "SIZES5",
 			5 => "SIZES4",
-		),
+		],
 		"T_SKU" => "",
-		"SKU_PROPERTY_CODE" => array(
+		"SKU_PROPERTY_CODE" => [
 			0 => "FORM_ORDER",
 			1 => "STATUS",
 			2 => "PRICE_CURRENCY",
@@ -907,7 +912,7 @@ $APPLICATION->SetTitle("Каталог");
 			23 => "SIZES4",
 			24 => "TALL",
 			25 => "FRTYPE",
-		),
+		],
 		"DETAIL_SHOW_POPULAR" => "Y",
 		"DETAIL_SHOW_VIEWED" => "Y",
 		"MESS_BTN_LAZY_LOAD" => "Показать ещё",
@@ -915,13 +920,10 @@ $APPLICATION->SetTitle("Каталог");
 		"USE_COMPARE_GROUP" => "N",
 		"SHOW_CHILD_SECTIONS" => "Y",
 		"LANDING_SECTION_COUNT_VISIBLE" => "3",
-		"SORT_PROP" => array(
+		"SORT_PROP" => [
 			0 => "SHOWS",
-			1 => "NAME",
-			2 => "PRICES",
-			3 => "QUANTITY",
-			4 => "STORES_FILTER",
-		),
+			1 => "PRICES",
+		],
 		"SORT_PROP_DEFAULT" => "SHOWS",
 		"SORT_DIRECTION" => "desc",
 		"SHOW_LIST_TYPE_SECTION" => "Y",
@@ -956,16 +958,16 @@ $APPLICATION->SetTitle("Каталог");
 		"SKU_ADD_PICT_PROP" => "MORE_PHOTO",
 		"CHEAPER_FORM_NAME" => "",
 		"REVIEW_COMMENT_REQUIRED" => "N",
-		"REVIEW_FILTER_BUTTONS" => array(
+		"REVIEW_FILTER_BUTTONS" => [
 			0 => "PHOTO",
 			1 => "RATING",
 			2 => "TEXT",
-		),
+		],
 		"REAL_CUSTOMER_TEXT" => "",
 		"T_ASSOCIATED" => "",
 		"T_EXPANDABLES" => "",
 		"IBLOCK_TIZERS_ID" => "3",
-		"SHOW_REVIEW" => "Y",
+		"SHOW_REVIEW" => "N",
 		"T_BUY_SERVICES" => "",
 		"T_RECOMS" => "",
 		"BIGDATA_COUNT" => "5",
@@ -980,18 +982,21 @@ $APPLICATION->SetTitle("Каталог");
 		"SECTION_ITEM_LIST_BORDERED" => "Y",
 		"NO_USE_IMAGE" => "N",
 		"MAX_IMAGE_COUNT" => "10",
-		"SEF_URL_TEMPLATES" => array(
+		"CUSTOM_PROPERTY_DATA" => [
+		],
+		"CUSTOM_DETAIL_BLOCKS" => "",
+		"SEF_URL_TEMPLATES" => [
 			"sections" => "",
 			"section" => "#SECTION_CODE_PATH#/",
 			"element" => "#SECTION_CODE_PATH#/#ELEMENT_CODE#/",
 			"compare" => "compare.php?action=#ACTION_CODE#",
 			"smart_filter" => "#SECTION_CODE_PATH#/filter/#SMART_FILTER_PATH#/apply/",
-		),
-		"VARIABLE_ALIASES" => array(
-			"compare" => array(
+		],
+		"VARIABLE_ALIASES" => [
+			"compare" => [
 				"ACTION_CODE" => "action",
-			),
-		)
-	),
+			],
+		]
+	],
 	false
 );?><?require($_SERVER["DOCUMENT_ROOT"]."/bitrix/footer.php");?>
