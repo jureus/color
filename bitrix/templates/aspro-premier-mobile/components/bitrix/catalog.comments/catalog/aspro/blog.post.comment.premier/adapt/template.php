@@ -6,7 +6,11 @@ use Bitrix\Main\Localization\Loc,
 
 /** @global CMain $APPLICATION */
 CJSCore::Init(array("image"));
-require_once $_SERVER['DOCUMENT_ROOT'].SITE_TEMPLATE_PATH."/vendor/php/solution.php";
+if (!include_once($_SERVER['DOCUMENT_ROOT'].SITE_TEMPLATE_PATH.'/vendor/php/solution.php')) {
+    throw new \Exception('Error include solution contants');
+}
+
+$APPLICATION->ShowAjaxHead();
 
 $application = \Bitrix\Main\Application::getInstance();
 $request = $application->getContext()->getRequest();
@@ -328,6 +332,27 @@ $pathForAjax = $templateFolder;
                                                     <input type="text" class="inputtext form-control captcha" name="captcha_word" size="30" maxlength="50" value="" required />
                                                 </div>
                                             </div>
+                                        <?endif;?>
+
+                                        <?$showLicence = $arParams['SHOW_LICENCE'] ?: TSolution::GetFrontParametrValue('SHOW_LICENCE');?>
+                                        <?if ($showLicence === 'Y'):?>
+                                            <?TSolution\Functions::showBlockHtml([
+                                                'FILE' => 'consent/userconsent.php',
+                                                'PARAMS' => [
+                                                    'OPTION_CODE' => 'AGREEMENT_COMMENT',
+                                                    'SUBMIT_TEXT' => GetMessage('B_B_MS_SEND'),
+                                                    'REPLACE_FIELDS' => [],
+                                                    'INPUT_NAME' => 'licenses_popup',
+                                                    'INPUT_ID' => "licenses_comment",
+                                                    'SUBMIT_EVENT_NAME' => 'comment-send-aspro',
+                                                    'PARENT_COMPONENT' => $this->__component,
+                                                ]
+                                            ]);?>
+                                            <script>
+                                                BX.Aspro.Utils.readyDOM(() => {
+                                                    BX.onCustomEvent('onUserConsentReload');
+                                                });
+                                            </script>
                                         <?endif;?>
 
                                         <div class="blog-comment-buttons-wrapper font_15">

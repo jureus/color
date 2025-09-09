@@ -262,14 +262,15 @@ if ($arParams['BORDERED'] !== 'N') {
                     $discountDateTo = $arDiscount ? $arDiscount['ACTIVE_TO'] : '';
                     ?>
                     <?if ($discountDateTo):?>
+                        <?$templateData['USE_COUNTDOWN'] = true;?>
                         <?TSolution\Functions::showDiscountCounter([
                             'ICONS' => true,
                             'DATE' => $discountDateTo,
                             'ITEM' => $arItem,
-                        ]); ?>
-                    <?endif; ?>
-                <?endif; ?>
-            <?$itemDiscount = ob_get_clean(); ?>
+                        ]);?>
+                    <?endif;?>
+                <?endif;?>
+            <?$itemDiscount = ob_get_clean();?>
 
             <?$itemSideIcons = TSolution\Product\Common::getSideIcons([
                 'ITEM' => ($arCurrentOffer ?: $arItem),
@@ -607,13 +608,15 @@ if ($arParams['BORDERED'] !== 'N') {
     </div> <?// .catalog-items?>
     <?endif; ?>
 
+    <?TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);?>
+
     <script>
-        if (typeof initCountdown === "function") initCountdown();
-        if (typeof input_numeric === "function") input_numeric(".counter__count");
+        typeof input_numeric === "function" && input_numeric(".counter__count");
+
+        <?if ($bUseSelectOffer):?>
+            typeof useOfferSelect === 'function' && useOfferSelect();
+        <?endif;?>
     </script>
-    <?if ($bUseSelectOffer):?>
-        <script>typeof useOfferSelect === 'function' && useOfferSelect()</script>
-    <?endif; ?>
 
     <!-- items-container -->
 <?elseif($arParams['IS_CATALOG_PAGE'] == 'Y' && !$bBigDataMode):?>

@@ -1,18 +1,22 @@
-BX.ready(function() {
-	BX.Aspro.Loader.addExt([
-		'validate'
-	]).then(() => {
-		$('form.subscribe-form').validate({
-			rules: {
-				EMAIL: {
-					email: true,
-				}
-			},
-			messages: {
-				licenses_subscribe: {
-					required: BX.message('JS_REQUIRED_LICENSES')
-				}
-			}
-		});
-	});
+BX.ready(function () {
+  BX.Aspro.Loader.addExt([
+    'validate'
+  ]).then(() => {
+    $('form.subscribe-form').validate({
+      submitHandler: function (form) {
+        if ($(form).valid()) {
+          BX.onCustomEvent('onSubmitForm', [{
+              type: 'form_submit',
+              form: form,
+              form_name: 'subscribe-footer',
+          }]);
+        }
+      },
+      rules: {
+        EMAIL: {
+          email: true,
+        }
+      },
+    });
+  });
 });

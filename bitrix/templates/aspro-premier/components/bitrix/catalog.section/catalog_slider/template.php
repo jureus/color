@@ -177,6 +177,7 @@ $this->setFrameMode(true);
                                 $discountDateTo = $arDiscount ? $arDiscount['ACTIVE_TO'] : '';
                                 ?>
                                 <?if ($discountDateTo):?>
+                                    <?$templateData['USE_COUNTDOWN'] = true;?>
                                     <?TSolution\Functions::showDiscountCounter([
                                         'ICONS' => true,
                                         'DATE' => $discountDateTo,
@@ -505,13 +506,15 @@ $this->setFrameMode(true);
         </div>
     </div>
 
+    <?TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);?>
+
     <script>
-        if (typeof initCountdown === "function") initCountdown();
-        if (typeof input_numeric === "function") input_numeric(".counter__count");
+        typeof input_numeric === "function" && input_numeric(".counter__count");
+
+        <?if ($bUseSelectOffer):?>
+            typeof useOfferSelect === 'function' && useOfferSelect();
+        <?endif;?>
     </script>
-    <?if ($bUseSelectOffer):?>
-        <script>typeof useOfferSelect === 'function' && useOfferSelect()</script>
-    <?endif; ?>
 
     <!-- items-container -->
 <?elseif ($arParams['IS_CATALOG_PAGE'] == 'Y'):?>

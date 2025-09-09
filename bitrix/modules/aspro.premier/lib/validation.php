@@ -3,6 +3,7 @@
 namespace Aspro\Premier;
 
 use CPremier as Solution;
+use Bitrix\Main\IO\File;
 
 class Validation
 {
@@ -25,10 +26,13 @@ class Validation
             return false;
         }
 
-        $isAsproLicense = Solution::getFrontParametrValue('LICENCE_TYPE') !== 'BITRIX';
-        $isBitrixAgreementSelected = (bool) Solution::getFrontParametrValue('AGREEMENT');
+        $isSolutionLicense = Solution::getFrontParametrValue('LICENCE_TYPE') !== 'BITRIX';
+        if ($isSolutionLicense) {
+            return static::checkSolutionAgreement();
+        }
 
-        return $isAsproLicense || $isBitrixAgreementSelected;
+        $isBitrixAgreementSelected = (bool) Solution::getFrontParametrValue('AGREEMENT');
+        return $isBitrixAgreementSelected;
     }
 
     public static function isCaptchaOnSubscribeRequired(): bool
@@ -44,5 +48,21 @@ class Validation
     public static function getFormFieldName(): string
     {
         return Solution::partnerName.'_'.Solution::solutionName.'_form_validate';
+    }
+
+    public static function checkSolutionAgreement(): bool
+    {
+        $path = static::getSolutionLicensePath();
+        if (File::isFileExists($path)) {
+            return strlen(trim(strip_tags(File::getFileContents($path)))) > 0;
+        }
+
+        return false;
+    }
+
+    public static function getSolutionLicensePath(): string
+    {
+        $path = \Bitrix\Main\Application::getInstance()->getDocumentRoot().SITE_DIR.'include/licenses_text.php';
+        return str_replace('//', '/', $path);
     }
 }

@@ -165,7 +165,7 @@ use CPremier as Solution;
                                         'OPTION_CODE' => 'AGREEMENT_ONE_CLICK_BUY',
                                         'SUBMIT_TEXT' => GetMessage('ORDER_BUTTON_CAPTION'),
                                         'REPLACE_FIELDS' => [],
-                                        'INPUT_NAME' => 'licenses_popup_OCB',
+                                        'INPUT_NAME' => 'licenses_popup',
                                         'INPUT_ID' => 'licenses_popup_OCB',
                                         'PARENT_COMPONENT' => $this->getComponent(),
                                     ]
@@ -450,6 +450,8 @@ use CPremier as Solution;
         },
         submitHandler: function(form){
             if ($(form).valid()){
+                BX.Aspro?.Validation?.appendSolutionField?.(form);
+
                 if ($(form).find('input.error').length || $(form).find('textarea.error').length){
                     return false;
                 }
@@ -497,7 +499,7 @@ use CPremier as Solution;
             }
         },
         messages:{
-            licenses_popup_OCB: {
+            licenses_popup: {
                 required : BX.message('JS_REQUIRED_LICENSES')
             },
             offer_popup_OCB: {

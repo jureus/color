@@ -212,6 +212,9 @@ body .search:focus-within .btn-search:hover {
 .header-search.opened .pt--conditional {
   --pt: 00px;
 }
+.mobileheader .search-wrapper .p-inline--conditional {
+  padding-inline: 00px;
+}
 @media (width < 992px) {
   div.title-search-result {
     width: 100% !important;

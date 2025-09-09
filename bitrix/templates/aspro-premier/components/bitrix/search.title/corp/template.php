@@ -32,7 +32,7 @@ if ($bShowSearchType) {
 <?if ($arParams['SHOW_INPUT'] !== 'N'):?>
     <div class="search-wrapper">
         <div id="<?=$CONTAINER_ID;?>">
-            <div class="p-inline--to-992 p-inline--12">
+            <div class="p-inline--conditional p-inline--to-992 p-inline--12">
                 <div class="line-block line-block--gap line-block--gap line-block--gap-24">
                     <form action="<?=$arResult['FORM_ACTION'];?>" class="search<?=$bShowSearchType ? ' search--hastype' : '';?> width-100">
                         <div class="search-input-div">
@@ -92,7 +92,7 @@ if ($bShowSearchType) {
 
                     <?if ($arParams['SHOW_CLOSE_BUTTON'] !== 'N'):?>
                         <div class="line-block__item visible-991">
-                            <button type="button" class="btn btn-auto-height btn--no-ripple btn--no-btn-appearance inline-search-hide search-input-close btn-close fill-use-icon-on-card fill-use-icon-on-card--hover">
+                            <button type="button" class="btn--no-ripple btn--no-btn-appearance inline-search-hide search-input-close btn-close fill-use-icon-on-card fill-use-icon-on-card--hover">
                                 <?=TSolution::showSpriteIconSvg(SITE_TEMPLATE_PATH.'/images/svg/header_icons.svg#close-16-16', 'clear wrapper wrapper--hover wrapper--32 button-rounded-x', ['WIDTH' => 14, 'HEIGHT' => 14]);?>
                             </button>
                         </div>

@@ -49,15 +49,15 @@ function submitComment() {
 
     obForm = BX('form_comment');
     const bCommentRequired = <?= isset($arParams['REVIEW_COMMENT_REQUIRED']) && $arParams['REVIEW_COMMENT_REQUIRED'] === 'N' ? 'false' : 'true'; ?>;
-    <?
-    if ($arParams["AJAX_POST"] == "Y") {
-    ?>
+    <?if ($arParams["AJAX_POST"] == "Y"):?>
         val = 0;
         id = 'new_comment_' + val;
 
         if (BX('err_comment_' + val)) {
             BX('err_comment_' + val).innerHTML = '';
         }
+
+        BX.onCustomEvent('comment-send-aspro');
 
         if (!prepareFormInfo(obForm, bCommentRequired)) {
             return false;
@@ -66,9 +66,7 @@ function submitComment() {
         BX.ajax.submitComponentForm(obForm, id);
 
         setTimeout("waitResult('" + val + "')", 100);
-    <?
-    }
-    ?>
+    <?endif;?>
 
     var eventdata = {
         type: 'form_submit',
@@ -112,8 +110,7 @@ function prepareFormInfo(obForm, bCommentRequired) {
     }
     if (comment.val()) {
         resultCommentText += `<comment>${comment.val().replace(/(<([^>]+)>)/gi, "")}</comment>`;
-    }
-    else if ((!bCommentRequired || edit_id) && !parent_id) {
+    } else if ((!bCommentRequired || edit_id) && !parent_id) {
         resultCommentText += `<uniqid>${oid}</uniqid>`;
     }
 
@@ -159,7 +156,7 @@ function prepareFormInfo(obForm, bCommentRequired) {
     return isValid;
 }
 
-$(document).ready(function() {
+BX.Aspro.Utils.readyDOM(() => {
     $('.popup form[name="form_comment"]').validate({
         highlight: function(element) {
             $(element).parent().addClass('error');
@@ -180,8 +177,7 @@ $(document).ready(function() {
             let uploader = element.closest('.uploader');
             if (uploader.length) {
                 error.insertAfter(uploader);
-            }
-            else {
+            }  else {
                 error.insertAfter(element);
             }
         },

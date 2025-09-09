@@ -23,7 +23,7 @@ trait Consent
                     'OPTION_CODE' => 'AGREEMENT_ORDER',
                     'SUBMIT_TEXT' => GetMessage('ORDER_DEFAULT_BUTTON_CONSENT'),
                     'REPLACE_FIELDS' => [],
-                    'INPUT_NAME' => 'licenses_order',
+                    'INPUT_NAME' => 'licenses_popup',
                     'INPUT_ID' => 'licenses_order',
                     'HIDDEN_ERROR' => 'Y',
                     'SUBMIT_EVENT_NAME' => 'bx-soa-order-save-aspro',

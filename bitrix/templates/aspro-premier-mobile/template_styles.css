@@ -253,3 +253,7 @@ main video:not(.cover) {
 .centered {
   text-align: center;
 }
+
+.visible-when-inited {
+  display: none;
+}

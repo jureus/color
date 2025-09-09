@@ -360,3 +360,19 @@ if ($detailPage === 'catalog') {
         ];
     }
 }
+
+if (stripos($detailPage, 'sections') !== false) {
+    $arTemplateParameters['SECTION_IMAGES'] = [
+        'TYPE' => 'LIST',
+        'PARENT' => ExtComponentParameter::PARENT_GROUP_DETAIL,
+        'NAME' => GetMessage('ASPRO__SELECT_PARAM__IMAGES'),
+        'VALUES' => [
+            'FROM_MODULE' => GetMessage('ASPRO__SELECT_PARAM__FROM_THEME'),
+            'ICONS' => GetMessage('ASPRO__SELECT_PARAM__ICONS'),
+            'PICTURES' => GetMessage('ASPRO__SELECT_PARAM__PICTURES'),
+            'TRANSPARENT_PICTURES' => GetMessage('TRANSPARENT_PICTURES'),
+        ],
+        'DEFAULT' => 'FROM_MODULE',
+        'SORT' => 999,
+    ];
+}

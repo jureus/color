@@ -1,9 +1,9 @@
 function orderAction(e) {
-  const showPhoneMask = (className) => {    
+  const showPhoneMask = (className) => {
     if (typeof appAspro === "object" && appAspro && appAspro.phone) {
       appAspro.phone.init($(className));
     }
-    
+
     // $(className).inputmask("mask", {
     //   mask: arAsproOptions["THEME"]["PHONE_MASK"],
     //   showMaskOnHover: false,
@@ -41,37 +41,37 @@ function orderAction(e) {
         ) {
           BX.Sale.OrderAjaxComponent.validatePhone = function (input, arProperty, fieldName) {
             if (!input || !arProperty) return [];
-    
+
             var value = input.value,
               errors = [],
               name = BX.util.htmlspecialchars(arProperty.NAME),
               field = BX.message("SOA_FIELD") + ' "' + name + '"';
-    
+
             if (arProperty.REQUIRED == "Y" && value.length == 0) {
               errors.push(field + " " + BX.message("SOA_REQUIRED"));
             }
-    
+
             if (arProperty.IS_PHONE == "Y" && value.length > 0) {
               this.validateNormalPhone(input, errors, field)
               this.validateIntlPhone(input, errors, field)
             }
-    
+
             return errors;
           };
-    
+
           BX.Sale.OrderAjaxComponent.validateNormalPhone = function (input, errors, field) {
             if (arAsproOptions["THEME"]["PHONE_MASK"]
-                  && arAsproOptions["THEME"]["VALIDATE_PHONE_MASK"]
-                  && !appAspro.phone.checkIntlPhone
-                ) {
+              && arAsproOptions["THEME"]["VALIDATE_PHONE_MASK"]
+              && !appAspro.phone.checkIntlPhone
+            ) {
               var validPhone = new RegExp(arAsproOptions["THEME"]["VALIDATE_PHONE_MASK"]).test($(input).val());
-    
+
               if (!validPhone) {
                 errors.push(field + " " + BX.message("JS_FORMAT_ORDER"));
               }
             }
           };
-    
+
           BX.Sale.OrderAjaxComponent.validateIntlPhone = function (input, errors, field) {
             if (appAspro.phone.checkIntlPhone) {
               const telInput = $(input).data('iti');
@@ -83,7 +83,7 @@ function orderAction(e) {
               }
             }
           };
-    
+
           BX.Sale.OrderAjaxComponent.getValidationDataPhone = function (arProperty, propContainer) {
             var data = {},
               inputs;
@@ -93,25 +93,25 @@ function orderAction(e) {
                 data.func = BX.delegate(function (input, fieldName) {
                   return this.validatePhone(input, arProperty, fieldName);
                 }, this);
-    
+
                 inputs = propContainer.querySelectorAll("input[type=tel]");
                 if ($(inputs).length) {
                   data.inputs = inputs;
                   break;
                 }
             }
-    
+
             return data;
           };
-    
+
           BX.Sale.OrderAjaxComponent.bindValidationPhone = function (id, propContainer) {
             if (!this.validation.properties || !this.validation.properties[id]) return;
-    
+
             var arProperty = this.validation.properties[id],
               data = this.getValidationDataPhone(arProperty, propContainer),
               i,
               k;
-    
+
             if (data && data.inputs && data.action) {
               for (let i = 0, c = data.inputs.length; i < c; ++i) {
                 if (BX.type.isElementNode(data.inputs[i])) {
@@ -119,7 +119,7 @@ function orderAction(e) {
                     useValidate: false,
                     async: false,
                   });
-    
+
                   BX.bind(
                     data.inputs[i],
                     data.action,
@@ -131,10 +131,10 @@ function orderAction(e) {
               }
             }
           };
-    
+
           BX.Sale.OrderAjaxComponent.isValidPropertiesBlock = function (excludeLocation) {
             if (!this.options.propertyValidation) return [];
-    
+
             var props = this.orderBlockNode.querySelectorAll(".bx-soa-customer-field[data-property-id-row]"),
               propsErrors = [],
               id,
@@ -142,47 +142,47 @@ function orderAction(e) {
               arProperty,
               data,
               i;
-    
+
             for (i = 0; i < props.length; i++) {
               id = props[i].getAttribute("data-property-id-row");
-    
+
               if (!!excludeLocation && this.locations[id]) continue;
-    
+
               propContainer = props[i].querySelector(".soa-property-container");
               if (propContainer) {
                 arProperty = this.validation.properties[id];
                 data = this.getValidationData(arProperty, propContainer);
                 dataPhone = this.getValidationDataPhone(arProperty, propContainer);
                 data = $.extend({}, data, dataPhone);
-    
+
                 propsErrors = propsErrors.concat(this.isValidProperty(data, true));
               }
             }
-    
+
             return propsErrors;
           };
-    
+
           // create input type=tel
           var input = $("input[autocomplete=tel]"),
             inputHTML = input[0].outerHTML,
             value = input.val(),
             newInput = input[0].outerHTML.replace('type="text"', 'type="tel" value="' + value + '"');
-    
+
           if ($(input).length < 2) {
             input.hide();
             $(newInput).insertAfter(input);
           }
-    
+
           // showPhoneMask("input[autocomplete=tel][type=tel]");
-    
+
           // change value input type=text when change input type=tel
           $("input[autocomplete=tel][type=tel]").on("blur", function () {
             var $this = $(this);
-    
+
             var value = $this.val();
-            $this.parent().find("input[autocomplete=tel][type=text]").val(value);
+            $this.closest('.soa-property-container').find("input[autocomplete=tel][type=text]").val(value);
           });
-    
+
           BX.Sale.OrderAjaxComponent.bindValidationPhone(arPropertyPhone.ID, $("input[autocomplete=tel]").parent()[0]);
         }
       });
@@ -193,12 +193,12 @@ function orderAction(e) {
     if (!$(".change_basket").length)
       $(".bx-soa-cart-total").prepend(
         '<div class="change_basket">' +
-          BX.message("BASKET_CHANGE_TITLE") +
-          '<a href="' +
-          arAsproOptions["SITE_DIR"] +
-          'basket/" class="change_link">' +
-          BX.message("BASKET_CHANGE_LINK") +
-          "</a></div>"
+        BX.message("BASKET_CHANGE_TITLE") +
+        '<a href="' +
+        arAsproOptions["SITE_DIR"] +
+        'basket/" class="change_link">' +
+        BX.message("BASKET_CHANGE_LINK") +
+        "</a></div>"
       );
 
     if (typeof BX.Sale.OrderAjaxComponent == "object") {
@@ -330,6 +330,9 @@ function orderAction(e) {
           }
         }
 
+        // update license
+        BX.onCustomEvent('onUserConsentReload');
+
         // update captcha
         var $captcha = $(".bx-soa-section-content.reg").find(".bx-captcha");
         if ($captcha.length) {
@@ -433,9 +436,9 @@ function orderAction(e) {
               .find(".bx-authform-label-container");
             $label.html(
               BX.message("ORDER_PHONE_LABEL") +
-                ($label.find(".bx-authform-starrequired").length
-                  ? '<span class="bx-authform-starrequired"> *</span>'
-                  : "")
+              ($label.find(".bx-authform-starrequired").length
+                ? '<span class="bx-authform-starrequired"> *</span>'
+                : "")
             );
           }
         }
@@ -443,8 +446,46 @@ function orderAction(e) {
         $(".bx-soa-section-content.reg").append('<div class="redisigned hidden></div>');
       }
 
-      var asproShowLicence = arAsproOptions["THEME"]["SHOW_LICENCE"] == "Y";
-      var asproShowOffer = arAsproOptions["THEME"]["SHOW_OFFER"] == "Y";
+      const asproShowLicenceRegister = arAsproOptions["THEME"]["SHOW_LICENCE"] === "Y" && typeof appAspro === 'object' && appAspro?.userConsent?.licenseRegisterBlock;
+      const asproShowLicence = arAsproOptions["THEME"]["SHOW_LICENCE"] === "Y" && typeof appAspro === 'object' && appAspro?.userConsent?.licenceBlock;
+      const asproShowOffer = arAsproOptions["THEME"]["SHOW_OFFER"] === "Y" && typeof appAspro === 'object' && appAspro?.userConsent?.offerBlock;
+
+      const toggleAgreementCheckboxState = (id, stateField) => {
+        const inputSelector = `input[name="${id}"]`;
+
+        if (!$(inputSelector).prop("checked")) {
+          $(inputSelector).prop("checked", true);
+          BX.Sale.OrderAjaxComponent[stateField] = "checked";
+        } else {
+          $(inputSelector).prop("checked", false);
+          BX.Sale.OrderAjaxComponent[stateField] = "";
+        }
+      }
+
+      if ($('.bx-soa-section-content.reg .bx-authform').length && asproShowLicenceRegister) {
+        if (typeof e === 'undefined') {
+          BX.Sale.OrderAjaxComponent.state_register_licence = arAsproOptions["THEME"]["LICENCE_CHECKED"] == "Y" ? "checked" : "";
+        }
+
+        let licenceBlock = $(".bx-soa-section-content.reg .bx-authform .licence_block");
+        if (!licenceBlock.length && asproShowLicenceRegister) {
+          $('<div class="form"><div class="license_order_wrap license_order_wrap--register"></div></div>').insertBefore($("#do_register"));
+          let licenseHtml = appAspro.userConsent.licenseRegisterBlock;
+          $(licenseHtml).appendTo($(".license_order_wrap--register"));
+
+          BX.onCustomEvent('onUserConsentReload');
+
+          $(".bx-soa .license_order_wrap--register .licence_block input[type=checkbox]").prop("checked", BX.Sale.OrderAjaxComponent.state_register_licence);
+        }
+
+        if (asproShowLicenceRegister) {
+          $(document).on("click", ".bx-soa .license_order_wrap--register .licence_block .form-checkbox__label", function () {
+            const id = $(this).data("for");
+            $(".bx-soa .license_order_wrap--register .licence_block label.error").addClass("hidden");
+            toggleAgreementCheckboxState(id, 'state_register_licence');
+          });
+        }
+      }
 
       if ($(".bx-soa-cart-total-line-total").length && (asproShowLicence || asproShowOffer)) {
         if (typeof e === "undefined") {
@@ -452,71 +493,56 @@ function orderAction(e) {
           BX.Sale.OrderAjaxComponent.state_offer = arAsproOptions["THEME"]["OFFER_CHECKED"] == "Y" ? "checked" : "";
         }
 
+        let licenceBlock = $(".bx-soa .license_order_wrap--checkout .licence_block");
+        let offerBlock = $(".bx-soa .license_order_wrap--checkout .offer_block");
         if (
-          (!$(".licence_block.filter").length && asproShowLicence) ||
-          (!$(".offer_block.filter").length && asproShowOffer)
+          (!licenceBlock.length && asproShowLicence) ||
+          (!offerBlock.length && asproShowOffer)
         ) {
-          $('<div class="form"><div class="license_order_wrap"></div></div>').insertBefore($("#bx-soa-orderSave"));
+          $('<div class="form"><div class="license_order_wrap license_order_wrap--checkout"></div></div>').insertBefore($("#bx-soa-orderSave"));
 
-          if (!$(".licence_block.filter").length && asproShowLicence)
-            $(
-              '<div class="licence_block filter label_block onoff"><label data-for="licenses_order" class="hidden error">' +
-                BX.message("JS_REQUIRED_LICENSES") +
-                '</label><input type="checkbox" name="licenses_order" required ' +
-                BX.Sale.OrderAjaxComponent.state_licence +
-                ' value="Y"><label data-for="licenses_order" class="license">' +
-                BX.message("LICENSES_TEXT") +
-                "</label></div>"
-            ).appendTo($(".license_order_wrap"));
+          if (!licenceBlock.length && asproShowLicence) {
+            let licenseHtml = appAspro.userConsent.licenceBlock;
+            $(licenseHtml).appendTo($(".license_order_wrap--checkout"));
 
-          if (!$(".offer_block.filter").length && asproShowOffer)
-            $(
-              '<div class="offer_block filter label_block onoff"><label data-for="offer_order" class="hidden error">' +
-                BX.message("JS_REQUIRED_OFFER") +
-                '</label><input type="checkbox" name="offer_order" required ' +
-                BX.Sale.OrderAjaxComponent.state_offer +
-                ' value="Y"><label data-for="offer_order" class="offer_pub">' +
-                BX.message("OFFER_TEXT") +
-                "</label></div>"
-            ).appendTo($(".license_order_wrap"));
+            BX.onCustomEvent('onUserConsentReload');
+
+            $(".bx-soa .license_order_wrap--checkout .licence_block input[type=checkbox]").prop("checked", BX.Sale.OrderAjaxComponent.state_licence);
+          }
+
+          if (!offerBlock.length && asproShowOffer) {
+            let offerHtml = appAspro.userConsent.offerBlock;
+            $(offerHtml).appendTo($(".license_order_wrap--checkout"));
+
+            $(".bx-soa .offer_block input[type=checkbox]").prop("checked", BX.Sale.OrderAjaxComponent.state_offer);
+          }
 
           if (asproShowLicence) {
-            $(document).on("click", ".bx-soa .licence_block label.license", function () {
-              var id = $(this).data("for");
-              $(".bx-soa .licence_block label.error").addClass("hidden");
-              if (!$("input[name=" + id + "]").prop("checked")) {
-                $("input[name=" + id + "]").prop("checked", "checked");
-                BX.Sale.OrderAjaxComponent.state_licence = "checked";
-              } else {
-                $("input[name=" + id + "]").prop("checked", "");
-                BX.Sale.OrderAjaxComponent.state_licence = "";
-              }
+            $(document).on("click", ".bx-soa .license_order_wrap--checkout .licence_block .form-checkbox__label", function () {
+              const id = $(this).data("for");
+              $(".bx-soa .license_order_wrap--checkout .licence_block label.error").addClass("hidden");
+
+              toggleAgreementCheckboxState(id, 'state_licence');
             });
           }
 
           if (asproShowOffer) {
-            $(document).on("click", ".bx-soa .offer_block label.offer_pub", function () {
-              var id = $(this).data("for");
+            $(document).on("click", ".bx-soa .offer_block .form-checkbox__label", function () {
+              const id = $(this).data("for");
               $(".bx-soa .offer_block label.error").addClass("hidden");
-              if (!$("input[name=" + id + "]").prop("checked")) {
-                $("input[name=" + id + "]").prop("checked", "checked");
-                BX.Sale.OrderAjaxComponent.state_offer = "checked";
-              } else {
-                $("input[name=" + id + "]").prop("checked", "");
-                BX.Sale.OrderAjaxComponent.state_offer = "";
-              }
+              toggleAgreementCheckboxState(id, 'state_offer');
             });
           }
 
           $(document).on("click", ".lic_condition a", function () {
             if (BX.hasClass(BX("bx-soa-order"), "orderform--v1")) {
               if (BX.Sale.OrderAjaxComponent.isValidForm()) {
-                BX.Sale.OrderAjaxComponent.animateScrollTo($(".licence_block, .offer_block")[0], 800, 50);
+                BX.Sale.OrderAjaxComponent.animateScrollTo($(".license_order_wrap--checkout .licence_block, .offer_block")[0], 800, 50);
               }
             } else {
               var iCountErrors = BX.Sale.OrderAjaxComponent.isValidPropertiesBlock().length;
               if (!BX.Sale.OrderAjaxComponent.activeSectionId || !iCountErrors) {
-                BX.Sale.OrderAjaxComponent.animateScrollTo($(".licence_block, .offer_block")[0], 800, 50);
+                BX.Sale.OrderAjaxComponent.animateScrollTo($(".license_order_wrap--checkout .licence_block, .offer_block")[0], 800, 50);
               }
             }
           });
@@ -531,25 +557,35 @@ function orderAction(e) {
           BX.Sale.OrderAjaxComponent.oldClickOrderSaveAction = BX.Sale.OrderAjaxComponent.clickOrderSaveAction;
           BX.Sale.OrderAjaxComponent.clickOrderSaveAction = function (event) {
             if (
-              ($('input[name="licenses_order"]').prop("checked") || !asproShowLicence) &&
-              ($('input[name="offer_order"]').prop("checked") || !asproShowOffer)
+              ($('.bx-soa .license_order_wrap--checkout .licence_block input[type="checkbox"]').prop("checked") || !asproShowLicence) &&
+              ($('.bx-soa .offer_block input[type="checkbox"]').prop("checked") || !asproShowOffer)
             ) {
-              $(".bx-soa .licence_block label.error").addClass("hidden");
+              $(".bx-soa .license_order_wrap--checkout .licence_block label.error").addClass("hidden");
               $(".bx-soa .offer_block label.error").addClass("hidden");
 
               if (BX.Sale.OrderAjaxComponent.isValidForm()) {
-                if (typeof BX.Sale.OrderAjaxComponent.allowOrderSave == "function")
+                if (typeof BX.Sale.OrderAjaxComponent.allowOrderSave == "function") {
                   BX.Sale.OrderAjaxComponent.allowOrderSave();
-                if (typeof BX.Sale.OrderAjaxComponent.doSaveAction == "function")
+                }
+
+                if (appAspro.userConsent && appAspro.userConsent.useBitrix && BX.UserConsent) {
+                  BX.onCustomEvent('bx-soa-order-save-aspro', []);
+                }
+
+                if (typeof BX.Sale.OrderAjaxComponent.doSaveAction == "function") {
                   BX.Sale.OrderAjaxComponent.doSaveAction();
-                else BX.Sale.OrderAjaxComponent.oldClickOrderSaveAction(event);
+                } else {
+                  BX.Sale.OrderAjaxComponent.oldClickOrderSaveAction(event);
+                }
               }
             } else {
-              if (!$('input[name="licenses_order"]').prop("checked"))
-                $(".bx-soa .licence_block label.error").removeClass("hidden");
+              if (!$('.bx-soa .license_order_wrap--checkout .licence_block input[type="checkbox"]').prop("checked")) {
+                $(".bx-soa .license_order_wrap--checkout .licence_block label.error").removeClass("hidden");
+              }
 
-              if (!$('input[name="offer_order"]').prop("checked"))
+              if (!$('.bx-soa .offer_block input[type="checkbox"]').prop("checked")) {
                 $(".bx-soa .offer_block label.error").removeClass("hidden");
+              }
             }
           };
           if (BX.Sale.OrderAjaxComponent.orderSaveBlockNode.querySelector(".checkbox")) {
@@ -649,7 +685,7 @@ function orderAction(e) {
 
           if (BX.Aspro.Captcha.isInvisible()) {
             $("#bx-soa-order-form .captcha-row").addClass("invisible");
-            
+
             if (BX.Aspro.Captcha.params.showLogo === "n") {
               $("#bx-soa-order-form .captcha-row").addClass("logo_captcha_n");
             }
@@ -669,7 +705,7 @@ function orderAction(e) {
 
                 (new Promise((resolve, reject) => {
                   if (BX.Aspro.Captcha.api) {
-                    BX.Aspro.Captcha.onSubmit({form}).then((result) => {
+                    BX.Aspro.Captcha.onSubmit({ form }).then((result) => {
                       resolve(result)
                     }).catch((e) => {
                       reject(e);
@@ -732,7 +768,7 @@ function orderConfirmAction() {
   }
 }
 
-readyDOM(function(){
+readyDOM(function () {
   // ecommerce order
   orderConfirmAction();
 

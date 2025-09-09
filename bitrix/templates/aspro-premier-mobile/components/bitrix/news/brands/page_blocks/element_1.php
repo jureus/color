@@ -6,7 +6,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 use Aspro\Premier\Functions\ExtComponentParameter;
 
 // link goods catalog type
-$GLOBALS['SHOW_TYPE_ITEMS'] = explode(',', TSolution::getFrontParametrValue('BRANDS_DETAIL_PAGE'));
+$detailPageType = TSolution::getFrontParametrValue('BRANDS_DETAIL_PAGE');
+$GLOBALS['SHOW_TYPE_ITEMS'] = explode(',', $detailPageType);
+
+$sectionImages = ($arParams['SECTIONS_IMAGES'] ?? 'FROM_MODULE') !== 'FROM_MODULE'
+    ? $arParams['SECTIONS_IMAGES']
+    : TSolution::getFrontParametrValue('SECTIONS_IMAGES_BRANDS_'.$detailPageType);
 ?>
 <?$APPLICATION->IncludeComponent(
     'bitrix:news.detail',
@@ -96,6 +101,7 @@ $GLOBALS['SHOW_TYPE_ITEMS'] = explode(',', TSolution::getFrontParametrValue('BRA
         'SORT_REGION_PRICE' => $arParams['SORT_REGION_PRICE'],
         'USE_FILTER_PRICE' => $arParams['USE_FILTER_PRICE'],
         'FILTER_PRICE_CODE' => $arParams['FILTER_PRICE_CODE'],
+        'IMAGES' => $sectionImages ?: 'TRANSPARENT_PICTURES',
     ] + ExtComponentParameter::getComponentBlocksParams($arParams, [
         ExtComponentParameter::RELATION_BLOCK_ARTICLES,
         ExtComponentParameter::RELATION_BLOCK_BRANDS,

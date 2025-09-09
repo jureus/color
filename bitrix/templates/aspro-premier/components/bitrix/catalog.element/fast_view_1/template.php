@@ -232,8 +232,9 @@ $statusCode = $arStatus['CODE'];
         } else {
             $discountDateTo = $arResult['DISPLAY_PROPERTIES']['DATE_COUNTER']['VALUE'];
         }
-?>
+        ?>
         <?if ($discountDateTo):?>
+            <?$templateData['USE_COUNTDOWN'] = true;?>
             <?TSolution\Functions::showDiscountCounter([
                 'ICONS' => true,
                 'DATE' => $discountDateTo,
@@ -638,6 +639,9 @@ $statusCode = $arStatus['CODE'];
             </div>
         </div>
     </div>
+
+    <?TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);?>
+
     <script type="text/javascript">
         var navs = $('#popup_iframe_wrapper .navigation-wrapper-fast-view .fast-view-nav');
         if(navs.length) {
@@ -667,5 +671,34 @@ $statusCode = $arStatus['CODE'];
 
             navs.data('ajax', ajaxData);
         }
+
+        window.JItemActionBasket?.markBadges?.();
+        window.JItemActionBasket?.markItems?.();
+
+        window.JItemActionCompare?.markBadges?.();
+        window.JItemActionCompare?.markItems?.();
+
+        window.JItemActionFavorite?.markBadges?.();
+        window.JItemActionFavorite?.markItems?.();
+
+        window.JItemActionSubscribe?.markItems?.();
+
+        window.InitFancyBox?.();
+
+        window.InitFancyBoxVideo?.();
+
+        window.showItemStoresAmount?.();
+
+        window.initSwiperSlider?.();
+
+        $('#fast_view_item .animate-load').click(function(){
+            $(this).parent().addClass('loadings');
+        });
+
+        $('#fast_view_item .counter_block input[type=text]').numeric({allow: "."});
+
+        $('.navigation-wrapper-fast-view .fast-view-nav').removeClass('noAjax');
+
+        window.input_numeric?.(".counter__count");
     </script>
 </div>

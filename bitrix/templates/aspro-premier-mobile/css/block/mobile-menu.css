@@ -23,7 +23,6 @@
   padding: 20px var(--menu-ph);
 }
 
-/* opened */
 .mmenu_leftside #mobilemenu {
   left: -100%;
   top: 0;
@@ -36,12 +35,10 @@
   box-shadow: 0px -1px 0px 0px rgba(255, 255, 255, 0.1);
 }
 
-/* part */
 .mobilemenu__item-wrapper {
   padding: 0 40px;
 }
 
-/* items list & dropdown */
 .mobilemenu__menu > ul {
   padding: 0;
   margin: 0;
@@ -65,11 +62,13 @@
   gap: var(--gap, 4px);
   flex-direction: column;
 }
+.mobilemenu__menu-dropdown:has(> .mobilemenu__menu-item > .mobilemenu__menu-item-back) {
+  padding: 16px var(--menu-ph) 20px;
+}
 .mobilemenu__menu-item--expanded > .mobilemenu__menu-dropdown {
   display: flex;
 }
 
-/* item */
 .mobilemenu__menu-item {
   border-radius: var(--theme-button-border-radius);
   display: block;
@@ -106,12 +105,10 @@
   padding-block: 10px;
 }
 
-/* back item */
 .mobilemenu__menu-item--back-text {
   padding: 4px 0px;
 }
 
-/* parent item */
 .mobilemenu__menu-item--parent > .link-wrapper a:not(.btn) {
   padding-right: 50px;
 }
@@ -125,7 +122,6 @@
   vertical-align: middle;
 }
 
-/* selected item */
 .mobilemenu__menu-item--selected,
 .mobilemenu__menu-item--selected:hover,
 .mobilemenu__menu--with-hover .mobilemenu__menu-item:has(.mobilemenu__menu-item--selected),
@@ -136,24 +132,20 @@
 }
 
 
-/* expanded item */
 .mobilemenu__menu-item--expanded {
   position: static;
 }
 
-/* logo */
 .mobilemenu .logo {
   height: 38px;
 }
 
-/* item icon */
 .mobilemenu__menu-item.mobilemenu__menu-item--with-icon > .link-wrapper a {
   align-items: center;
   display: flex;
   gap: 8px;
 }
 
-/* cart */
 .mobilemenu__menu .mobilemenu__menu-item-svg {
   position: static;
 }
@@ -187,13 +179,11 @@
   z-index: 2;
 }
 
-/* separator */
 .mobilemenu__separator {
   height: 1px;
   background: var(--stroke_black);
 }
 
-/* overlay */
 .mobilemenu__overlay {
   display: none;
   background: #3a3f44;
@@ -206,16 +196,14 @@
   z-index: 2999;
 }
 
-/* close button */
 .mobilemenu__close {
   cursor: pointer;
   position: absolute;
-  right: 20px;
-  top: 22px;
+  right: 16px;
+  top: 16px;
   z-index: 3;
 }
 
-/* regions */
 
 .mobilemenu__menu--regions .ui-menu {
   padding: 40px 0 0 0;
@@ -225,7 +213,6 @@
 	min-height: 1em;
 }
 
-/* fix */
 .menu-arrow.svg {
   position: absolute;
   right: 18px;

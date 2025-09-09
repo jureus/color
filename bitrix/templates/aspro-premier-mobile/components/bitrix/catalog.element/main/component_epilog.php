@@ -20,7 +20,6 @@ $arExtensions = [
     'swiper',
     'viewed',
     'images',
-    'countdown',
 ];
 $arExtensionsMobile = ['counter'];
 

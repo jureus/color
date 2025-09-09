@@ -332,42 +332,51 @@ $(document).on("click", ".print-link", function () {
 });
 
 // on submit form
-BX.addCustomEvent('onSubmitForm', function (eventdata) {
-	try {
-		if (
-      typeof eventdata === 'object' &&
-      eventdata &&
-      eventdata.form
-    ) {
+BX.addCustomEvent("onSubmitForm", function (eventdata) {
+  try {
+    if (typeof eventdata === "object" && eventdata && eventdata.form) {
       if (!(eventdata.form instanceof Node)) {
         eventdata.form = eventdata.form[0];
       }
 
-      (new Promise((resolve, reject) => {
+      const validateInputName  = arAsproOptions.VALIDATION?.FORM_INPUT_NAME;
+      if (!eventdata.form.querySelector(`[name="${validateInputName}"]`)) {
+        eventdata.form.appendChild(
+          BX.create('input', {
+            attrs: {
+              type: 'hidden',
+              name: validateInputName,
+            }
+          })
+        );
+      }
+
+      new Promise((resolve, reject) => {
         if (BX.Aspro?.Captcha) {
-          BX.Aspro.Captcha.onSubmit(eventdata).then((result) => {
-            resolve(result);
-          }).catch((e) => {
-            reject(e);
-          });
+          BX.Aspro.Captcha.onSubmit(eventdata)
+            .then((result) => {
+              resolve(result);
+            })
+            .catch((e) => {
+              reject(e);
+            });
 
           return;
         }
 
         resolve(true);
-      })).then((result) => {
+      }).then((result) => {
         if (result) {
           eventdata.form.submit();
-          if (eventdata.form.closest('.form')) {
-            eventdata.form.closest('.form').classList.add('sending');
+          if (eventdata.form.closest(".form")) {
+            eventdata.form.closest(".form").classList.add("sending");
           }
         }
       });
-		}
-	}
-	catch (e) {
-		console.error(e);
-	}
+    }
+  } catch (e) {
+    console.error(e);
+  }
 });
 
 BX.ready(() => {
@@ -497,7 +506,7 @@ BX.ready(() => {
   $(".appear-block").iAppear(function () {
 		const eventdata = {target: this};
 		BX.onCustomEvent('onAppearBlockShow', [eventdata]);
-		
+
     $(this).removeClass("appear-block");
     initSwiperSlider();
   });

@@ -1,28 +1,37 @@
-<?php if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die(); ?>
 <?php
 
-use  Bitrix\Main\Application;
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
+    exit;
+}
+
+use Bitrix\Main\Application;
 
 global $APPLICATION;
 
 $request = Application::getInstance()->getContext()->getRequest();
 
 if ($request->isAjaxRequest() && $request->get('action') == 'subscribe') {
-	$APPLICATION->RestartBuffer();
+    $APPLICATION->RestartBuffer();
 
-	$email = $request->get('EMAIL');
-	$format = $request->get('FORMAT');
-	$rubrics = $request->get('RUB_ID');
+    $email = $request->get('EMAIL');
+    $format = $request->get('FORMAT');
+    $rubrics = $request->get('RUB_ID');
 
-	$arSubscription = CSubscription::GetList(['ID' => 'ASC'], ['ACTIVE' => 'Y', 'EMAIL' => $email])->Fetch();
+    $arSubscription = CSubscription::GetList(['ID' => 'ASC'], ['ACTIVE' => 'Y', 'EMAIL' => $email])->Fetch();
 
-	$subscription = new CSubscription;
+    $subscription = new CSubscription();
 
-	if ($arSubscription) {
-		$subscription->Update($arSubscription['ID'], ['EMAIL' => $email, 'RUB_ID' => $rubrics], SITE_ID);
-	} else {
-		$subscription->Add(['EMAIL' => $email, 'FORMAT' => $format, 'RUB_ID' => $rubrics], SITE_ID);
-	}
+    if ($arSubscription) {
+        $subscription->Update($arSubscription['ID'], ['EMAIL' => $email, 'RUB_ID' => $rubrics], SITE_ID);
+    } else {
+        $subscription->Add(['EMAIL' => $email, 'FORMAT' => $format, 'RUB_ID' => $rubrics], SITE_ID);
+    }
 
-	$arResult['EVENT']['SUCCESS_UPDATE'] = true;
+    $arResult['EVENT']['SUCCESS_UPDATE'] = true;
+
+    $arResult['ERROR_MESS'] = '';
+    if (!empty($subscription->LAST_ERROR)) {
+        $arResult['ERROR_MESS'] = $subscription->LAST_ERROR;
+        $arResult['EVENT']['SUCCESS_UPDATE'] = false;
+    }
 }

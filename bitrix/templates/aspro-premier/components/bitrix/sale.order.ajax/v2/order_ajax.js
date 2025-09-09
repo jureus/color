@@ -151,10 +151,6 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
       if (this.params.USE_ENHANCED_ECOMMERCE === "Y") {
         this.setAnalyticsDataLayer("checkout");
       }
-
-      if (this.params.USER_CONSENT === "Y") {
-        this.initUserConsent();
-      }
     },
 
     /**
@@ -1645,11 +1641,11 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
       if (this.isValidForm()) {
         this.allowOrderSave();
 
-        if (this.params.USER_CONSENT === "Y" && BX.UserConsent) {
-          BX.onCustomEvent("bx-soa-order-save", []);
-        } else {
-          this.doSaveAction();
+        if (appAspro.userConsent && appAspro.userConsent.useBitrix && BX.UserConsent) {
+          BX.onCustomEvent("bx-soa-order-save-aspro", []);
         }
+
+        this.doSaveAction();
       }
 
       return BX.PreventDefault(event);
@@ -2880,6 +2876,29 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
             })
           );
         }
+
+        if (
+          arAsproOptions?.THEME?.SHOW_LICENCE === "Y"
+          && typeof appAspro === 'object'
+          && appAspro?.userConsent?.licenseRegisterBlock
+        ) {
+          const nodeRegisterLicense = BX.create('div', {
+            props: {
+              className: "bx-authform-formgroup-container"
+            },
+            children: [
+              appAspro.userConsent.licenseRegisterBlock
+            ]
+          });
+
+          const nodeLicenseText = nodeRegisterLicense.querySelector('.main-user-consent-request-announce-link');
+          if (nodeLicenseText) {
+            nodeLicenseText.innerText = nodeLicenseText.innerText.replace(BX.message('ORDER_DEFAULT_BUTTON_CONSENT'), BX.message("STOF_REGISTER"));
+          }
+
+          authFormNodes.push(nodeRegisterLicense);
+        }
+
         authFormNodes.push(
           BX.create("DIV", {
             props: { className: "bx-authform-formgroup-container" },
@@ -7452,7 +7471,8 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
             this.deliveryLocationInfo.loc == property.getId() ||
             this.deliveryLocationInfo.zip == property.getId() ||
             this.deliveryLocationInfo.city == property.getId() ||
-            property.getSettings().CODE === "ADDRESS"
+            property.getSettings().CODE === "ADDRESS" ||
+            property.getSettings().CODE === "FLAT"
           )
             continue;
           this.getPropertyRowNode(property, propsInnerWrapper, false);
@@ -8949,26 +8969,19 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
           });
         };
 
+        const getCheckboxContainer = (htmlText = "") => {
+          let tmpDiv = BX.create('div');
+          tmpDiv.innerHTML = htmlText;
+
+          return tmpDiv.firstElementChild;
+        };
+
         if (!this.licensesConditions.length) {
-          if (arAsproOptions["THEME"]["SHOW_LICENCE"] == "Y") {
-            this.licensesConditions.push(
-              createCheckboxContainer({
-                name: "licenses_order",
-                error: BX.message("JS_REQUIRED_LICENSES"),
-                text: BX.message("LICENSES_TEXT"),
-                checked: arAsproOptions["THEME"]["LICENCE_CHECKED"] == "Y",
-              })
-            );
+          if (arAsproOptions["THEME"]["SHOW_LICENCE"] == "Y" && appAspro.userConsent && appAspro.userConsent.licenceBlock) {
+            this.licensesConditions.push(getCheckboxContainer(appAspro.userConsent.licenceBlock));
           }
-          if (arAsproOptions["THEME"]["SHOW_OFFER"] == "Y") {
-            this.licensesConditions.push(
-              createCheckboxContainer({
-                name: "offer_order",
-                error: BX.message("JS_REQUIRED_OFFER"),
-                text: BX.message("OFFER_TEXT"),
-                checked: arAsproOptions["THEME"]["OFFER_CHECKED"] == "Y",
-              })
-            );
+          if (arAsproOptions["THEME"]["SHOW_OFFER"] == "Y" && appAspro.userConsent && appAspro.userConsent.offerBlock) {
+            this.licensesConditions.push(getCheckboxContainer(appAspro.userConsent.offerBlock));
           }
         }
 
@@ -8989,6 +9002,24 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
                 ],
               })
             );
+
+            BX.UserConsent?.loadFromForms();
+
+            let checkboxes = document.querySelectorAll('.bx-soa-cart-conditions input[type=checkbox]');
+            checkboxes.forEach((checkbox) => {
+              BX.bind(checkbox, 'change', function(e) {
+                const $node = e.target;
+                if ($node.checked) {
+                  const oterWrap = $node.closest('.form-checkbox');
+                  if (oterWrap) {
+                    const errorLabel = oterWrap.querySelector("label.error");
+                    if (errorLabel) {
+                      errorLabel.classList.add("hidden");
+                    }
+                  }
+                }
+              });
+            });
           }
         }
       }

@@ -656,7 +656,6 @@ $bShowActionIcons = ($arParams['DISPLAY_COMPARE'] == 'Y' || $arParams['SHOW_FAVO
         <script><?if ($bColProps):?>var tableScrollerOb= new TableScroller('table-scroller-wrapper');<?endif; ?></script>
     <?endif; ?>
     <script>
-        if (typeof initCountdown === "function") initCountdown();
         if (typeof input_numeric === "function") input_numeric(".counter__count");
     </script>
     <?if($bUseSelectOffer):?>

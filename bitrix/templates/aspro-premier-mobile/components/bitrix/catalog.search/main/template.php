@@ -167,7 +167,7 @@ include 'include_landing_define.php';
 							'STORE_NUMBER' => $arParams['STORES'],
 							'>STORE_AMOUNT' => 0,
 						);
-						
+
 						$arTmpFilter = array('!TYPE' => array('2', '3'));
 						if($arStoresFilter){
 							$arTmpFilter = array_merge($arTmpFilter, $arStoresFilter);
@@ -205,12 +205,12 @@ include 'include_landing_define.php';
 
 			if($arItems){
 				TSolution\Extensions::init(['filter_panel', 'dropdown_select', 'smart_filter']);
-				
+
 				// sort
 				ob_start();
 				include_once 'include_sort.php';
 				$htmlSort = ob_get_clean();
-				
+
 				$listElementsTemplate = 'catalog_'.($display == 'price' ? 'table' : ($display == 'table' ? 'block' : $display));
 
 				if($sort === 'RANK'){
@@ -218,24 +218,24 @@ include 'include_landing_define.php';
 					$sectionSortOrder = TSolution\Search\Common::SortBySearchOrder($arElements, $arItems);
 				}
 			}
-			
+
 			$bContolAjax = (
-				isset($_SERVER["HTTP_X_REQUESTED_WITH"]) && 
-				strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == "xmlhttprequest" && 
-				isset($_GET["control_ajax"]) && 
+				isset($_SERVER["HTTP_X_REQUESTED_WITH"]) &&
+				strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == "xmlhttprequest" &&
+				isset($_GET["control_ajax"]) &&
 				$_GET["control_ajax"] == "Y"
 			);
 
 			if (
-				isset($_SERVER["HTTP_X_REQUESTED_WITH"]) && 
-				strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == "xmlhttprequest" && 
+				isset($_SERVER["HTTP_X_REQUESTED_WITH"]) &&
+				strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == "xmlhttprequest" &&
 				isset($_GET["ajax_get_filter"]) && $_GET["ajax_get_filter"] == "Y"
 			) {
 				$isAjaxFilter = 'Y';
 			}
 
 			if (
-				isset($isAjaxFilter) && 
+				isset($isAjaxFilter) &&
 				$isAjaxFilter == 'Y'
 			) {
 				$isAjax = 'N';
@@ -304,7 +304,7 @@ include 'include_landing_define.php';
 			if(strlen($searchQuery)) {
 				echo '<div class="alert alert-danger">'.GetMessage("CT_BCSE_NOT_FOUND")."</div>";
 			}
-			else {
+			elseif (!$GLOBALS['isSearchQueryByImage']) {
 				echo '<div class="alert alert-info">'.GetMessage("CT_BCSE_EMPTY_QUERY")."</div>";
 			}
 

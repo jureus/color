@@ -515,6 +515,8 @@ if ($arParams['USE_GIFTS_DETAIL'] === 'Y') {
             }
 
             if ($discountDateTo) {
+                $templateData['USE_COUNTDOWN'] = true;
+
                 TSolution\Functions::showDiscountCounter([
                     'ICONS' => true,
                     'DATE' => $discountDateTo,
@@ -1161,3 +1163,5 @@ if ($bUseSchema) {
 
     $templateData['SCHEMA_ORG'] = $schema->getArraySchema();
 }
+
+TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);

@@ -139,6 +139,7 @@ $arTopMetaBlocks = [];
                             <?endif;?>
 
                             <?if ($bDiscountCounter):?>
+                                <?$templateData['USE_COUNTDOWN'] = true;?>
                                 <?TSolution\Functions::showDiscountCounter([
                                     'WRAPPER' => true,
                                     'WRAPPER_CLASS' => 'line-block__item',
@@ -792,3 +793,5 @@ $bOneVideo = count($arResult['VIDEO']) == 1;?>
         ]);?>
     <?$this->EndViewTarget();?>
 <?endif;?>
+
+<?TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);?>

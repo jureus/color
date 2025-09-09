@@ -1,6 +1,3 @@
-/* BUTTONS */
-
-/*from colors.less*/
 .btn.btn-default {
   background-color: var(--theme-base-color);
   border-color: var(--theme-base-color);
@@ -433,7 +430,6 @@ body header.light .logo_and_menu-row .confirm_region .buttons .btn.btn-default.b
   color: var(--theme-base-color) !important;
 }
 
-/*end*/
 
 .btn {
   --button-height: 38px;
@@ -613,12 +609,6 @@ body header.light .logo_and_menu-row .confirm_region .buttons .btn.btn-default.b
 .btn.btn-responsive-nav .fa {
   font-size: 21px;
 }
-/* .btn.btn-transparent-border {
-  border: 1px solid rgba(243, 243, 243, 0.4);
-}
-.btn.btn-transparent-border:hover {
-  color: #fff;
-} */
 .btn.btn-transparent-bg:not(:hover) {
   background: transparent;
 }
@@ -654,18 +644,16 @@ body header.light .logo_and_menu-row .confirm_region .buttons .btn.btn-default.b
   padding-right: 18px;
 }
 
-.btn--no-btn-appearance {
+*:where(.btn--no-btn-appearance) {
   appearance: none;
   background: none;
   border-radius: inherit;
   border: none;
   color: inherit;
-  cursor: pointer;
   display: block;
   padding: 0;
 }
 
-/*colors*/
 body .btn.btn-default.in_cart {
   background-color: var(--secondary-black-dark-light-bg);
   border-color: var(--secondary-black-dark-light-bg);

@@ -288,6 +288,13 @@
   row-gap: var(--row-gap);
 }
 
+@media (width < 768px) {
+  .row-gap--to-768 {
+    --row-gap: 0px;
+    row-gap: var(--row-gap);
+  }
+}
+
 .row-gap--2 {
   --row-gap: 2px;
 }
@@ -321,11 +328,11 @@
 }
 
 .row-gap--32 {
-  --row-gap: clamp(24px, 3vw, 32px);
+  --row-gap: 32px;
 }
 
 .row-gap--40 {
-  --row-gap: clamp(32px, 3vw, 40px);
+  --row-gap: 40px;
 }
 
 .row-gap--48 {

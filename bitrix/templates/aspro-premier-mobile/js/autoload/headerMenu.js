@@ -354,13 +354,30 @@ appAspro.headerMenu.regions = {
               let item = response.data.cities[i];
               let bCurrent = item.CURRENT == 1;
 
-              itemsHtml += `
-                <li class="mobilemenu__menu-item mobilemenu__menu-item--city main-city` + (bCurrent ? ' mobilemenu__menu-item--selected' : '') + `">
+              itemsHtml +=`
+                <li class="mobilemenu__menu-item mobilemenu__menu-item--city main-city` + (bCurrent ? ' mobilemenu__menu-item--selected stroke-dark-light-block stroke-dark-parent-all' : '') + `">
                   <div class="link-wrapper bg-opacity-theme-parent-hover fill-theme-parent-all">
-                    <a href="` + item.URL + `" rel="nofollow" data-id="` + item.ID + `" data-locid="` + (item.LOCATION_ID ? item.LOCATION_ID : '') + `" class="dark_link"><span class="font_15">` + item.NAME + `</span>` + (item.PATH ? '<div class="secondary-color font_13">' + item.PATH + '</div>' : '') + `</a>
+                    <a href="${item.URL}" rel="nofollow" data-id="${item.ID}" data-locid="${(item.LOCATION_ID ? item.LOCATION_ID : '')}" class="dark_link">
+                      <span class="line-block line-block--gap line-block--justify-between line-block--align-flex-start">
+                        <span class="line-block__item">
+                          <span class="font_15">${item.NAME}</span>
+                          ${(item.PATH ? `<div class="secondary-color font_13">${item.PATH}</div>` : '')}
+                        </span>
+                        ${
+                          bCurrent
+                          ? `<span class="line-block__item">
+                              <i class="svg inline icon-block__icon icon-block__icon--sm stroke-dark-target inline mt mt--6" aria-hidden="true">
+                                <svg width="10" height="7">
+                                  <use xlink:href="${arAsproOptions.SITE_TEMPLATE_PATH}/images/svg/form_icons.svg#checkmark"></use>
+                                </svg>
+                              </i>
+                            </span>`
+                          : ''
+                        }
+                      </span>
+                    </a>
                   </div>
-                </li>
-              `;
+                </li>`;
             }
 
             $(itemsHtml).insertBefore($loadings);

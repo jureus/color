@@ -121,7 +121,6 @@ RatingLikes.Init = function (likeId) {
 	} */
 	// get like-user-list
 	RatingLikes.PopupScroll(likeId);
-	console.log();
 	BX.bind(BXRL[likeId].wrapp, 'mouseover', function () {
 		clearTimeout(BXRL[likeId].popupTimeoutId);
 		BXRL[likeId].popupTimeoutId = setTimeout(function () {

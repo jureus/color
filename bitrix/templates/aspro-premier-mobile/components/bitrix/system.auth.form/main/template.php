@@ -167,23 +167,6 @@ $rand = '_'.rand(1, 99).($arParams['POPUP_AUTH'] === 'Y' ? 'popup' : '');
                                 </div>
                             </div>
 
-                            <?
-                            $isShowLicenses = TSolution::GetFrontParametrValue('SHOW_LICENCE') == "Y";
-                            $isLicenseAsCheckbox = TSolution::GetFrontParametrValue('LICENCE_AS_CHECKBOX') == "Y";
-                            $isShowLicensesAsCheckBox = $isShowLicenses && $isLicenseAsCheckbox;
-                            $isShowLicensesAsText = $isShowLicenses && !$isLicenseAsCheckbox;
-                            ?>
-
-                            <?if($isShowLicensesAsCheckBox):?>
-                                <div class="form-checkbox mb mb--24 relative">
-                                    <label for="licenses_auth<?=$rand; ?>" class="form-checkbox__label">
-                                        <span class="form-checbox__text"><?include(str_replace('//', '/', $_SERVER['DOCUMENT_ROOT'].SITE_DIR."include/licenses_text.php"));?></span>
-                                        <span class="form-checkbox__box form-box"></span>
-                                    </label>
-                                    <input class="form-checkbox__input form-checkbox__input--visible" type="checkbox" id="licenses_auth<?=$rand; ?>" <?=TSolution::GetFrontParametrValue('LICENCE_CHECKED') === 'Y' ? 'checked' : '';?> name="licenses_popup" required value="Y">
-                                </div>
-                            <?endif;?>
-
                             <div class="auth__bottom-btns">
                                 <div class="line-block line-block--align-normal line-block--16-vertical flexbox--direction-column flexbox--justify-between">
                                     <?if($arResult['PHONE_AUTH_PARAMS']['USE']):?>
@@ -251,14 +234,6 @@ $rand = '_'.rand(1, 99).($arParams['POPUP_AUTH'] === 'Y' ? 'popup' : '');
                                 && !$arResult['SHOW_SMS_FIELD']
                             ):?>
                                 <div class="licence_block hidden"><label><?$APPLICATION->IncludeFile(SITE_DIR.'include/auth_phone_licenses_text.php', [], ['MODE' => 'html', 'NAME' => 'LICENSES']); ?></label></div>
-                            <?endif; ?>
-                            <?if($isShowLicensesAsText):?>
-                                <div class="licence_block">
-                                    <label for="licenses_auth<?=$rand; ?>">
-                                        <span><?include str_replace('//', '/', $_SERVER['DOCUMENT_ROOT'].SITE_DIR.'include/licenses_text.php'); ?></span>
-                                    </label>
-                                    <input type="checkbox" id="licenses_auth<?=$rand; ?>" name="licenses_popup" checked required value="Y" class="form-checkbox__input">
-                                </div>
                             <?endif; ?>
                         </div>
                     </form>
@@ -424,11 +399,6 @@ $rand = '_'.rand(1, 99).($arParams['POPUP_AUTH'] === 'Y' ? 'popup' : '');
                             $(error).attr('title', $(error).text());
                             error.insertAfter(element);
                         },
-                        messages:{
-                            licenses_popup: {
-                                required : BX.message('JS_REQUIRED_LICENSES')
-                            }
-                        }
                     });
                 });
 

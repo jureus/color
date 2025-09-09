@@ -103,7 +103,7 @@ include($_SERVER['DOCUMENT_ROOT'].SITE_DIR.'include/footer/settings.php');
     <div class="footer__bottom-part secondary-color font_13">
         <div class="maxwidth-theme">
             <div class="footer__bottom-part-inner footer__divider--top p-block p-block--48">
-                <div class="footer__bottom-part-items-wrapper gap gap--8 column-gap column-gap--32">
+                <div class="footer__bottom-part-items-wrapper gap gap--8 column-gap column-gap--32 row-gap row-gap--40">
                     <?//show pay systems?>
                     <?$blockOptions = array(
                         'PARAM_NAME' => 'FOOTER_TOGGLE_PAY_SYSTEMS',
@@ -115,7 +115,7 @@ include($_SERVER['DOCUMENT_ROOT'].SITE_DIR.'include/footer/settings.php');
                     );?>
                     <?=\TSolution\Functions::showFooterBlock($blockOptions);?>
 
-                    <div class="footer__part-item line-block--gap line-block line-block--gap-32 line-block--flex-wrap line-block--shrink line-block--row-gap line-block--row-gap-8">
+                    <div class="footer__part-item line-block--gap line-block line-block--gap-32 line-block--flex-wrap line-block--shrink line-block--row-gap line-block--row-gap-16">
                         <?//show lang?>
                         <?
                         $arShowSites = TSolution\Functions::getShowSites();
@@ -189,7 +189,7 @@ include($_SERVER['DOCUMENT_ROOT'].SITE_DIR.'include/footer/settings.php');
                     <?=\TSolution\Functions::showFooterBlock($blockOptions);?>
                 </div>
 
-                <div class="footer__part-item flexbox gap gap--8 column-gap column-gap--32 column-gap column-gap--32 pt pt--48">
+                <div class="footer__part-item flexbox gap gap--8 column-gap column-gap--32 column-gap column-gap--32 row-gap--to-768 row-gap--32 pt pt--48">
                     <div class="footer__part-item">
                         <div class="footer__copy">
                             <?$APPLICATION->IncludeFile(SITE_DIR."include/footer/copy.php", Array(), Array(

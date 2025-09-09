@@ -27,6 +27,8 @@
   --icon-size: 32px;
 }
 @media (any-hover: hover) {
+  .wrapper-hover-parent-all:hover .wrapper-hover-target,
+  .wrapper-hover-parent:hover > .wrapper-hover-target,
   .svg.wrapper--hover:hover {
     background-color: var(--darkerblack_bg_black);
   }

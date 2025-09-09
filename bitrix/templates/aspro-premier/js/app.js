@@ -42,7 +42,7 @@ BX.namespace('Aspro.Observer');
 				});
 
 				if (items.length) {
-					BX.loadCSS(items, () => {
+					BX.load(items, () => {
 						items.forEach((css) => {
 							addedCss.push(css);
 						});
@@ -92,7 +92,7 @@ BX.namespace('Aspro.Observer');
 						extensions.forEach((extension) => {
 							addedExt.push(extension);
 						});
-	
+
 						resolve();
 					});
 				}
@@ -235,6 +235,6 @@ BX.namespace('Aspro.Observer');
 			});
 		}
 	}
-	
+
 	BX.Aspro.Observer = new JAsproObserver();
 })();

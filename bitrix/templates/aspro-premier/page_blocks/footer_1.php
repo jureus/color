@@ -162,7 +162,7 @@ include($_SERVER['DOCUMENT_ROOT'].SITE_DIR.'include/footer/settings.php');
     <div class="footer__bottom-part secondary-color font_13">
         <div class="maxwidth-theme">
             <div class="footer__bottom-part-inner footer__divider--top p-block p-block--48">
-                <div class="footer__bottom-part-items-wrapper gap gap--8 column-gap column-gap--32">
+                <div class="footer__bottom-part-items-wrapper gap gap--8 column-gap column-gap--24 column-gap--max-value row-gap row-gap--32">
                     <div class="footer__part-item">
                         <div class="footer__copy">
                             <?$APPLICATION->IncludeFile(SITE_DIR."include/footer/copy.php", Array(), Array(
@@ -174,7 +174,7 @@ include($_SERVER['DOCUMENT_ROOT'].SITE_DIR.'include/footer/settings.php');
                         </div>
                     </div>
 
-                    <div class="footer__part-item line-block--gap line-block line-block--gap-32 line-block--flex-wrap line-block--shrink line-block--row-gap line-block--row-gap-8">
+                    <div class="footer__part-item line-block--gap line-block line-block--gap-24 line-block--flex-wrap line-block--shrink line-block--row-gap line-block--row-gap-16">
                         <?//show lang?>
                         <?
                         $arShowSites = TSolution\Functions::getShowSites();

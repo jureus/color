@@ -26,20 +26,20 @@
         $gridClass .= ' grid-list--compact';
     }
 
-$gridClass .= ' gap';
-$gridClass .= ' grid-list--no-gap';
+    $gridClass .= ' gap';
+    $gridClass .= ' grid-list--no-gap';
 
-$itemClass = ' bg-theme-parent-hover color-theme-parent-all js-popup-block';
+    $itemClass = ' bg-theme-parent-hover color-theme-parent-all js-popup-block';
 
-if ($arParams['TEXT_CENTER']) {
-    $itemClass .= ' catalog-block__item--centered';
-}
+    if ($arParams['TEXT_CENTER']) {
+        $itemClass .= ' catalog-block__item--centered';
+    }
 
-$bUseSelectOffer = false;
-$bShowSKUDescription = $arParams['SHOW_SKU_DESCRIPTION'] === 'Y';
+    $bUseSelectOffer = false;
+    $bShowSKUDescription = $arParams['SHOW_SKU_DESCRIPTION'] === 'Y';
 
-$bBottomButtons = (isset($arParams['POSITION_BTNS']) && $arParams['POSITION_BTNS'] == '4');
-?>
+    $bBottomButtons = (isset($arParams['POSITION_BTNS']) && $arParams['POSITION_BTNS'] == '4');
+    ?>
     <?$templateData['HAS_CHARACTERISTICS'] = false; ?>
     <?if(!$bAjax):?>
     <div class="catalog-items <?=$templateName; ?>_template <?=$arParams['IS_COMPACT_SLIDER'] ? 'compact-catalog-slider' : ''; ?>">
@@ -177,15 +177,16 @@ $bBottomButtons = (isset($arParams['POSITION_BTNS']) && $arParams['POSITION_BTNS
             <?if ($arParams['SHOW_DISCOUNT_TIME'] === 'Y' && $arParams['SHOW_DISCOUNT_TIME_IN_LIST'] !== 'N'):?>
                     <?php
                     $discountDateTo = '';
-                $arDiscount = TSolution\Product\Price::getDiscountByItemID($arItem['ID']);
-                $discountDateTo = $arDiscount ? $arDiscount['ACTIVE_TO'] : '';
-                ?>
+                    $arDiscount = TSolution\Product\Price::getDiscountByItemID($arItem['ID']);
+                    $discountDateTo = $arDiscount ? $arDiscount['ACTIVE_TO'] : '';
+                    ?>
                     <?if ($discountDateTo):?>
+                        <?$templateData['USE_COUNTDOWN'] = true;?>
                         <?TSolution\Functions::showDiscountCounter([
-                        'ICONS' => true,
-                        'DATE' => $discountDateTo,
-                        'ITEM' => $arItem,
-                    ]); ?>
+                            'ICONS' => true,
+                            'DATE' => $discountDateTo,
+                            'ITEM' => $arItem,
+                        ]); ?>
                     <?endif; ?>
                 <?endif; ?>
             <?$itemDiscount = ob_get_clean(); ?>
@@ -548,13 +549,15 @@ $bBottomButtons = (isset($arParams['POSITION_BTNS']) && $arParams['POSITION_BTNS
     </div> <?// .catalog-items?>
     <?endif; ?>
 
+    <?TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);?>
+
     <script>
-        if (typeof initCountdown === "function") initCountdown();
-        if (typeof input_numeric === "function") input_numeric(".counter__count");
+        typeof input_numeric === "function" && input_numeric(".counter__count");
+
+        <?if ($bUseSelectOffer):?>
+            typeof useOfferSelect === 'function' && useOfferSelect();
+        <?endif;?>
     </script>
-    <?if($bUseSelectOffer):?>
-        <script>typeof useOfferSelect === 'function' && useOfferSelect()</script>
-    <?endif; ?>
 <?elseif($arParams['IS_CATALOG_PAGE'] == 'Y'):?>
     <div class="no_goods catalog_block_view">
         <div class="no_products">

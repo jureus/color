@@ -94,7 +94,7 @@ $bMaxwidthTheme = $arParams['MAXWIDTH_THEME'] !== 'N';
                         </div>
                     </form>
 
-                    <button type="button" class="btn btn-auto-height btn--no-ripple btn--no-btn-appearance inline-search-hide search-input-close btn-close fill-use-icon-on-card fill-use-icon-on-card--hover visible-991">
+                    <button type="button" class="btn--no-ripple btn--no-btn-appearance inline-search-hide search-input-close btn-close fill-use-icon-on-card fill-use-icon-on-card--hover visible-991">
                         <?=TSolution::showSpriteIconSvg(SITE_TEMPLATE_PATH.'/images/svg/header_icons.svg#close-16-16', 'clear wrapper wrapper--hover wrapper--32 button-rounded-x', ['WIDTH' => 14, 'HEIGHT' => 14]);?>
                     </button>
                 </div>
@@ -106,7 +106,7 @@ $bMaxwidthTheme = $arParams['MAXWIDTH_THEME'] !== 'N';
                 ]);?>
             </div>
 
-            <button type="button" class="btn btn-auto-height btn--no-ripple btn--no-btn-appearance inline-search-hide search-input-close btn-close fill-use-icon-on-card fill-use-icon-on-card--hover absolute offset--top-right mr mr--8 mt mt--8 hide-991">
+            <button type="button" class="btn--no-ripple btn--no-btn-appearance inline-search-hide search-input-close btn-close fill-use-icon-on-card fill-use-icon-on-card--hover absolute offset--top-right mr mr--8 mt mt--8 hide-991">
                 <?=TSolution::showSpriteIconSvg(SITE_TEMPLATE_PATH.'/images/svg/header_icons.svg#close-16-16', 'clear wrapper wrapper--hover wrapper--32 button-rounded-x', ['WIDTH' => 14, 'HEIGHT' => 14]);?>
             </button>
         </div>

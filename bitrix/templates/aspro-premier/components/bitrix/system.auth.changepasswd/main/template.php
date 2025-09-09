@@ -2,7 +2,7 @@
 if(!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 $this->setFrameMode(false);
 
-TSolution\Extensions::init(['profile']);
+TSolution\Extensions::init(['profile', 'eye.password']);
 
 if($arResult['PHONE_REGISTRATION']){
 	CJSCore::Init('phone_auth');
@@ -68,7 +68,7 @@ global $arTheme;
 
 				<input type="hidden" name="AUTH_FORM" value="Y">
 				<input type="hidden" name="TYPE" value="CHANGE_PWD">
-				
+
 				<div class="form-body">
 					<?if($arResult['PHONE_REGISTRATION']):?>
 						<input type="hidden" name="USER_PHONE_NUMBER" value="<?=htmlspecialcharsbx($arResult['USER_PHONE_NUMBER'])?>" />
@@ -153,7 +153,7 @@ global $arTheme;
 				</div>
 
 				<div class="form-footer mt mt--32 <?=($arResult['PHONE_REGISTRATION'] ? 'hidden' : '')?>">
-					<button class="btn btn-default btn-lg btn-wide" type="submit" name="change_pwd" value="<?=GetMessage("AUTH_CHANGE")?>" <?=($arResult['PHONE_REGISTRATION'] ? 'disabled' : '')?>><span><?=GetMessage("CHANGE_PASSWORD")?></span></button>		
+					<button class="btn btn-default btn-lg btn-wide" type="submit" name="change_pwd" value="<?=GetMessage("AUTH_CHANGE")?>" <?=($arResult['PHONE_REGISTRATION'] ? 'disabled' : '')?>><span><?=GetMessage("CHANGE_PASSWORD")?></span></button>
 					<div class="clearboth"></div>
 				</div>
 			</form>
@@ -226,7 +226,7 @@ global $arTheme;
 							response === 'true'
 						) {
 							let $form = $(input).closest('.form');
-	
+
 							if (
 								$form.length &&
 								!$form.find('button[type=submit].loadings').length

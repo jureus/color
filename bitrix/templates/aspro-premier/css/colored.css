@@ -88,6 +88,11 @@
     opacity: 0.72;
   }
 
+  .fill-black-parent:hover > .fill-black-target,
+  .fill-black-parent-all:hover .fill-black-target *:is(path, use) {
+    fill: var(--white_text_black);
+  }
+
   .stroke-black-parent:hover > .stroke-black-target,
   .stroke-black-parent-all:hover .stroke-black-target *:is(path, use) {
     stroke: var(--white_text_black);

@@ -2140,7 +2140,6 @@ class CPremierEvents
         global $APPLICATION;
 
         $request = Context::getCurrent()->getRequest();
-
         if (Validation::isSolutionForm()) {
             if (Validation::isAgreementsRequired()) {
                 if (empty($request->get('licenses_popup'))) {
@@ -2482,6 +2481,13 @@ class CPremierEvents
                 }
             } while ($arDirs);
         }
+    }
+
+    public static function onAsproGetAdditionalSearchTitleOptionsHandler(array &$arOptions)
+    {
+        $arOptions['voice'] = [
+            'COMPONENT_NAME' => Solution::partnerName.':search.title.options.voice',
+        ];
     }
 }
 ?>

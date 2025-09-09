@@ -1,1 +1,1 @@
-.ui-card__photo .ui-card__info{visibility:hidden;opacity:0;transition:opacity .3s ease;}.ui-card:hover .ui-card__photo .ui-card__info{visibility:visible;opacity:1;}.gallery-list .ui-card__info{bottom:0;}.ui-card__photo .ui-card__image>a{cursor:zoom-in;}
+.ui-card__photo .ui-card__info{visibility:hidden;opacity:0;transition:opacity .3s ease}.ui-card:hover .ui-card__photo .ui-card__info{visibility:visible;opacity:1}.gallery-list .ui-card__info{bottom:0}.ui-card__photo .ui-card__image>a{cursor:zoom-in}

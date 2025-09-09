@@ -83,7 +83,7 @@ $templateData = array(
 				<?$this->SetViewTarget('top_section_filter_content');?>
 			<?endif;?>
 		<?endif;?>
-		
+
 		<?TSolution\Functions::showBlockHtml([
 			'FILE' => '/images/detail_single.php',
 			'PARAMS' => [
@@ -108,11 +108,11 @@ $templateData = array(
 <?$askButtonHtml = ob_get_clean()?>
 
 <?ob_start();?>
-	<button type="button" class="btn btn-default btn-wide btn-lg animate-load" 
-		data-event="jqm" 
-		data-param-id="<?=TSolution::getFormID($arParams['FORM_ID_ORDER_SERVISE']);?>" data-autoload-need_product="<?=TSolution::formatJsName($arResult['NAME'])?>" 
-		data-autoload-service="<?=\TSolution::formatJsName($arResult["NAME"]);?>" 
-		data-autoload-sale="<?=\TSolution::formatJsName($arResult["NAME"]);?>" 
+	<button type="button" class="btn btn-default btn-wide btn-lg animate-load"
+		data-event="jqm"
+		data-param-id="<?=TSolution::getFormID($arParams['FORM_ID_ORDER_SERVISE']);?>" data-autoload-need_product="<?=TSolution::formatJsName($arResult['NAME'])?>"
+		data-autoload-service="<?=\TSolution::formatJsName($arResult["NAME"]);?>"
+		data-autoload-sale="<?=\TSolution::formatJsName($arResult["NAME"]);?>"
 		data-name="order_project"
 	>
 		<span><?=(strlen($arParams['S_ORDER_SERVISE']) ? $arParams['S_ORDER_SERVISE'] : Loc::getMessage('S_ORDER_SERVISE'))?></span>
@@ -139,6 +139,7 @@ $bDiscountCounter = ($arResult['ACTIVE_TO'] && in_array('ACTIVE_TO', $arParams['
 							</div>
 						<?endif;?>
 						<?if ($bDiscountCounter):?>
+                            <?$templateData['USE_COUNTDOWN'] = true;?>
 							<?TSolution\Functions::showDiscountCounter([
 								'WRAPPER' => true,
 								'WRAPPER_CLASS' => 'line-block__item',
@@ -156,7 +157,7 @@ $bDiscountCounter = ($arResult['ACTIVE_TO'] && in_array('ACTIVE_TO', $arParams['
 
 <?$bTopInfo = false;?>
 <?if (
-	$arResult['DISPLAY_PROPERTIES']['TASK_PROJECT']['~VALUE']['TEXT'] && 
+	$arResult['DISPLAY_PROPERTIES']['TASK_PROJECT']['~VALUE']['TEXT'] &&
 	($bOrderButton || $bCanBuy  || $bAskButton || $arResult["CHARACTERISTICS"])
 ):?>
 	<?$bTopInfo = true;?>
@@ -195,7 +196,7 @@ $bDiscountCounter = ($arResult['ACTIVE_TO'] && in_array('ACTIVE_TO', $arParams['
 										</div>
 									</div>
 								<?endif;?>
-								
+
 								<?if ($arResult['CHARACTERISTICS'] || ($bOrderButton || $bCanBuy  || $bAskButton)):?>
 									<div class="line-block line-block--align-normal line-block--40 top-info__bottom">
 										<?if ($arResult['CHARACTERISTICS']):?>
@@ -286,9 +287,9 @@ $bDiscountCounter = ($arResult['ACTIVE_TO'] && in_array('ACTIVE_TO', $arParams['
 
 		<div class="<?=$class?>">
 			<?if(
-				$templateData['SECTION_BNR_CONTENT'] || 
+				$templateData['SECTION_BNR_CONTENT'] ||
 				(
-					$arResult['PROPERTIES']['PHOTOPOS']['VALUE_XML_ID'] != 'TOP_CONTENT' && 
+					$arResult['PROPERTIES']['PHOTOPOS']['VALUE_XML_ID'] != 'TOP_CONTENT' &&
 					$bTopImg
 				)
 			):?>
@@ -381,9 +382,9 @@ $bDiscountCounter = ($arResult['ACTIVE_TO'] && in_array('ACTIVE_TO', $arParams['
 			</div>
 
 			<?if(
-				$templateData['SECTION_BNR_CONTENT'] || 
+				$templateData['SECTION_BNR_CONTENT'] ||
 				(
-					$arResult['PROPERTIES']['PHOTOPOS']['VALUE_XML_ID'] != 'TOP_CONTENT' && 
+					$arResult['PROPERTIES']['PHOTOPOS']['VALUE_XML_ID'] != 'TOP_CONTENT' &&
 					$bTopImg
 				)
 			):?>
@@ -418,7 +419,7 @@ $bDiscountCounter = ($arResult['ACTIVE_TO'] && in_array('ACTIVE_TO', $arParams['
 							)
 						);?>
 					</div>
-				</div>	
+				</div>
 				<div class="line-block__item order-info-btns flexbox flexbox--align-end flexbox--align-start-to-991 gap">
 						<?
 						$prices = (new TSolution\Product\Prices(
@@ -459,15 +460,15 @@ $bDiscountCounter = ($arResult['ACTIVE_TO'] && in_array('ACTIVE_TO', $arParams['
 									'HAS_PRICE' => $prices->isCatalogFilled() && $prices->isGreaterThanZero(),
 									'EMPTY_PRICE' => $prices->isEmpty(),
 								];
-								
+
 								$arBasketConfig = TSolution\Product\Basket::getOptions($arBtnConfig);
 								?>
 								<?if ($bAskButton):?>
 									<div class="line-block__item">
 										<button class="btn btn-default btn-lg btn-transparent-bg animate-load btn-wide"
-											data-param-id="<?=\TSolution::getFormID("aspro_".TSolution::solutionName."_question");?>" 
-											data-name="question" 
-											data-event="jqm" 
+											data-param-id="<?=\TSolution::getFormID("aspro_".TSolution::solutionName."_question");?>"
+											data-name="question"
+											data-event="jqm"
 											data-autoload-need_product="<?=\TSolution::formatJsName($arResult['NAME'])?>"
 											title="<?=Loc::getMessage('QUESTION_FORM_TITLE')?>"
 										>
@@ -497,7 +498,7 @@ $bDiscountCounter = ($arResult['ACTIVE_TO'] && in_array('ACTIVE_TO', $arParams['
 }?>
 
 <?if (
-	$templateData['PREVIEW_TEXT'] && 
+	$templateData['PREVIEW_TEXT'] &&
 	(in_array($arResult['PROPERTIES']['PHOTOPOS']['VALUE_XML_ID'], ['LEFT', 'RIGHT']))
 ):?>
 	<div class="introtext">
@@ -588,3 +589,5 @@ $bOneVideo = count($arResult['VIDEO']) == 1;?>
 		])?>
 	<?$this->EndViewTarget();?>
 <?endif;?>
+
+<?TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);?>

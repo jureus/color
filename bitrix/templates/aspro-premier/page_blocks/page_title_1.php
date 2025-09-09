@@ -2,13 +2,13 @@
 <div class="page-top-info">
 	<?$APPLICATION->ShowViewContent('side-over-title')?>
 	<div class="page-top-wrapper page-top-wrapper--white">
-		<section class="page-top maxwidth-theme <?TSolution::ShowPageProps('TITLE_CLASS');?> <?TSolution::ShowPageProps('banner_color_class');?>">	
+		<section class="page-top maxwidth-theme flexbox gap gap--16 <?TSolution::ShowPageProps('TITLE_CLASS');?> <?TSolution::ShowPageProps('banner_color_class');?>">
 			<div class="cowl">
 				<?$APPLICATION->ShowViewContent('cowl_buttons')?>
 				<div id="navigation">
 					<?$APPLICATION->IncludeComponent(
-						"bitrix:breadcrumb", 
-						"main", 
+						"bitrix:breadcrumb",
+						"main",
 						array(
 							"START_FROM" => "0",
 							"PATH" => "",
@@ -30,7 +30,7 @@
 			</div>
 			<!--/h1_content-->
 		</section>
-		
+
 		<div class="<?TSolution::ShowPageProps('banner_color_class');?>">
 			<?$APPLICATION->ShowViewContent('side-under-title')?>
 		</div>

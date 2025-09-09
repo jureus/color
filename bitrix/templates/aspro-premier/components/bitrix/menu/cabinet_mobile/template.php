@@ -6,7 +6,7 @@ use Bitrix\Main\Localization\Loc;
 global $USER;
 
 $arrowParent = TSolution::showSpriteIconSvg(SITE_TEMPLATE_PATH.'/images/svg/arrows.svg#right', 'icon-block__icon icon-block__icon--sm down menu-arrow fill-dark-light', ['WIDTH' => 4, 'HEIGHT' => 5]);
-$arrowPointer = TSolution::showSpriteIconSvg(SITE_TEMPLATE_PATH.'/images/svg/arrows.svg#right-pointer', 'stroke-dark-target arrow-parent__item-arrow', ['WIDTH' => 12, 'HEIGHT' => 10]);
+$arrowPointer = TSolution::showSpriteIconSvg(SITE_TEMPLATE_PATH.'/images/svg/arrows.svg#right-hollow', 'wrapper wrapper--16 stroke-dark-target arrow-parent__item-arrow mt mt--4', ['WIDTH' => 5, 'HEIGHT' => 10]);
 
 ob_start();
 	TSolution\Functions::showBlockHtml(['FILE' => 'menu/mobile/partials/button_prev.php']);
@@ -22,7 +22,7 @@ $buttonBack = trim(ob_get_clean());
 				<div class="link-wrapper fill-dark-light-block">
 					<?$link = TSolution::GetFrontParametrValue('PERSONAL_PAGE_URL', SITE_ID);?>
 					<a class="no-decoration" href="<?=$link;?>" title="<?=Loc::getMessage('MY_CABINET')?>">
-						<?= $USER->IsAuthorized() 
+						<?= $USER->IsAuthorized()
 							? TSolution::showSpriteIconSvg(SITE_TEMPLATE_PATH.'/images/svg/header_icons.svg#log-in', 'wrapper cabinet mobilemenu__menu-item-svg', ['WIDTH' => 18, 'HEIGHT' => 18])
 							: TSolution::showSpriteIconSvg(SITE_TEMPLATE_PATH.'/images/svg/header_icons.svg#log-out', 'wrapper cabinet mobilemenu__menu-item-svg', ['WIDTH' => 18, 'HEIGHT' => 18])
 						?>
@@ -38,11 +38,11 @@ $buttonBack = trim(ob_get_clean());
 				<?if($bParent):?>
 					<ul class="mobilemenu__menu-dropdown mobilemenu__menu--with-hover dropdown line-block--gap-0">
 						<?=$buttonBack;?>
-						
+
 						<li class="mobilemenu__menu-item mobilemenu__menu-item--title">
 							<div class="link-wrapper">
 								<a class="mobilemenu__item-link no-decoration flexbox pt pt--8 mb mb--16 stroke-dark-parent-all stroke-dark-light mobilemenu__menu-parent-link" href="<?=$link;?>">
-									<span class="line-block line-block--gap line-block--gap-16">
+									<span class="line-block line-block--gap line-block--gap-12">
 										<span class="font_18 fw-500"><?=Loc::getMessage('MY_CABINET');?></span>
 										<?=$arrowPointer;?>
 									</span>
@@ -74,14 +74,14 @@ $buttonBack = trim(ob_get_clean());
 										<li class="mobilemenu__menu-item mobilemenu__menu-item--title">
 											<div class="link-wrapper">
 												<a class="mobilemenu__item-link no-decoration flexbox pt pt--8 mb mb--16 stroke-dark-parent-all stroke-dark-light mobilemenu__menu-parent-link" href="<?=$arItem['LINK'];?>">
-													<span class="line-block line-block--gap line-block--gap-16">
+													<span class="line-block line-block--gap line-block--gap-12">
 														<span class="font_18 fw-500"><?=$arItem['TEXT'];?></span>
 														<?=$arrowPointer;?>
 													</span>
 												</a>
 											</div>
 										</li>
-										
+
 										<?foreach($arItem['CHILD'] as $arSubItem):?>
 											<?$bShowChilds = $arParams['MAX_LEVEL'] > 2;?>
 											<?$bParent = $arSubItem['CHILD'] && $bShowChilds;?>
@@ -98,11 +98,11 @@ $buttonBack = trim(ob_get_clean());
 												<?if($bParent):?>
 													<ul class="mobilemenu__menu-dropdown dropdown">
 														<?=$buttonBack;?>
-														
+
 														<li class="mobilemenu__menu-item mobilemenu__menu-item--title">
 															<div class="link-wrapper">
 																<a class="mobilemenu__item-link no-decoration flexbox pt pt--8 mb mb--16 stroke-dark-parent-all stroke-dark-light mobilemenu__menu-parent-link" href="<?=$arSubItem['LINK'];?>">
-																	<span class="line-block line-block--gap line-block--gap-16">
+																	<span class="line-block line-block--gap line-block--gap-12">
 																		<span class="font_18 fw-500"><?=$arSubItem['TEXT'];?></span>
 																		<?=$arrowPointer;?>
 																	</span>
@@ -127,11 +127,11 @@ $buttonBack = trim(ob_get_clean());
 																<?if($bParent):?>
 																	<ul class="mobilemenu__menu-dropdown dropdown">
 																		<?=$buttonBack;?>
-														
+
 																		<li class="mobilemenu__menu-item mobilemenu__menu-item--title">
 																			<div class="link-wrapper">
 																				<a class="mobilemenu__item-link no-decoration flexbox pt pt--8 mb mb--16 stroke-dark-parent-all stroke-dark-light mobilemenu__menu-parent-link" href="<?=$arSubSubItem['LINK'];?>">
-																					<span class="line-block line-block--gap line-block--gap-16">
+																					<span class="line-block line-block--gap line-block--gap-12">
 																						<span class="font_18 fw-500"><?=$arSubSubItem['TEXT'];?></span>
 																						<?=$arrowPointer;?>
 																					</span>

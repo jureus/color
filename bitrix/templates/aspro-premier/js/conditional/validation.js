@@ -4,6 +4,7 @@ $.extend($.validator.messages, {
   equalTo: BX.message("JS_PASSWORD_COPY"),
   minlength: BX.message("JS_PASSWORD_LENGTH"),
   remote: BX.message("JS_ERROR"),
+  licenses_popup: BX.message("JS_REQUIRED_LICENSES"),
 });
 
 $.validator.addMethod(
@@ -87,7 +88,7 @@ $.validator.addMethod(
     }
 
     let sid = $sid.val();
-    
+
     return $.validator.methods.remote.call(this, value, element, {
       url: arAsproOptions["SITE_DIR"] + "ajax/check-captcha.php",
       type: "post",
@@ -112,7 +113,7 @@ $.validator.addMethod(
   BX.message("JS_RECAPTCHA_ERROR")
 );
 
-$(document).ready( function() {
+$(document).ready(function () {
   $.validator.addClassRules({
     confirm_password: {
       equalTo: "input.password",
@@ -148,4 +149,28 @@ $.validator.setDefaults({
     let afterThis = $(element[0].closest('.uploader') || element[0].closest('.iti') || element[0]);
     error.insertAfter(afterThis);
   },
+  messages: {
+    licenses_popup: {
+      required: BX.message('JS_REQUIRED_LICENSES'),
+    },
+  },
 });
+
+BX.namespace('Aspro.Validation');
+
+BX.Aspro.Validation = {
+  appendSolutionField: (form) => {
+    const validateInputName = arAsproOptions.VALIDATION?.FORM_INPUT_NAME;
+
+    if (!form.querySelector(`[name="${validateInputName}"]`)) {
+      form.appendChild(
+        BX.create('input', {
+          attrs: {
+            type: 'hidden',
+            name: validateInputName,
+          }
+        })
+      );
+    }
+  }
+}

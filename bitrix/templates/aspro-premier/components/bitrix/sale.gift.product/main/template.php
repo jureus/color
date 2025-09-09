@@ -120,7 +120,7 @@ $currentProductId = (int)$arResult['POTENTIAL_PRODUCT_TO_BUY']['ID'];
 				$gridClass .= ' row-gap row-gap--40';
 			}
 		}
-	
+
 		$gridClass .= TSolution\Functions::getGridClassByCount([1200,992,768], $elementInRow);
 	}
 
@@ -316,6 +316,7 @@ $currentProductId = (int)$arResult['POTENTIAL_PRODUCT_TO_BUY']['ID'];
 								$discountDateTo = $arDiscount ? $arDiscount['ACTIVE_TO'] : '';
 								?>
 								<?if ($discountDateTo):?>
+                                    <?$templateData['USE_COUNTDOWN'] = true;?>
 									<?TSolution\Functions::showDiscountCounter([
 										'ICONS' => true,
 										'SHADOWED' => true,
@@ -356,7 +357,7 @@ $currentProductId = (int)$arResult['POTENTIAL_PRODUCT_TO_BUY']['ID'];
 														<div class="col-md-12">
 															<div class="form-group fill-animate">
 																<?if (
-																	'L' == $arItem['PROPERTIES'][$propID]['PROPERTY_TYPE'] && 
+																	'L' == $arItem['PROPERTIES'][$propID]['PROPERTY_TYPE'] &&
 																	'C' == $arItem['PROPERTIES'][$propID]['LIST_TYPE']
 																):?>
 																	<label class="font_14"><span><?=$arItem['PROPERTIES'][$propID]['NAME']?></span></label>
@@ -514,8 +515,8 @@ $currentProductId = (int)$arResult['POTENTIAL_PRODUCT_TO_BUY']['ID'];
 																<?if ((strlen($status) && !isset($arParams['HIDE_STATUS_BUTTON']))):?>
 																	<div class="line-block__item font_12">
 																		<?TSolution\Product\Quantity::show(
-																			$statusCode, 
-																			$status, 
+																			$statusCode,
+																			$status,
 																			[
 																				'USE_SHEMA_ORG' => $bUseSchema,
 																			]
@@ -526,7 +527,7 @@ $currentProductId = (int)$arResult['POTENTIAL_PRODUCT_TO_BUY']['ID'];
 																<?// article?>
 																<?if (strlen($article)):?>
 																	<div class="line-block__item font_12 secondary-color">
-																		<span class="article"><?=GetMessage('S_ARTICLE')?>&nbsp;<span 
+																		<span class="article"><?=GetMessage('S_ARTICLE')?>&nbsp;<span
 																			class="js-replace-article"
 																			data-value="<?=$arItem['DISPLAY_PROPERTIES']['CML2_ARTICLE']['VALUE']?>"
 																			><?=$article?></span></span>
@@ -561,7 +562,7 @@ $currentProductId = (int)$arResult['POTENTIAL_PRODUCT_TO_BUY']['ID'];
 										}?>
 										<?
 										$arBasketConfig = TSolution\Product\Basket::getOptions(array_merge(
-											$arBtnConfig, 
+											$arBtnConfig,
 											[
 												'ITEM' => ($arCurrentOffer ?: $arItem),
 												'IS_OFFER' => (boolean)$arCurrentOffer,
@@ -571,7 +572,7 @@ $currentProductId = (int)$arResult['POTENTIAL_PRODUCT_TO_BUY']['ID'];
 												'EMPTY_PRICE' => $prices->isEmpty(),
 											]
 										));?>
-										
+
 										<?if (
 											($isShowBottomBlock || $arBasketConfig['HTML'])
 											&& !isset($arParams['HIDE_BUY_BUTTON'])
@@ -594,7 +595,7 @@ $currentProductId = (int)$arResult['POTENTIAL_PRODUCT_TO_BUY']['ID'];
 												</div>
 												<?if ($isHasProps):?>
 													<div class="catalog-block__offers hide-600">
-														<div 
+														<div
 														class="sku-props sku-props--block"
 														data-site-id="<?=SITE_ID;?>"
 														data-item-id="<?=$arItem['ID'];?>"
@@ -634,9 +635,13 @@ $currentProductId = (int)$arResult['POTENTIAL_PRODUCT_TO_BUY']['ID'];
 						</div>
 					<?endif;?>
 				</div>
+
+                <?TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);?>
+
 				<?if($bUseSelectOffer):?>
 					<script>typeof useOfferSelect === 'function' && useOfferSelect()</script>
 				<?endif;?>
+
 				<?if ($bSlider):?>
 					<div class="slider-nav slider-nav--no-auto-hide swiper-button-prev hide-600">
 						<?=TSolution::showSpriteIconSvg(SITE_TEMPLATE_PATH . '/images/svg/arrows.svg#left-previous', 'stroke-dark-light', [

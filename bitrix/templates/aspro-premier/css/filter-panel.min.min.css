@@ -1,0 +1,1 @@
+.filter-panel{margin-bottom:20px;gap:8px}@media (max-width:600px){.filter-panel .dropdown-select:not(.dropdown-select--wide) .dropdown-menu-wrapper{left:auto;right:0;max-width:320px}.filter-panel .filter-panel__sort:only-child .dropdown-menu-wrapper{right:auto;left:0}}

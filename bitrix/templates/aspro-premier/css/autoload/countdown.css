@@ -12,9 +12,11 @@
 }
 .countdown__inner {
   height: 24px;
-  padding-right: 3px;
   background-color: #FFE5E3;
   overflow: hidden;
+}
+.countdown-inited .countdown__inner {
+  padding-right: 3px;
 }
 .countdown__items {
   display: none;

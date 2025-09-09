@@ -160,6 +160,24 @@ $this->setFrameMode(true);
                         $bOffersPopup = $arItem['HAS_SKU'] && $arParams['TYPE_SKU'] !== 'TYPE_2';
                         ?>
 
+                        <?ob_start(); ?>
+                            <?if ($arParams['SHOW_DISCOUNT_TIME'] === 'Y' && $arParams['SHOW_DISCOUNT_TIME_IN_LIST'] !== 'N'):?>
+                                <?php
+                                $discountDateTo = '';
+                                $arDiscount = TSolution\Product\Price::getDiscountByItemID($arItem['ID']);
+                                $discountDateTo = $arDiscount ? $arDiscount['ACTIVE_TO'] : '';
+                                ?>
+                                <?if ($discountDateTo):?>
+                                    <?$templateData['USE_COUNTDOWN'] = true;?>
+                                    <?TSolution\Functions::showDiscountCounter([
+                                        'ICONS' => true,
+                                        'DATE' => $discountDateTo,
+                                        'ITEM' => $arItem,
+                                    ]); ?>
+                                <?endif; ?>
+                            <?endif; ?>
+                        <?$itemDiscount = ob_get_clean(); ?>
+
                         <?$itemSideIcons = TSolution\Product\Common::getSideIcons([
                             'ITEM' => ($arCurrentOffer ?: $arItem),
                             'PARAMS' => $arParams,
@@ -488,13 +506,15 @@ $this->setFrameMode(true);
         </div>
     </div>
 
+    <?TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);?>
+
     <script>
-        if (typeof initCountdown === "function") initCountdown();
-        if (typeof input_numeric === "function") input_numeric(".counter__count");
+        typeof input_numeric === "function" && input_numeric(".counter__count");
+
+        <?if ($bUseSelectOffer):?>
+            typeof useOfferSelect === 'function' && useOfferSelect();
+        <?endif;?>
     </script>
-    <?if ($bUseSelectOffer):?>
-        <script>typeof useOfferSelect === 'function' && useOfferSelect()</script>
-    <?endif; ?>
 
     <!-- items-container -->
 <?elseif ($arParams['IS_CATALOG_PAGE'] == 'Y'):?>

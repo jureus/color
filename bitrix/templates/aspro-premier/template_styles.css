@@ -872,3 +872,7 @@ iframe .ui-panel-top-devices-inner {
   display: flex;
   flex-direction: column;
 }
+
+.visible-when-inited {
+  display: none;
+}
