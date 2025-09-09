@@ -27,7 +27,7 @@ if (TSolution::GetFrontParametrValue('ORDER_VIEW') !== 'Y') {
 			1 => "SIZES",
 		),
 		"PATH_TO_ORDER" => "/order/",
-		"HIDE_COUPON" => "N",
+		"HIDE_COUPON" => "Y",
 		"PRICE_VAT_SHOW_VALUE" => "Y",
 		"COUNT_DISCOUNT_4_ALL_QUANTITY" => "N",
 		"USE_PREPAYMENT" => "N",
