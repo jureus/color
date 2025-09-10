@@ -6560,6 +6560,16 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 					}
 
 					if (activeStores && activeStores.length) {
+						var availableStores = this.result.AVAILABLE_STORES || [];
+
+						activeStores = activeStores.filter(function (store) {
+							return availableStores.includes(parseInt(store.ID));
+						});
+
+						if (!activeStores.length) {
+							return;
+						}
+
 						var selected = this.getSelectedPickUp();
 						this.maps.initializePickUpMap(selected);
 
