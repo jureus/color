@@ -1626,7 +1626,7 @@ body #bx-soa-order-main .bx-soa-tooltip-coupon {
     right: 15px;
 }
 
-#bx-soa-delivery .bx-soa-pp-item-container {
+#bx-soa-delivery .bx-soa-pp-item-container .bx-soa-pp-company-item:not(:last-of-type) {
     pointer-events: none;
 }
 

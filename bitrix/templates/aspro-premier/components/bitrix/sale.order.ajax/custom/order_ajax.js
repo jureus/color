@@ -6706,6 +6706,14 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 		editPickUpList: function (isNew) {
 			if (!this.pickUpPagination.currentPage || !this.pickUpPagination.currentPage.length) return;
 
+			this.availableStores = BX.Sale.OrderAjaxComponent.result.AVAILABLE_STORES || [];
+
+			if (this.availableStores.length) {
+				this.pickUpPagination.currentPage = this.pickUpPagination.currentPage.filter(function (store) {
+					return this.availableStores.includes(parseInt(store.ID));
+				}.bind(this));
+			}
+
 			BX.remove(BX("pickUpLoader"));
 
 			var pickUpList = BX.create("DIV", {props: {className: "bx-soa-pickup-list main"}}),
