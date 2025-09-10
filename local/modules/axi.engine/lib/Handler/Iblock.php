@@ -2,6 +2,7 @@
 
 namespace Axi\Handler;
 
+use Axi\Fields;
 use CIBlockElement;
 use CIBlockProperty;
 use Axi\Highloadblock;
@@ -66,5 +67,25 @@ class Iblock
 		}
 
 		return true;
+	}
+
+	public static function OnBeforeIBlockSectionUpdate(array &$arFields): void
+	{
+		if ($arFields['IBLOCK_ID'] != Catalog::CATALOG_IBLOCK_ID) {
+			return;
+		}
+
+		$arRenameMap = [
+			'01. Срезанные цветы'    => 'Срезанные цветы',
+			'02. Горшечные растения' => 'Горшечные растения',
+			'05. Букеты по акции'    => 'Букеты',
+			'12. Мягкие игрушки'     => 'Мягкие игрушки',
+			'13. Открытки'           => 'Открытки',
+		];
+
+		if (!empty($arFields['NAME']) && !empty($arRenameMap[$arFields['NAME']])) {
+			$arFields['CODE'] = Fields::translit($arRenameMap[$arFields['NAME']]);
+			$arFields['NAME'] = $arRenameMap[$arFields['NAME']];
+		}
 	}
 }
