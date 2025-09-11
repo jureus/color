@@ -1,0 +1,57 @@
+<?
+$MESS['PROP_WIDTH'] = "Ширина(стандарт. поле)";
+$MESS['PROP_HEIGHT'] = "Высота(стандарт. поле)";
+$MESS['PROP_LENGTH'] = "Длинна(стандарт. поле)";
+$MESS['PROP_WEIGHT'] = "Вес(стандарт. поле)";
+$MESS['PROP_ARTICLE'] = "Артикул(стандарт. поле)";
+$MESS['PROP_COUNTRY'] = "Страна(стандарт. поле)";
+$MESS['PROP_CODE'] = "Код(стандарт. поле)";
+$MESS['PROP_VOLUME'] = "Объем(стандарт. поле)";
+$MESS['PROP_SHIPMENT_ADDRESS_ORDER'] = 'Адрес доставки (стандартное поле)';
+$MESS['PROP_TYPE_L'] = " (список)";
+$MESS['PROP_TYPE_T'] = " (текст)";
+$MESS['PROP_TYPE_S'] = " (строка)";
+$MESS['PROP_TYPE_B'] = " (флажок)";
+$MESS['PROP_TYPE_A'] = " (справочник)";
+$MESS['PROP_TYPE_C'] = " (число целое)";
+$MESS['PROP_TYPE_D'] = " (число дробное)";
+$MESS['PROP_TYPE_N'] = " (число)";
+$MESS['PROP_TYPE_F'] = " (файл)";
+$MESS['PROP_TYPE_E'] = " (привязка к элементам)";
+$MESS['REQUAIR'] = " (обязательное)";
+$MESS['BY_FIRST_PICT'] = " (с первой картинкой)";
+$MESS['NOT_BY_FIRST_PICT'] = " (без первой картинки)";
+$MESS['ARCHIVED'] = "По архивности, архивные товары не создаются на сайте. (не рекомендуем)";
+$MESS['BY_QUANT_ACT'] = "По доступному количеству, если количество 0 - товар деактивируется";
+$MESS['NOT_SET_ACT'] = "Не изменять активность, архивные товары не создаются на сайте."; 
+$MESS['NOT_SET_ACT_DUBL'] = "По свойству тип флаг в МоёмСкладе: свойств в МоёмСкладе не создано"; 
+$MESS['PREV_NAME_PROP'] = "По свойству тип флаг в МоёмСкладе: "; 
+$MESS['NOT_SELECTED'] = "<не выбрано>"; 
+
+$MESS['PROP_TEXT'] = " (строка)";
+$MESS['PROP_LOCATION'] = " (местоположение)";
+$MESS['PROP_TEXTAREA'] = " (текстовая область)";
+$MESS['PROP_CHECKBOX'] = " (флажок)";
+$MESS['LEGAL'] = "Юридическое лицо";
+$MESS['ENTERPRENEUR'] = "Индивидуальный предприниматель";
+$MESS['INDIVIDUAL'] = "Физическое лицо";
+
+$MESS['MAIN_NAME'] = "Наименование";
+$MESS['LEGALTITLE'] = "Полное наименование";
+$MESS['LEGALADDRESS_LEGAL'] = "Юридический адрес";
+$MESS['LEGALADDRESS_ENTREPRENEUR'] = "Адрес регистрации";
+$MESS['LEGALADDRESS_INDIVIDUAL'] = "Адрес регистрации";
+$MESS['INN'] = "ИНН";
+$MESS['KPP'] = "КПП";
+$MESS['OGRN'] = "ОГРН";
+$MESS['OKPO'] = "ОКПО";
+$MESS['OGRNIP'] = "ОГРНИП";
+$MESS['CERTIFICATENUMBER'] = "Номер свидетельства";
+$MESS['LEGALLASTNAME'] = "Фамилия";
+$MESS['LEGALFIRSTNAME'] = "Имя";
+$MESS['LEGALMIDDLENAME'] = "Отчество";
+$MESS['NAME_COL_SITE_ORDER'] = "Свойства заказа(сайт)";
+$MESS['NAME_COL_MS_FIELDS'] = "Поля контрагента(МойСклад)";
+$MESS['NAME_COL_SITE_ORDER_PROP'] = "Свойства заказа(Сайт)";
+$MESS['NAME_COL_MS_PROPS'] = "Свойства заказа(МойСклад)";
+?>

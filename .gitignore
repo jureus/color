@@ -65,6 +65,7 @@ test.php
 /bitrix/modules/*
 /bitrix/modules/**/install
 !/bitrix/modules/aspro.premier
+!/bitrix/modules/design2u.syncms
 
 !/bitrix/js/
 /bitrix/js/*

@@ -1,0 +1,23 @@
+<?php
+$MESS["SAVE_WEBHOOKS_SETTINGS_TO_LOG"] = "Настройки для вебхуков сохранены. Пользователь: #USER_LOGIN#";
+$MESS['SAVE_MAIN_SETTINGS_TO_LOG'] = "Основные настройки сохранены. Пользователь: #USER_LOGIN#";
+$MESS['CHECK_AND_CREATE_WEBHOOKS_COMPLETE'] = "Выполнена проверка и сохранение вебхуков. Пользователь: #USER_LOGIN#";
+$MESS['DELETE_WEBHOOK'] = "Удален вебхук #WEBHOOK_HREF#. Пользователь: #USER_LOGIN#";
+$MESS['DELETE_GROUP_WEBHOOK'] = "Удалено несколько вебхуков #WEBHOOKS_LIST_HREF#. Пользователь: #USER_LOGIN#";
+$MESS['EDIT_MS_WEBHOOK'] = "Изменен вебхук в МойСклад. Href: #HREF#. Url: #URL#. Action: #ACTION#. Entity: #ENTITY#. Пользователь: #USER_LOGIN#";
+$MESS['CREATE_MS_WEBHOOK'] = "Добавлен новый вебхук в МойСклад. Href: #HREF#. Url: #URL#. Action: #ACTION#. Entity: #ENTITY#. Пользователь: #USER_LOGIN#";
+$MESS['RECREATE_AGENT'] = "Агент #NAME# [#ID#] пересоздан. Пользователь: #USER_LOGIN#";
+$MESS['SAVE_DISCOUNT_SETTINGS'] = "Сохранены настройки синхронизации скидок. Пользователь: #USER_LOGIN#";
+$MESS['SAVE_ORDERS_MAIN_SETTINGS'] = "Сохранены основные настройки для выгрузки заказов. Пользователь: #USER_LOGIN#";
+$MESS['SAVE_ORDERS_COUNTERPARTY_SETTINGS'] = "Сохранены настройки синхронизации контрагентов. Пользователь: #USER_LOGIN#";
+$MESS['SAVE_ORDERS_DEMANDS_SETTINGS'] = "Сохранены настройки синхронизации отгрузок. Пользователь: #USER_LOGIN#";
+$MESS['SAVE_ORDERS_PAYMENTS_SETTINGS'] = "Сохранены настройки синхронизации оплат. Пользователь: #USER_LOGIN#";
+$MESS['SAVE_ORDERS_DELIVERIES_SETTINGS'] = "Сохранены настройки выгрузки доставок. Пользователь: #USER_LOGIN#";
+$MESS['SAVE_PRODUCTS_MAIN_SETTINGS'] = "Сохранены основные настройки для выгрузки товаров. Пользователь: #USER_LOGIN#";
+$MESS['SAVE_PRODUCTS_SECTION_SETTINGS'] = "Сохранены настройки синхронизации разделов. Пользователь: #USER_LOGIN#";
+$MESS['SAVE_PRODUCTS_STOCKS_SETTINGS'] = "Сохранены настройки синхронизации остатков. Пользователь: #USER_LOGIN#";
+$MESS['SAVE_LOGS_MAIN_SETTINGS'] = "Сохранены настройки для логов. Пользователь: #USER_LOGIN#";
+$MESS['DROP_LOG_FILES_BY_PARAMS'] = "Сброс файлов логов по параметрам #ENTITY# #TYPE_LOG# #TYPE_FILTER# #FIRST_DATE# #LAST_DATE#. Пользователь: #USER_LOGIN#";
+$MESS['MS_LOGOUT'] = "Выход из учетной записи в МойСклад. Пользователь: #USER_LOGIN#";
+$MESS['MS_LOGIN'] = "Авторизация в МойСклад. Пользователь: #USER_LOGIN#";
+$MESS['SAVE_EXTRA_SETTINGS'] = "Сохранены дополнительные настройки. Пользователь: #USER_LOGIN#";
