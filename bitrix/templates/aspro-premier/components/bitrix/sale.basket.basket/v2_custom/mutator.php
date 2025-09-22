@@ -73,7 +73,6 @@ if ($arRegion) {
 
 $link_services_in_basket = [];
 foreach ($this->basketItems as $arItem) {
-	/* fill buy services array */
 	if ($arItem['PROPS']) {
 		$arPropsByCode = array_column($arItem['PROPS'], null, 'CODE');
 		$isServices    = isset($arPropsByCode[Itemaction\Service::BASKET_PROPERTY_CODE_SERVICE_PRODUCT]) && $arPropsByCode[Itemaction\Service::BASKET_PROPERTY_CODE_SERVICE_PRODUCT]['VALUE'] > 0;
@@ -106,11 +105,17 @@ $arServices = $arItems = [
 	'SUMM'  => 0,
 ];
 
+$allServicesIds       = [];
+$firstBasketProductId = 0;
+
 foreach ($this->basketItems as $row) {
 	$buyServices = false;
 	$isServices  = false;
 
 	if ($row['DELAY'] !== 'Y') {
+		if (empty($firstBasketProductId)) {
+			$firstBasketProductId = $row['PRODUCT_ID'];
+		}
 		if ($row['PROPS']) {
 			$arPropsByCode   = array_column($row['PROPS'], null, 'CODE');
 			$isServices      = isset($arPropsByCode[Itemaction\Service::BASKET_PROPERTY_CODE_SERVICE_PRODUCT]) && $arPropsByCode[Itemaction\Service::BASKET_PROPERTY_CODE_SERVICE_PRODUCT]['VALUE'] > 0;
@@ -127,7 +132,6 @@ foreach ($this->basketItems as $row) {
 		$productId       = CCatalogSku::GetProductInfo($row['PRODUCT_ID']);
 		$productId       = is_array($productId) ? $productId['ID'] : $row['PRODUCT_ID'];
 		$arElementFilter = ['ID' => $productId, 'IBLOCK_ID' => $catalogIblockId];
-		// CPremier::makeElementFilterInRegion($arElementFilter);
 
 		$itemForServ = [
 			'ID'                 => $productId,
@@ -172,71 +176,12 @@ foreach ($this->basketItems as $row) {
 		if ($arLinkedServices['VALUE']) {
 			Aspro\Premier\Functions\Extensions::init(['catalog']);
 
-			$GLOBALS['arBuyServicesFilterBasketPage']['ID']                       = $arLinkedServices['VALUE'];
-			$GLOBALS['arBuyServicesFilterBasketPage']['PROPERTY_ALLOW_BUY_VALUE'] = 'Y';
-			if ($bServicesRegionality && isset($arRegion['ID'])) {
-				$GLOBALS['arBuyServicesFilterBasketPage'][] = ['PROPERTY_LINK_REGION' => $arRegion['ID']];
-			}
-			ob_start();
-			$APPLICATION->IncludeComponent(
-				'bitrix:catalog.section',
-				'services_buy_cart',
-				[
-					'IBLOCK_ID'            => $servicesIblockId,
-					'IBLOCK_TYPE'          => 'aspro_premier_content',
-					'CACHE_TYPE'           => $bCache && empty($row['LINK_SERVICES']) ? 'A' : 'N',
-					'CACHE_TIME'           => $cacheTime,
-					'CACHE_GROUPS'         => $cacheGroups,
-					'CACHE_FILTER'         => 'Y',
-					'FILTER_NAME'          => 'arBuyServicesFilterBasketPage',
-					'PAGE_ELEMENT_COUNT'   => '999',
-					'PRICE_VAT_INCLUDE'    => $priceVat,
-					'FIELD_CODE'           => [
-						'NAME',
-						'PREVIEW_TEXT',
-						'PREVIEW_PICTURE',
-					],
-					'PROPERTIES'           => [],
-					'SET_TITLE'            => 'N',
-					'SET_BROWSER_TITLE'    => 'N',
-					'SET_META_KEYWORDS'    => 'N',
-					'SET_META_DESCRIPTION' => 'N',
-					'SET_LAST_MODIFIED'    => 'N',
-					'SHOW_ALL_WO_SECTION'  => 'Y',
-					'COMPONENT_TEMPLATE'   => 'services_buy_cart',
-
-					'ORDER_VIEW'            => 'Y',
-					'PRICE_CODE'            => $priceType,
-					'CURRENCY_ID'           => $currency,
-					'CONVERT_CURRENCY'      => 'Y',
-					'SHOW_OLD_PRICE'        => $showOldPrice,
-					'SHOW_PICTURE'          => 'N',
-					'SERVICES_IN_BASKET'    => is_array($row['LINK_SERVICES']) ? $row['LINK_SERVICES'] : [],
-					'VISIBLE_COUNT'         => $countInAnnounce,
-					'SHOW_POPUP_PRICE'      => $showPopupPrice,
-					'COMPATIBLE_MODE'       => $compatibleMode,
-					'SHOW_DISCOUNT_PERCENT' => $showDiscountPercent,
-					'DISCOUNT_PRICE'        => $discountPrice,
-					'SHOW_MEASURE'          => $showMeasure,
-					'USE_PRICE_COUNT'       => $usePriceCount,
-					'SHOW_PRICE_COUNT'      => $showPriceCount,
-				],
-				false,
-				['HIDE_ICONS' => 'Y']
-			);
-			$htmlBuyServices = ob_get_clean();
-			if ($htmlBuyServices && trim($htmlBuyServices) && strpos($htmlBuyServices, 'error') === false) {
-				$buyServices = true;
-			}
+			$allServicesIds = array_merge($allServicesIds, $arLinkedServices['VALUE']);
+			//
 		}
 
-		if ($isServices) {
-			$arServices['COUNT'] += $row['QUANTITY'];
-			$arServices['SUMM']  += $row['PRICE'] * $row['QUANTITY'];
-		} else {
-			$arItems['COUNT'] += $row['QUANTITY'];
-			$arItems['SUMM']  += $row['PRICE'] * $row['QUANTITY'];
-		}
+		$arItems['COUNT'] += $row['QUANTITY'];
+		$arItems['SUMM']  += $row['PRICE'] * $row['QUANTITY'];
 	}
 
 	$rowData = [
@@ -698,6 +643,75 @@ foreach ($this->basketItems as $row) {
 
 	$result['BASKET_ITEM_RENDER_DATA'][] = $rowData;
 }
+
+$htmlBuyServices = '';
+$allServicesIds  = array_unique($allServicesIds);
+
+if (!empty($allServicesIds)) {
+	$GLOBALS['arBuyServicesFilterBasketPage'] = [
+		'ID'                       => $allServicesIds,
+		'PROPERTY_ALLOW_BUY_VALUE' => 'Y',
+	];
+	if ($bServicesRegionality && isset($arRegion['ID'])) {
+		$GLOBALS['arBuyServicesFilterBasketPage'][] = ['PROPERTY_LINK_REGION' => $arRegion['ID']];
+	}
+
+	ob_start();
+	$APPLICATION->IncludeComponent(
+		'bitrix:catalog.section',
+		'services_buy_cart',
+		[
+			'IBLOCK_ID'             => $servicesIblockId,
+			'IBLOCK_TYPE'           => 'aspro_premier_content',
+			'CACHE_TYPE'            => $bCache ? 'A' : 'N',
+			'CACHE_TIME'            => $cacheTime,
+			'CACHE_GROUPS'          => $cacheGroups,
+			'CACHE_FILTER'          => 'Y',
+			'FILTER_NAME'           => 'arBuyServicesFilterBasketPage',
+			'PAGE_ELEMENT_COUNT'    => '999',
+			'PRICE_VAT_INCLUDE'     => $priceVat,
+			'FIELD_CODE'            => ['NAME', 'PREVIEW_TEXT', 'PREVIEW_PICTURE'],
+			'SET_TITLE'             => 'N',
+			'SET_BROWSER_TITLE'     => 'N',
+			'SET_META_KEYWORDS'     => 'N',
+			'SET_META_DESCRIPTION'  => 'N',
+			'SET_LAST_MODIFIED'     => 'N',
+			'SHOW_ALL_WO_SECTION'   => 'Y',
+			'ORDER_VIEW'            => 'Y',
+			'PRICE_CODE'            => $priceType,
+			'CURRENCY_ID'           => $currency,
+			'CONVERT_CURRENCY'      => 'Y',
+			'SHOW_OLD_PRICE'        => $showOldPrice,
+			'SHOW_PICTURE'          => 'N',
+			'VISIBLE_COUNT'         => $countInAnnounce,
+			'SHOW_POPUP_PRICE'      => $showPopupPrice,
+			'COMPATIBLE_MODE'       => $compatibleMode,
+			'SHOW_DISCOUNT_PERCENT' => $showDiscountPercent,
+			'DISCOUNT_PRICE'        => $discountPrice,
+			'SHOW_MEASURE'          => $showMeasure,
+			'USE_PRICE_COUNT'       => $usePriceCount,
+			'SHOW_PRICE_COUNT'      => $showPriceCount,
+		],
+		false,
+		['HIDE_ICONS' => 'Y']
+	);
+	$htmlBuyServices = ob_get_clean();
+}
+
+$servicesSum = 0;
+
+foreach ($link_services_in_basket as $productServices) {
+	foreach ($productServices as $service) {
+		$servicesSum += $service['DISCOUNT_VALUE'] * $service['QUANTITY'] ?? 1;
+	}
+}
+
+$result['SERVICES_BLOCK_HTML'] = $htmlBuyServices;
+$result['SERVICES_BLOCK_DATA'] = [
+	'ID'         => reset($allServicesIds),
+	'PRODUCT_ID' => $firstBasketProductId,
+];
+
 $result['SERVICES_RENDER_DATA'] = $arServices;
 $result['ITEMS_RENDER_DATA']    = $arItems;
 
@@ -709,9 +723,13 @@ $totalData = [
 	'CURRENCY'                        => $result['CURRENCY'],
 ];
 
-if ($arServices['COUNT']) {
+$arServices['SUMM']  += $servicesSum;
+$arServices['COUNT'] += count($link_services_in_basket);
+
+dd($arItems);
+if (!empty($arServices['COUNT'])) {
 	$totalData['SERVICES_COUNT'] = $arServices['COUNT'];
-	$totalData['SERVICES_SUMM']  = CCurrencyLang::CurrencyFormat($arServices['SUMM'], $rowData['CURRENCY'], true);
+	$totalData['SERVICES_SUMM']  = CCurrencyLang::CurrencyFormat($arServices['SUMM'], 'RUB');
 
 	$totalData['ITEMS_COUNT'] = $arItems['COUNT'];
 	$totalData['ITEMS_SUMM']  = CCurrencyLang::CurrencyFormat($arItems['SUMM'], $rowData['CURRENCY'], true);

@@ -2319,3 +2319,8 @@ h2.basket-item-info-name {
         --total-block-width: 326px;
     }
 }
+
+.basket-services-list-item-container .services-item__price,
+.basket-services-list-item-container .services-item__counter  {
+    display: none;
+}

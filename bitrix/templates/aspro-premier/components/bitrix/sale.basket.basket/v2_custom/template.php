@@ -260,10 +260,24 @@ if (empty($arResult['ERROR_MESSAGE'])) {
 			<?php if ($arParams['BASKET_WITH_ORDER_INTEGRATION'] !== 'Y'): ?>
 				<div class="basket-total-outer">
 					<div class="basket-total-block" data-entity="basket-total-block"></div>
+
+
 				</div>
 			<?php endif; ?>
 		</div>
 	</div>
+
+	<?php if (!empty($arResult['SERVICES_BLOCK_HTML'])): ?>
+		<div class="basket-services-list-item-container"
+		     id="basket-services-item-<?= $arResult['SERVICES_BLOCK_DATA']['ID'] ?>" data-entity="basket-services-item"
+		     data-id="<?= $arResult['SERVICES_BLOCK_DATA']['ID'] ?>">
+			<div class="services-buy-wrapper services_in_basket_page services_opacity w_picture"
+			     data-product_id="<?= ($arResult['SERVICES_BLOCK_DATA']['PRODUCT_ID'] ?? 0) ?>">
+				<?= $arResult['SERVICES_BLOCK_HTML'] ?>
+			</div>
+		</div>
+	<?php endif; ?>
+
 	<?php
 	if (!empty($arResult['CURRENCIES']) && Main\Loader::includeModule('currency')) {
 		CJSCore::Init('currency');
