@@ -7,6 +7,7 @@ use CIBlockElement;
 use CIBlockProperty;
 use Axi\Highloadblock;
 use Axi\Models\Catalog;
+use Bitrix\Catalog\MeasureRatioTable;
 
 class Iblock
 {
@@ -20,53 +21,97 @@ class Iblock
 		return self::ProductOnBeforeAddAndUpdate($arFields);
 	}
 
-	private static function ProductOnBeforeAddAndUpdate(&$arFields)
+	private static function ProductOnBeforeAddAndUpdate(&$arFields): bool
 	{
-		$iblockId  = $arFields["IBLOCK_ID"];
-		$elementId = $arFields["ID"];
+		$iblockId  = $arFields["IBLOCK_ID"] ?? 0;
+		$elementId = $arFields["ID"] ?? 0;
 
-		if ($iblockId == Catalog::CATALOG_OFFER_IBLOCK_ID && !empty($elementId)) {
-			$obProps     = CIBlockElement::GetProperty(
-				$iblockId,
-				$elementId,
-				[],
-				["CODE" => "COLOR"]
-			);
-			$sOfferColor = false;
-			if ($arProp = $obProps->Fetch()) {
-				$sOfferColor = $arProp["VALUE"];
-			}
+		if (empty($iblockId) || empty($elementId)) {
+			return false;
+		}
 
-			if (!empty($sOfferColor)) {
-				$arProperty = CIBlockProperty::GetList(
-					[],
-					[
-						"IBLOCK_ID" => $iblockId,
-						"CODE"      => "COLOR_REF"
-					]
-				)->Fetch();
+		if ($iblockId === Catalog::CATALOG_OFFER_IBLOCK_ID) {
+			self::syncOfferColor($iblockId, $elementId, $arFields);
+		}
 
-				if (!empty($arProperty) && $arProperty['USER_TYPE'] === 'directory') {
-					$highloadblock = Highloadblock::getInstance();
-
-					$arFilter    = ['=UF_NAME' => $sOfferColor];
-					$arSelect    = ['UF_XML_ID'];
-					$arHlElement = $highloadblock->getElement(
-						Catalog::CATALOG_COLOR_REFERENCE_HLBLOCK_ID,
-						$arFilter,
-						$arSelect
-					);
-
-					if (!empty($arHlElement['UF_XML_ID'])) {
-						$arFields['PROPERTY_VALUES']['COLOR_REF'] = $arHlElement['UF_XML_ID'];
-					} else {
-						return false;
-					}
-				}
-			}
+		if ($iblockId === Catalog::CATALOG_IBLOCK_ID) {
+			self::syncMeasureRatio($elementId, 'PROP_377');
 		}
 
 		return true;
+	}
+
+	private static function syncOfferColor(int $iblockId, int $elementId, array &$arFields): void
+	{
+		$obProps     = CIBlockElement::GetProperty(
+			$iblockId,
+			$elementId,
+			[],
+			["CODE" => "COLOR"]
+		);
+		$sOfferColor = false;
+		if ($arProp = $obProps->Fetch()) {
+			$sOfferColor = $arProp["VALUE"];
+		}
+
+		if (!empty($sOfferColor)) {
+			$arProperty = CIBlockProperty::GetList(
+				[],
+				[
+					"IBLOCK_ID" => $iblockId,
+					"CODE"      => "COLOR_REF"
+				]
+			)->Fetch();
+
+			if (!empty($arProperty) && $arProperty['USER_TYPE'] === 'directory') {
+				$highloadblock = Highloadblock::getInstance();
+
+				$arFilter    = ['=UF_NAME' => $sOfferColor];
+				$arSelect    = ['UF_XML_ID'];
+				$arHlElement = $highloadblock->getElement(
+					Catalog::CATALOG_COLOR_REFERENCE_HLBLOCK_ID,
+					$arFilter,
+					$arSelect
+				);
+
+				if (!empty($arHlElement['UF_XML_ID'])) {
+					$arFields['PROPERTY_VALUES']['COLOR_REF'] = $arHlElement['UF_XML_ID'];
+				}
+			}
+		}
+	}
+
+	private static function syncMeasureRatio(int $elementId, string $propertyCode): void
+	{
+		$obProps = CIBlockElement::GetProperty(
+			Catalog::CATALOG_IBLOCK_ID,
+			$elementId,
+			[],
+			['CODE' => $propertyCode]
+		);
+
+		$measureRatio = 0;
+		if ($arProperty = $obProps->Fetch()) {
+			$measureRatio = $arProperty['VALUE'];
+		}
+
+		$currentElementRatio = MeasureRatioTable::getList([
+			'filter' => [
+				'=PRODUCT_ID' => $elementId
+			]
+		]);
+
+		if ($arRatio = $currentElementRatio->fetch()) {
+			MeasureRatioTable::update(
+				$arRatio['ID'],
+				['RATIO' => $measureRatio]
+			);
+		} else {
+			MeasureRatioTable::add([
+				'PRODUCT_ID' => $elementId,
+				'RATIO'      => $measureRatio,
+			]);
+		}
 	}
 
 	public static function OnBeforeIBlockSectionUpdate(array &$arFields): void
