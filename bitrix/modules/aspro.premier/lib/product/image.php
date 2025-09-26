@@ -249,6 +249,9 @@ class Image {
 									$arGalleryItem['SRC'] = $resizeImage['src'];
 									$arGalleryItem['HEIGHT'] = $resizeImage['height'];
 									$arGalleryItem['WIDTH'] = $resizeImage['width'];
+									if(empty($arGalleryItem['SRC'])) {
+										$arGalleryItem['SRC'] = SITE_TEMPLATE_PATH.'/images/svg/noimage_product.svg';
+									}
 								}?>
 								<span class="section-gallery-wrapper__item<?=(!$i ? ' active' : '');?>">
 									<span class="section-gallery-wrapper__item-nav<?=($count > 1 ? ' ' : ' section-gallery-wrapper__item_hidden ');?>"></span>
