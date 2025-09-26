@@ -54,7 +54,6 @@ $iblockId = $arParams['CATALOG_IBLOCK_ID'] ?? TSolution::GetFrontParametrValue('
             'IBLOCK_TYPE' => 'aspro_premier_catalog',
             'IBLOCK_ID' => $iblockId,
             'PAGE_ELEMENT_COUNT' => $arParams['LINKED_CATALOG_COUNT'] ?? TSolution::GetFrontParametrValue('COUNT_LINKED_GOODS') ?? '20',
-            'PAGE_ELEMENT_COUNT' => 0,
             'SHOW_PRODUCTS_'.$iblockId => 'Y',
             'PROPERTY_CODE' => $arParams['PROPERTY_CODE'],
             'ELEMENT_SORT_FIELD' => 'shows',
@@ -184,7 +183,6 @@ $iblockId = $arParams['CATALOG_IBLOCK_ID'] ?? TSolution::GetFrontParametrValue('
 
             'ACTION_VARIABLE' => 'action',
 
-            'COMPATIBLE_MODE' => 'Y',
             'SET_META_DESCRIPTION' => 'N',
             'SET_TITLE' => 'N',
             'SET_BROWSER_TITLE' => 'N',
