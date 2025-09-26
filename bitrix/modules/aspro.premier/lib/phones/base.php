@@ -38,7 +38,7 @@ abstract class Base
             'CLASS' => '',
             'ICON' => '',
             'DROPDOWN_TOP' => false,
-            'IS_DROPDOWN_CALLBACK' => true,
+            'IS_DROPDOWN_CALLBACK' => false,
             'IS_DROPDOWN_EMAIL' => true,
             'IS_DROPDOWN_SOCIAL' => true,
             'IS_DROPDOWN_ADDRESS' => true,
