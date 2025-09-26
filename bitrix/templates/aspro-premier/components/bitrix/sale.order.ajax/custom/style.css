@@ -1630,6 +1630,19 @@ body #bx-soa-order-main .bx-soa-tooltip-coupon {
     pointer-events: none;
 }
 
+#bx-soa-delivery .bx-soa-pp-item-container .bx-soa-pp-company-item:not(.bx-selected) {
+    display: none;
+}
+
+#bx-soa-delivery .bx-soa-pp-item-container .bx-soa-pp-company-item:last-of-type {
+    display: block;
+}
+
+#bx-soa-properties [data-property-id-row="27"],
+#bx-soa-properties [data-property-id-row="28"] {
+    display: none;
+}
+
 .bx-soa-extraservices input.form-control {
     margin-bottom: 0px;
 }
