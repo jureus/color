@@ -1,6 +1,7 @@
 <?
 require($_SERVER["DOCUMENT_ROOT"]."/bitrix/header.php");
-$APPLICATION->SetPageProperty("title", "Галерея");
+$APPLICATION->SetPageProperty("description", "Галерея работ Главцветторг: букеты, цветочные композиции и подарки. Вдохновляйтесь примерами и выбирайте идеальный вариант.");
+$APPLICATION->SetPageProperty("title", "Галерея — Главцветторг Новокузнецк");
 $APPLICATION->SetTitle("Галерея");
 ?>
 <?
@@ -9,14 +10,14 @@ $blockOptions = $indexPageOptions['ADDITIONAL_OPTIONS'];
 $itemsType = $blockOptions['ITEMS_TYPE_GALLERY']['VALUE'];
 ?>
 <?$APPLICATION->IncludeComponent(
-	"bitrix:news",
-	"gallery",
-	array(
+	"bitrix:news", 
+	"gallery", 
+	[
 		"IBLOCK_TYPE" => "aspro_premier_content",
 		"IBLOCK_ID" => "13",
 		"NEWS_COUNT" => "30",
 		"USE_SEARCH" => "N",
-		"USE_RSS" => "Y",
+		"USE_RSS" => "N",
 		"USE_RATING" => "N",
 		"USE_CATEGORIES" => "N",
 		"USE_FILTER" => "Y",
@@ -37,45 +38,45 @@ $itemsType = $blockOptions['ITEMS_TYPE_GALLERY']['VALUE'];
 		"CACHE_GROUPS" => "N",
 		"SET_TITLE" => "Y",
 		"SET_STATUS_404" => "Y",
-		"INCLUDE_IBLOCK_INTO_CHAIN" => "N",
+		"INCLUDE_IBLOCK_INTO_CHAIN" => "Y",
 		"ADD_SECTIONS_CHAIN" => "Y",
 		"USE_PERMISSIONS" => "N",
 		"PREVIEW_TRUNCATE_LEN" => "",
 		"LIST_ACTIVE_DATE_FORMAT" => "d.m.Y",
-		"LIST_FIELD_CODE" => array(
+		"LIST_FIELD_CODE" => [
 			0 => "NAME",
 			1 => "PREVIEW_PICTURE",
 			2 => "DETAIL_PICTURE",
 			3 => "",
-		),
-		"LIST_PROPERTY_CODE" => array(
+		],
+		"LIST_PROPERTY_CODE" => [
 			0 => "SHOW_ON_INDEX_PAGE",
 			1 => "PHOTOS",
 			2 => "",
-		),
+		],
 		"HIDE_LINK_WHEN_NO_DETAIL" => "N",
-		"SORT_PROP" => array(
+		"SORT_PROP" => [
 			0 => "name",
 			1 => "sort",
-		),
+		],
 		"DISPLAY_NAME" => "N",
 		"META_KEYWORDS" => "-",
 		"META_DESCRIPTION" => "-",
 		"BROWSER_TITLE" => "-",
 		"DETAIL_ACTIVE_DATE_FORMAT" => "d.m.Y",
-		"DETAIL_FIELD_CODE" => array(
+		"DETAIL_FIELD_CODE" => [
 			0 => "NAME",
 			1 => "PREVIEW_TEXT",
 			2 => "PREVIEW_PICTURE",
 			3 => "DETAIL_PICTURE",
 			4 => "",
-		),
-		"DETAIL_PROPERTY_CODE" => array(
+		],
+		"DETAIL_PROPERTY_CODE" => [
 			0 => "",
 			1 => "MAIN_ALBUM",
 			2 => "PHOTOS",
 			3 => "",
-		),
+		],
 		"DETAIL_DISPLAY_TOP_PAGER" => "N",
 		"DETAIL_DISPLAY_BOTTOM_PAGER" => "Y",
 		"DETAIL_PAGER_TITLE" => "Страница",
@@ -97,7 +98,7 @@ $itemsType = $blockOptions['ITEMS_TYPE_GALLERY']['VALUE'];
 		"USE_REVIEW" => "N",
 		"ADD_ELEMENT_CHAIN" => "Y",
 		"SHOW_DETAIL_LINK" => "Y",
-		"USE_SHARE" => "Y",
+		"USE_SHARE" => "N",
 		"COMPONENT_TEMPLATE" => "gallery",
 		"DETAIL_SET_CANONICAL_URL" => "N",
 		"SET_LAST_MODIFIED" => "N",
@@ -112,18 +113,18 @@ $itemsType = $blockOptions['ITEMS_TYPE_GALLERY']['VALUE'];
 		"SECTION_ELEMENTS_TYPE_VIEW" => "FROM_MODULE",
 		"STRICT_SECTION_CHECK" => "N",
 		"FILTER_NAME" => "arLandingsFilter",
-		"FILTER_FIELD_CODE" => array(
+		"FILTER_FIELD_CODE" => [
 			0 => "",
 			1 => "",
-		),
-		"FILTER_PROPERTY_CODE" => array(
+		],
+		"FILTER_PROPERTY_CODE" => [
 			0 => "",
 			1 => "MAIN_ALBUM",
 			2 => "GRUZ",
 			3 => "DLINA_STRELI",
 			4 => "SPEED",
 			5 => "",
-		),
+		],
 		"T_GALLERY" => "",
 		"ELEMENTS_ITEMS_OFFSET" => "Y",
 		"ELEMENTS_COUNT" => "FROM_MODULE",
@@ -134,17 +135,15 @@ $itemsType = $blockOptions['ITEMS_TYPE_GALLERY']['VALUE'];
 		"YANDEX" => "N",
 		"ELEMENT_IN_ROW" => "3",
 		"ROWS_COUNT" => "FROM_MODULE",
-		"THEME" => array(
+		"THEME" => [
 			"ITEMS_TYPE" => $itemsType??null,
-		),
-		"SEF_URL_TEMPLATES" => array(
+		],
+		"SEF_URL_TEMPLATES" => [
 			"news" => "",
 			"section" => "",
 			"detail" => "#ELEMENT_CODE#/",
-			"rss" => "rss/",
-			"rss_section" => "#SECTION_ID#/rss/",
-		)
-	),
+		]
+	],
 	false
 );?>
 
