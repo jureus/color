@@ -23,3 +23,15 @@
     max-width: 221px;
     height: 64px;
 }
+
+.header-menu__dropdown-item-img--lg {
+    --size: 120px;
+}
+
+.contacts-v2 .contact-property--image img {
+    height: initial;
+}
+
+form[name='catalog-delivery'] .catalog-delivery-fields {
+    display: none;
+}
