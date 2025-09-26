@@ -1,8 +1,8 @@
 <?
 require($_SERVER["DOCUMENT_ROOT"]."/bitrix/header.php");
-$APPLICATION->SetPageProperty("keywords", "Аспро: Премьер");
-$APPLICATION->SetPageProperty("description", "Аспро: Премьер — быстрый и легкий интернет-магазин для любых товаров. Интеграция с маркетплейсами, Умный SEO и мультирегиональность. Запускайте сайт на готовом решении для стремительного развития онлайн-бизнеса.");
-$APPLICATION->SetPageProperty("viewed_show", "Y");
-$APPLICATION->SetTitle("Демоверсия Аспро: Премьер — готовый сайт на 1С-Битрикс");
+$APPLICATION->SetPageProperty("title", "Главцветторг — доставка цветов по Новокузнецку");
+$APPLICATION->SetPageProperty("keywords", "Главцветторг, доставка цветов Новокузнецк, купить букет, цветочный магазин, цветы с доставкой");
+$APPLICATION->SetPageProperty("description", "Главцветторг — свежие цветы и букеты с доставкой по Новокузнецку. Розничные магазины, удобный выбор букетов, подарков и аксессуаров для любого повода.");
+$APPLICATION->SetTitle("Главная");
 ?>
 <?require($_SERVER["DOCUMENT_ROOT"]."/bitrix/footer.php");?>

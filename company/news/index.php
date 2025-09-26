@@ -1,11 +1,13 @@
 <?
 require($_SERVER["DOCUMENT_ROOT"]."/bitrix/header.php");
+$APPLICATION->SetPageProperty("description", "Новости компании Главцветторг: свежие акции, события и полезные статьи о цветах.");
+$APPLICATION->SetPageProperty("title", "Новости — Главцветторг");
 $APPLICATION->SetPageProperty("BLOG_PAGE", "Y");
-$APPLICATION->SetTitle("Блог");
+$APPLICATION->SetTitle("Новости");
 ?><?$APPLICATION->IncludeComponent(
-	"bitrix:news", 
-	"news", 
-	array(
+	"bitrix:news",
+	"news",
+	Array(
 		"ADD_ELEMENT_CHAIN" => "Y",
 		"ADD_SECTIONS_CHAIN" => "Y",
 		"AJAX_MODE" => "N",

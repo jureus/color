@@ -1,5 +1,7 @@
 <?
 require($_SERVER["DOCUMENT_ROOT"]."/bitrix/header.php");
+$APPLICATION->SetPageProperty("description", "Каталог Главцветторг: свежие срезанные цветы, букеты, горшечные растения, мягкие игрушки и открытки. Удобный выбор и доставка по Новокузнецку.");
+$APPLICATION->SetPageProperty("title", "Каталог цветов и подарков — Главцветторг");
 $APPLICATION->SetPageProperty("viewed_show", "Y");
 $APPLICATION->SetTitle("Каталог");
 ?><?$APPLICATION->IncludeComponent(
@@ -232,7 +234,7 @@ $APPLICATION->SetTitle("Каталог");
 		"SHOW_SECTION_LIST_PICTURES" => "Y",
 		"PAGE_ELEMENT_COUNT" => "20",
 		"LINE_ELEMENT_COUNT" => "3",
-		"ELEMENT_SORT_FIELD" => "id",
+		"ELEMENT_SORT_FIELD" => "name",
 		"ELEMENT_SORT_ORDER" => "asc",
 		"ELEMENT_SORT_FIELD2" => "sort",
 		"ELEMENT_SORT_ORDER2" => "asc",
@@ -530,7 +532,7 @@ $APPLICATION->SetTitle("Каталог");
 		"OFFERS_SORT_FIELD2" => "name",
 		"OFFERS_SORT_ORDER2" => "asc",
 		"PAGER_TEMPLATE" => "main",
-		"DISPLAY_TOP_PAGER" => "N",
+		"DISPLAY_TOP_PAGER" => "Y",
 		"DISPLAY_BOTTOM_PAGER" => "Y",
 		"PAGER_TITLE" => "Товары",
 		"PAGER_SHOW_ALWAYS" => "N",
@@ -573,7 +575,7 @@ $APPLICATION->SetTitle("Каталог");
 		"SHOW_GENERAL_STORE_INFORMATION" => "Y",
 		"TOP_ELEMENT_COUNT" => "8",
 		"TOP_LINE_ELEMENT_COUNT" => "4",
-		"TOP_ELEMENT_SORT_FIELD" => "sort",
+		"TOP_ELEMENT_SORT_FIELD" => "name",
 		"TOP_ELEMENT_SORT_ORDER" => "asc",
 		"TOP_ELEMENT_SORT_FIELD2" => "sort",
 		"TOP_ELEMENT_SORT_ORDER2" => "asc",
@@ -921,11 +923,11 @@ $APPLICATION->SetTitle("Каталог");
 		"SHOW_CHILD_SECTIONS" => "Y",
 		"LANDING_SECTION_COUNT_VISIBLE" => "3",
 		"SORT_PROP" => [
-			0 => "SHOWS",
+			0 => "NAME",
 			1 => "PRICES",
 		],
-		"SORT_PROP_DEFAULT" => "SHOWS",
-		"SORT_DIRECTION" => "desc",
+		"SORT_PROP_DEFAULT" => "NAME",
+		"SORT_DIRECTION" => "asc",
 		"SHOW_LIST_TYPE_SECTION" => "Y",
 		"SECTION_LIST_PREVIEW_DESCRIPTION" => "Y",
 		"SECTION_LIST_DISPLAY_TYPE" => "3",
