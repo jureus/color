@@ -5,26 +5,29 @@ namespace Axi\Handler;
 use Axi\Fields;
 use CIBlockElement;
 use CIBlockProperty;
+use CCatalogProduct;
 use Axi\Highloadblock;
 use Axi\Models\Catalog;
 use Bitrix\Catalog\MeasureRatioTable;
 
 class Iblock
 {
-	public static function OnBeforeIBlockElementAdd(&$arFields)
+	private static bool $handlerDisallow = false;
+
+	public static function OnAfterIBlockElementAdd(&$arFields)
 	{
-		return self::ProductOnBeforeAddAndUpdate($arFields);
+		return self::ProductOnAfterAddAndUpdate($arFields);
 	}
 
-	public static function OnBeforeIBlockElementUpdate(&$arFields)
+	public static function OnAfterIBlockElementUpdate(&$arFields)
 	{
-		return self::ProductOnBeforeAddAndUpdate($arFields);
+		return self::ProductOnAfterAddAndUpdate($arFields);
 	}
 
-	private static function ProductOnBeforeAddAndUpdate(&$arFields): bool
+	private static function ProductOnAfterAddAndUpdate(&$arFields): bool
 	{
-		$iblockId  = $arFields["IBLOCK_ID"] ?? 0;
-		$elementId = $arFields["ID"] ?? 0;
+		$iblockId  = (int)($arFields["IBLOCK_ID"] ?? 0);
+		$elementId = (int)($arFields["ID"] ?? 0);
 
 		if (empty($iblockId) || empty($elementId)) {
 			return false;
@@ -35,7 +38,24 @@ class Iblock
 		}
 
 		if ($iblockId === Catalog::CATALOG_IBLOCK_ID) {
-			self::syncMeasureRatio($elementId, 'PROP_377');
+			self::syncMeasureRatio($elementId, Catalog::CATALOG_RATIO_PROPERTY);
+
+			self::checkElementActivity($elementId, Catalog::CATALOG_ACTIVITY_PROPERTY);
+
+			$obProps = CIBlockElement::GetProperty(
+				Catalog::CATALOG_IBLOCK_ID,
+				$elementId,
+				[],
+				['CODE' => Catalog::CATALOG_ACTIVITY_PROPERTY]
+			);
+
+			if ($arProperty = $obProps->Fetch()) {
+				$sActive = $arProperty['VALUE'];
+
+				if ($sActive === Catalog::CATALOG_ACTIVITY_PROPERTY_SUCESS_STATUS) {
+					self::checkIrreducibleBalance($elementId, Catalog::CATALOG_IRREDUCIBLE_BALANCE_PROPERTY);
+				}
+			}
 		}
 
 		return true;
@@ -112,6 +132,117 @@ class Iblock
 				'RATIO'      => $measureRatio,
 			]);
 		}
+	}
+
+	private static function checkElementActivity(int $elementId, string $propertyCode): void
+	{
+		if (self::$handlerDisallow) {
+			return;
+		}
+
+		self::$handlerDisallow = true;
+
+		try {
+			$obProps = CIBlockElement::GetProperty(
+				Catalog::CATALOG_IBLOCK_ID,
+				$elementId,
+				[],
+				['CODE' => $propertyCode]
+			);
+
+			if ($arProperty = $obProps->Fetch()) {
+				$sActive = $arProperty['VALUE'];
+			}
+
+			if (!empty($sActive)) {
+				$elementActive = $sActive === Catalog::CATALOG_ACTIVITY_PROPERTY_SUCESS_STATUS ? 'Y' : 'N';
+
+				$obElement = CIBlockElement::GetByID($elementId);
+				if ($arElement = $obElement->Fetch()) {
+					if ($arElement['ACTIVE'] !== $elementActive) {
+						self::setElementActive($elementId, $elementActive === 'Y', $arElement['ACTIVE']);
+					}
+				}
+			}
+		} finally {
+			self::$handlerDisallow = false;
+		}
+	}
+
+	private static function checkIrreducibleBalance(int $elementId, string $propertyCode): void
+	{
+		if (self::$handlerDisallow) {
+			return;
+		}
+
+		self::$handlerDisallow = true;
+
+		try {
+			$obProps = CIBlockElement::GetProperty(
+				Catalog::CATALOG_IBLOCK_ID,
+				$elementId,
+				[],
+				['CODE' => $propertyCode]
+			);
+
+			$minQuantity = null;
+			if ($arProperty = $obProps->Fetch()) {
+				if ($arProperty['VALUE'] !== '') {
+					$minQuantity = (int)$arProperty['VALUE'];
+				}
+			}
+
+			$arElement = CIBlockElement::GetByID($elementId)->GetNext();
+
+			if (empty($arElement)) {
+				return;
+			}
+
+			$isActive = $arElement['ACTIVE'] === 'Y';
+
+			if ($minQuantity === null) {
+				if (!$isActive) {
+					self::setElementActive($elementId, true, 'N');
+				}
+				return;
+			}
+
+			$arProduct       = CCatalogProduct::GetByID($elementId);
+			$currentQuantity = isset($arProduct['QUANTITY']) ? (int)$arProduct['QUANTITY'] : 0;
+
+			if ($currentQuantity <= 0) {
+				if ($isActive) {
+					self::setElementActive($elementId, false, 'Y');
+				}
+				return;
+			}
+
+			$newActive = $currentQuantity >= $minQuantity;
+
+			if ($newActive !== $isActive) {
+				self::setElementActive($elementId, $newActive, $isActive ? 'Y' : 'N');
+			}
+		} finally {
+			self::$handlerDisallow = false;
+		}
+	}
+
+
+	private static function setElementActive(int $elementId, bool $active, string $from = null): void
+	{
+		$el           = new CIBlockElement();
+		$updateResult = $el->Update($elementId, ['ACTIVE' => $active ? 'Y' : 'N']);
+
+		logtf(
+			[
+				'elementId'     => $elementId,
+				'from'          => $from ?? ($active ? 'N' : 'Y'),
+				'to'            => $active ? 'Y' : 'N',
+				'update_result' => $updateResult,
+				'last_error'    => $el->LAST_ERROR
+			],
+			'elementActivity.log'
+		);
 	}
 
 	public static function OnBeforeIBlockSectionUpdate(array &$arFields): void
