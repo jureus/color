@@ -1,6 +1,5 @@
 <?
 
-use Bitrix\Main\Loader;
 use Bitrix\Sale\Order;
 use Bitrix\Sale\PaySystem\Manager as PaySystemManager;
 use Bitrix\Main\Type\DateTime;
@@ -10,8 +9,6 @@ use Design2u\Syncms\Logger\OrderLogger;
 use Bitrix\Main\SystemException;
 use Bitrix\Main\Localization\Loc;
 use Design2u\Syncms\MS\EntityFactory;
-
-Loader::includeModule("sale");
 
 class CSyncPaymentToSite
 {

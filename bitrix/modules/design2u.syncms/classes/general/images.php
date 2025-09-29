@@ -5,13 +5,10 @@ use Design2u\Syncms\Helper;
 use Design2u\Syncms\Logger\ImageLogger;
 use Bitrix\Main\Localization\Loc;
 use Design2u\Syncms\MS\Endpoints\Product;
+use Design2u\Syncms\MS\Endpoints\Variant;
 use Design2u\Syncms\Services\Collection;
 use Design2u\Syncms\Services\MSEmitter;
 use Design2u\Syncms\Site\Options;
-use Bitrix\Main\Loader;
-
-Loader::includeModule("iblock");
-Loader::includeModule("catalog");
 
 class CSyncImages
 {
@@ -37,6 +34,7 @@ class CSyncImages
     private mixed $metaStepSynchronization;
     private int $sectionChunkNumber;
     private string $statusProductSynch;
+    private string $syncLimit;
 
     function __construct()
     {
@@ -80,6 +78,20 @@ class CSyncImages
 
         $isCollectDetailLogs = Option::get(Helper::MODULE_ID, 'isCollectDetailLogs', 0);
         $this->imagesLogger = new ImageLogger($_SERVER['DOCUMENT_ROOT'], !!$isCollectDetailLogs);
+        $this->syncLimit = (int)Option::get(Helper::MODULE_ID, 'aprixit_sync_images_steps');
+    }
+
+    private function deleteImageFromURL($fileLink): bool
+    {
+        if (empty($fileLink)) {
+            return false;
+        }
+
+        if (file_exists($fileLink)) {
+            return unlink($fileLink);
+        }
+
+        return false;
     }
 
     private function ClearPictureFolder()
@@ -130,7 +142,7 @@ class CSyncImages
             $productMSClient->setFullPath($nextHref);
             $arChunksFilter = $this->constructChunkProductFilter();
         } else {
-            $productMSClient->setLimit(COUNT_STEP_IMAGES);
+            $productMSClient->setLimit($this->syncLimit);
             $arChunksFilter = $this->constructChunkProductFilter();
 
             if (isset($arChunksFilter[$sectionChunkNumber])) {
@@ -158,23 +170,33 @@ class CSyncImages
             if ($this->is_prev_pict || $this->is_detail_pict) {
                 if ($temp_prod['images']['meta']['size'] > 0) {
 
-                    $temp_img_mass = ApiMS::httpGet($temp_prod['images']['meta']['href'], 'IMAGES', 'MS_SITE');
+                    $arProductImages = Product::createByDefaultConnection()
+                        ->setFullPath($temp_prod['images']['meta']['href'])
+                        ->jsonGet()
+                        ->getResponseField("rows");
 
-                    if (!is_array($temp_img_mass)) {
-                        $this->imagesLogger->info("Error MS" . $temp_img_mass);
+                    if (empty($arProductImages)) {
+                        $this->imagesLogger->info(Loc::getMessage("PRODUCT_IMAGES_NOT_FOUND", [
+                            "#XML_PRODUCT#" => $temp_prod['externalCode']
+                        ]));
+
                         continue;
                     }
 
-                    $mass_img = $this->msEmitter->downloadAndGetImage($temp_img_mass['rows'][0]['meta']['downloadHref']);
+                    $firstProductImage = Collection::collect($arProductImages)->first();
+
+                    $mass_img = $this->msEmitter->downloadAndGetImage($firstProductImage['meta']['downloadHref']);
 
                     if (!empty($this->prop_id_mass_img)) {
 
                         if (!$this->prop_id_mass_img_first_pict) {
-                            unset($temp_img_mass['rows'][0]);
+                            $arProductImages = Collection::collect($arProductImages)
+                                ->filter(fn ($image, $key) => $key > 0)
+                                ->toArray();
                         }
 
                         $mass_prop_img = [$this->prop_id_mass_img => []];
-                        foreach ($temp_img_mass['rows'] as $temp_img_ms) {
+                        foreach ($arProductImages as $temp_img_ms) {
                             $temp_img_gen = $this->msEmitter->downloadAndGetImage($temp_img_ms['meta']['downloadHref']);
                             if ($temp_img_gen != false && substr($temp_img_gen['name'], -1) != '.') {
                                 $mass_prop_img[$this->prop_id_mass_img][] = ["VALUE" => $temp_img_gen, "DESCRIPTION" => $temp_img_gen['name']];
@@ -301,23 +323,41 @@ class CSyncImages
         }
     }
 
-    private function GetModificationImg($id_prod)
+    private function GetModificationImg($id_prod): void
     {
-        $modifications = ApiMS::httpGet('entity/variant?limit=1000&filter=productid=' . $id_prod . ";archived=true;archived=false;", 'IMAGES', 'MS_SITE');
-        if (!empty($modifications['rows'])) {
-            foreach ($modifications['rows'] as $temp_prod) {
+        $arFoundModificationsByFilter = Variant::createByDefaultConnection()
+            ->setLimit(1000)
+            ->setFilter([
+                "productid" => $id_prod,
+                "archived" => [
+                    "false", "true"
+                ]
+            ])
+            ->jsonGet()
+            ->getResponseField("rows");
+
+        if (!empty($arFoundModificationsByFilter)) {
+            foreach ($arFoundModificationsByFilter as $temp_prod) {
                 if ($temp_prod['images']['meta']['size'] > 0) {
-                    $temp_img_mass = ApiMS::httpGet($temp_prod['images']['meta']['href'], 'IMAGES', 'MS_SITE');
-                    $mass_img = $this->msEmitter->downloadAndGetImage($temp_img_mass['rows'][0]['meta']['downloadHref']);
+
+                    $arVariantImages = Variant::createByDefaultConnection()
+                        ->setFullPath($temp_prod['images']['meta']['href'])
+                        ->jsonGet()
+                        ->getResponseField("rows");
+
+                    $firstVariantImage = Collection::collect($arVariantImages)->first();
+                    $mass_img = $this->msEmitter->downloadAndGetImage($firstVariantImage ? $firstVariantImage['meta']['downloadHref'] : "");
 
                     if (!empty($this->prop_id_mass_img_offer)) {
 
                         if (!$this->prop_id_mass_img_offer_first_pict) {
-                            unset($temp_img_mass['rows'][0]);
+                            $arVariantImages = Collection::collect($arVariantImages)
+                                ->filter(fn ($image, $key) => $key > 0)
+                                ->toArray();
                         }
 
                         $mass_prop_img = [$this->prop_id_mass_img_offer => []];
-                        foreach ($temp_img_mass['rows'] as $temp_img_ms) {
+                        foreach ($arVariantImages as $temp_img_ms) {
                             $temp_img_gen = $this->msEmitter->downloadAndGetImage($temp_img_ms['meta']['downloadHref']);
                             if ($temp_img_gen != false && substr($temp_img_gen['name'], -1) != '.') {
                                 $mass_prop_img[$this->prop_id_mass_img_offer][] = ["VALUE" => $temp_img_gen, "DESCRIPTION" => $temp_img_gen['name']];
@@ -360,7 +400,7 @@ class CSyncImages
         }
     }
 
-    public function StartSync()
+    public function StartSync(): void
     {
         $num_setted = 0;
 
@@ -375,6 +415,9 @@ class CSyncImages
                         $this->imagesLogger->infoDetail(Loc::getMessage('LOG_OK_IMG') . ' ID - ' . $product['SITE_DATA']['ID'], [], [basename(__FILE__), __LINE__]);
                         $num_setted++;
                     }
+
+                    $this->deleteImageFromURL($product['FIELDS_SET']["PREVIEW_PICTURE"]["tmp_name"]);
+                    $this->deleteImageFromURL($product['FIELDS_SET']["DETAIL_PICTURE"]["tmp_name"]);
                 }
 
                 if (!empty($product['SET_PICTURES'])) {
@@ -388,6 +431,16 @@ class CSyncImages
                         $product['SET_PICTURES'][$prop_img] = ["VALUE" => "", "DESCRIPTION" => ""];
                     }
                     CIBlockElement::SetPropertyValuesEx($product['SITE_DATA']['ID'], $product['IBLOCK_ID'], $product['SET_PICTURES']);
+
+                    if (!empty($product['SET_PICTURES'])) {
+                        $arNeedDeleteFiles = Collection::collect($product['SET_PICTURES'])
+                            ->map(fn ($arProp) => $arProp["VALUE"]["tmp_name"])
+                            ->toArray();
+
+                        foreach ($arNeedDeleteFiles as $pathToImage) {
+                            $this->deleteImageFromURL($pathToImage);
+                        }
+                    }
                 }
             }
 

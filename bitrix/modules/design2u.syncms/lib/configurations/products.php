@@ -32,4 +32,16 @@ class Products extends AbstractConfiguration
 
         return $arReturn;
     }
+
+    public function isDisabledUpdatePriceInExtMode(): bool
+    {
+        return $this->getBoolSetting('isDisabledUpdatePriceInExtMode');
+    }
+
+    public function setIsDisabledUpdatePriceInExtMode(bool $value): static
+    {
+        $this->setBoolSetting('isDisabledUpdatePriceInExtMode', $value);
+
+        return $this;
+    }
 }

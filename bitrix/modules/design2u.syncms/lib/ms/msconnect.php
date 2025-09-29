@@ -54,27 +54,9 @@ class MSConnect
 
     public function downloadFile($href, $pathToUpload): bool
     {
-//        $this->httpClient->setHeader('Authorization', "");
-        print_r("\n");
-        print_r("\n");
-        print_r("\n");
-        print_r("Href: " . $href);
-        print_r("\n");
-        print_r("Path to upload" . $pathToUpload);
-        print_r("\n");
-
         $this->httpClient->clearHeaders();
 
-        $result = $this->httpClient->download($href, $pathToUpload);
-
-        print_r($this->httpClient->getRequestHeaders()->toArray());
-
-        print_r($this->httpClient->getStatus());
-        print_r('Body');
-        print_r($result);
-        print_r('end Body');
-
-        return $result;
+        return $this->httpClient->download($href, $pathToUpload);
     }
 
     public function setHeader($name, $value, $isReplace = true): self

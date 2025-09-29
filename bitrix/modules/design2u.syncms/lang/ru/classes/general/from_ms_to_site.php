@@ -62,4 +62,6 @@ $MESS['DETAIL_LOG_AFTER_CHECK_FILE_SUFFIX'] = ' после проверки фа
 $MESS['DETAIL_LOG_BEFORE_COLLECT_MODIFICATIONS'] = 'Начинаем проверку модификаций...';
 $MESS['DETAIL_LOG_BEFORE_PRODUCT_START_SYNC'] = 'Начинаем загрузку товаров...';
 $MESS['ERROR_ADD_ITEM_CATALOG'] = "Ошибка добавления остатка в элемент каталога. ID элемента [#ID#]: #LIST_ERRORS#";
+$MESS['SKIP_UPDATE_PRICE_PRODUCT'] = "Пропускаем обновление цены для товара #PRODUCT_ID# так как используется расширенный режим установки цен";
+$MESS['SKIP_UPDATE_PRICE_SKU'] = "Пропускаем обновление цены для предложения #SKU_ID# так как используется расширенный режим установки цен";
 ?>

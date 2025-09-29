@@ -1,6 +1,7 @@
 <?
 
 use Bitrix\Main\Config\Option;
+use Design2u\Syncms\DB\Services\ExternalCodeCache;
 use Design2u\Syncms\Helper;
 use Design2u\Syncms\Logger\QuantityLogger;
 use Bitrix\Main\Localization\Loc;
@@ -10,10 +11,6 @@ use Design2u\Syncms\MS\Endpoints\Store;
 use Design2u\Syncms\Services\Collection;
 use Design2u\Syncms\Site\Catalog as CatalogHelper;
 use Design2u\Syncms\Site\Options;
-use Bitrix\Catalog\Model\Product;
-
-Bitrix\Main\Loader::includeModule("catalog");
-Bitrix\Main\Loader::includeModule("iblock");
 
 class CSyncQuantity
 {
@@ -40,7 +37,7 @@ class CSyncQuantity
             $this->formatListProductFoldersMS = $this->getFormatProductFoldersMS();
         }
         $this->iblock_id = COption::GetOptionInt('design2u.syncms', 'aprixit_sync_id_iblock_prod');
-        $this->limit = COUNT_STEP_QUANTITY;
+        $this->limit = (int)Option::get(Helper::MODULE_ID, 'aprixit_sync_quantity_steps');
         $this->prod_sklads_ms = CAprixitPropsDB::GetSkladsMSSelected();
         $this->sync_store = COption::GetOptionInt("design2u.syncms", "aprixit_sync_prod_sklad");
         $this->sync_quant = COption::GetOptionInt("design2u.syncms", "aprixit_sync_prod_quant_sync");
@@ -297,8 +294,7 @@ class CSyncQuantity
                 $reserve_bystores = 0;
                 $in_transit = 0;
                 foreach ($prod['stockByStore'] as $quantity_bystore) {
-                    $bystore_id = explode('/', $quantity_bystore['meta']['href']);
-                    $bystore_id = end($bystore_id);
+                    $bystore_id = Helper::extractIDFromPersonalHref($quantity_bystore['meta']['href']);
                     $arPathProd = explode('?', $prod['meta']['href']);
                     $href = array_shift($arPathProd);
 
@@ -317,15 +313,15 @@ class CSyncQuantity
                 $temp_quant[$href]['BASE_QUANTITY']['QUANTITY_RESERVED'] = floatval($reserve_bystores);
             }
 
-            $hlEntity = CAprixitHelp::GetHighloadBlockEntity();
-            $hl_lines = $hlEntity::getList([
-                'select' => ['*'],
-                'order' => ['ID' => 'ASC'],
-                'filter' => ['UF_URL' => array_keys($temp_quant)]
-            ])->fetchAll();
-            if (!empty($hl_lines)) {
-                $hl_lines = array_column($hl_lines, 'UF_XML', 'UF_URL');
-            }
+
+            $rawCacheRows = (new ExternalCodeCache())
+                ->getExtCodesByLinks(array_keys($temp_quant));
+
+            $hashMapUrlToXML = Collection::collect($rawCacheRows)
+                ->mapWithKeys(fn ($row) => [
+                    $row["UF_URL"] => $row["UF_XML"]
+                ])
+                ->toArray();
 
             $iblocks = [$this->iblock_id];
             if (!empty($this->offers_iblock_id)) {
@@ -334,7 +330,7 @@ class CSyncQuantity
 
             $arProducts = (new CatalogHelper())
                 ->getListProductsByFilter([
-                    "ELEMENT_XML_ID" => array_values($hl_lines),
+                    "ELEMENT_XML_ID" => array_values($hashMapUrlToXML),
                     "ELEMENT_IBLOCK_ID" => $iblocks
                 ]);
 
@@ -347,8 +343,8 @@ class CSyncQuantity
                 $ids_items_externals[$arProduct['ELEMENT_XML_ID']] = $idProduct;
             }
 
-            foreach ($hl_lines as $url => $external) {
-                $this->quantityMS[$ids_items_externals[$external]] = $temp_quant[$url];
+            foreach ($hashMapUrlToXML as $url => $xmlID) {
+                $this->quantityMS[$ids_items_externals[$xmlID]] = $temp_quant[$url];
             }
 
             if ($this->sync_store) {

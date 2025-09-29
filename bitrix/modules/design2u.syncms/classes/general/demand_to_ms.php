@@ -17,9 +17,6 @@ use Design2u\Syncms\MS\Endpoints\CustomerOrder;
 use Design2u\Syncms\MS\EntityFactory;
 use Design2u\Syncms\MS\HttpClient;
 use Design2u\Syncms\Services\Collection;
-use Bitrix\Main\Loader;
-
-Loader::includeModule("sale");
 
 class CSyncDemandToMS
 {
@@ -293,7 +290,8 @@ class CSyncDemandToMS
                         if ($attr['type'] == 'customentity') {
                             $url = explode('/', $attr['customEntityMeta']['href']);
                             $id = $url[10];
-                            if ($res_val = $this->CheckVariant($id, $value)) {
+                            $res_val = $this->checkAndGetCustomEntity($id, $value);
+                            if (!empty($res_val)) {
                                 $this->set_data['attributes'][] = [
                                     'meta' => Demand::createAttributeMetadataByID($attr['id']),
                                     'value' => $res_val
@@ -320,16 +318,26 @@ class CSyncDemandToMS
         }
     }
 
-    private function CheckVariant($id, $name)
+    private function checkAndGetCustomEntity($id, $name): array
     {
-        $result_get = ApiMS::httpGet('entity/customentity/' . $id . '?filter=name=' . urlencode($name));
-        if (!empty($result_get['rows'][0]['meta'])) {
+        $arFoundEntities = CustomEntity::createByDefaultConnection()
+            ->setPersonalPartHref($id)
+            ->setFilter([
+                "name" => $name
+            ])
+            ->jsonGet()
+            ->getResponseField("rows");
 
-            return ['meta' => $result_get['rows'][0]['meta']];
-        } else {
+        $foundEntity = Collection::collect($arFoundEntities)
+            ->first();
 
-            return false;
+        if (!empty($foundEntity)) {
+            return [
+                'meta' => $foundEntity['meta']
+            ];
         }
+
+        return [];
     }
 
     private function createItemCustomEntity(string $id_prop, string $nameCustomEntity): array

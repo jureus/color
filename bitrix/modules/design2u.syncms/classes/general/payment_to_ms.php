@@ -1,16 +1,17 @@
 <?
 
-use Bitrix\Main\Config\Option,
-    Design2u\Syncms\Logger\OrderLogger,
-    Design2u\Syncms\Helper,
-    Bitrix\Main\Loader,
-    Bitrix\Sale\PaymentCollection,
-    Design2u\Syncms\MS\Endpoints\Organization,
-    Design2u\Syncms\MS\EntityFactory,
-    Bitrix\Main\Localization\Loc;
+use Bitrix\Main\Config\Option;
+use Design2u\Syncms\Logger\OrderLogger;
+use Design2u\Syncms\Helper;
+use Bitrix\Sale\PaymentCollection;
+use Design2u\Syncms\MS\Endpoints\Organization;
+use Design2u\Syncms\MS\EntityFactory;
+use Bitrix\Main\Localization\Loc;
+use Design2u\Syncms\MS\Endpoints\CashIn;
 use Design2u\Syncms\MS\Endpoints\CustomEntity;
-
-Loader::includeModule("sale");
+use Design2u\Syncms\MS\Endpoints\CustomerOrder as MSCustomerOrder;
+use Design2u\Syncms\MS\Endpoints\PaymentIn;
+use Design2u\Syncms\Services\Collection;
 
 class CSyncPaymentToMS
 {
@@ -48,7 +49,7 @@ class CSyncPaymentToMS
         $this->orderLogger = new OrderLogger($_SERVER['DOCUMENT_ROOT'], !!$isCollectDetailLogs);
     }
 
-    public function getData($external_pay)
+    public function getData($external_pay): void
     {
         $dbResPay = PaymentCollection::getList([
             'select' => ['*'],
@@ -64,24 +65,34 @@ class CSyncPaymentToMS
         }
     }
 
-    private function getPayMS()
+    private function getPayMS(): void
     {
         if (!empty($this->pay_site)) {
-            $temp_pay = ApiMS::httpGet("entity/paymentin/?filter=externalCode=" . $this->pay_site['XML_ID']);
-            if (!empty($temp_pay['rows'])) {
+            $arFoundPaymentIns = PaymentIn::createByDefaultConnection()
+                ->setFilter([
+                    "externalCode" => $this->pay_site['XML_ID']
+                ])
+                ->jsonGet()
+                ->getResponseField("rows");
+
+            $msPaymentIn = Collection::collect($arFoundPaymentIns)->first();
+
+            if (!empty($msPaymentIn)) {
                 $this->type_doc = 'paymentin';
-                $this->pay_ms = $temp_pay['rows'][0];
-            } else if (!empty($temp_pay['errors'])) {
-                $this->type_doc = 'paymentin';
-                $this->error_get_pay_ms = true;
+                $this->pay_ms = $msPaymentIn;
             } else {
-                $temp_pay = ApiMS::httpGet("entity/cashin/?filter=externalCode=" . $this->pay_site['XML_ID']);
-                if (!empty($temp_pay['rows'])) {
+                $arFoundCashIns = CashIn::createByDefaultConnection()
+                    ->setFilter([
+                        "externalCode" => $this->pay_site['XML_ID']
+                    ])
+                    ->jsonGet()
+                    ->getResponseField("rows");
+
+                $msCashIn = Collection::collect($arFoundCashIns)->first();
+
+                if (!empty($msCashIn)) {
                     $this->type_doc = 'cashin';
-                    $this->pay_ms = $temp_pay['rows'][0];
-                } else if (!empty($temp_pay['errors'])) {
-                    $this->type_doc = 'paymentin';
-                    $this->error_get_pay_ms = true;
+                    $this->pay_ms = $msCashIn;
                 } else {
                     $this->type_doc = 'paymentin';
                 }
@@ -89,20 +100,28 @@ class CSyncPaymentToMS
         }
     }
 
-    private function getOrder()
+    private function getOrder(): void
     {
         $this->order_site = CSaleOrder::GetByID($this->pay_site['ORDER_ID']);
         $arOrderDateInsert = explode(' ', $this->order_site['DATE_INSERT']);
         $this->created_date = date('d.m.Y', strtotime(reset($arOrderDateInsert)));
         if (!empty($this->order_site)) {
-            $temp_order = ApiMS::httpGet("entity/customerorder/?filter=externalCode=" . $this->order_site['ID']);
-            if (!empty($temp_order['rows'])) {
-                $this->order_ms = $temp_order['rows'][0];
+            $arFoundOrders = MSCustomerOrder::createByDefaultConnection()
+                ->setFilter([
+                    "externalCode" => $this->order_site['ID']
+                ])
+                ->jsonGet()
+                ->getResponseField("rows");
+
+            $msOrder = Collection::collect($arFoundOrders)->first();
+
+            if (!empty($msOrder)) {
+                $this->order_ms = $msOrder;
             }
         }
     }
 
-    public function setData()
+    public function setData(): void
     {
         $this->set_data = [
             'sum' => floatval($this->pay_site['SUM']) * 100,
@@ -135,30 +154,35 @@ class CSyncPaymentToMS
         $this->set_data['operations'][0]['linkedSum'] = $this->set_data['sum'];
     }
 
-    private function setTypePay()
+    private function setTypePay(): void
     {
         if (!empty($this->type_pay)) {
-            $result_get = ApiMS::httpGet('entity/' . $this->type_doc . '/metadata/attributes');
-            if (!empty($result_get['rows'])) {
-                foreach ($result_get['rows'] as $attr) {
+            $msEntityAttributes = EntityFactory
+                ::getEntity($this->type_doc)
+                ::createByDefaultConnection()
+                ->getAttributes()
+                ->getResponseField("rows");
+
+            if (!empty($msEntityAttributes)) {
+                foreach ($msEntityAttributes as $attr) {
                     if ($attr['id'] == $this->type_pay) {
                         if ($attr['type'] == 'customentity') {
-                            $url = explode('/', $attr['customEntityMeta']['href']);
-                            $id = $url[10];
-                            if ($res_val = $this->CheckVariant($id, $this->pay_site['PAY_SYSTEM_NAME'])) {
+                            $id = Helper::extractIDFromPersonalHref($attr['customEntityMeta']['href']);
+                            $res_val = $this->checkAndGetCustomEntity($id, $this->pay_site['PAY_SYSTEM_NAME']);
+                            if (!empty($res_val)) {
                                 $this->set_data['attributes'][] = [
-                                    'meta' => EntityFactory::getEntity($this->type_doc)::createAttributeMetadataByID($attr['id']),
+                                    'meta' => $attr["meta"],
                                     'value' => $res_val
                                 ];
                             } else {
                                 $this->set_data['attributes'][] = [
-                                    'meta' => EntityFactory::getEntity($this->type_doc)::createAttributeMetadataByID($attr['id']),
+                                    'meta' => $attr["meta"],
                                     'value' => $this->createItemCustomEntity($id, $this->pay_site['PAY_SYSTEM_NAME'])
                                 ];
                             }
                         } else {
                             $this->set_data['attributes'][] = [
-                                'meta' => EntityFactory::getEntity($this->type_doc)::createAttributeMetadataByID($attr['id']),
+                                'meta' => $attr["meta"],
                                 'value' => $this->pay_site['PAY_SYSTEM_NAME']
                             ];
                         }
@@ -168,16 +192,26 @@ class CSyncPaymentToMS
         }
     }
 
-    private function CheckVariant($id, $name)
+    private function checkAndGetCustomEntity($id, $name): array
     {
-        $result_get = ApiMS::httpGet('entity/customentity/' . $id . '?filter=name=' . urlencode($name));
-        if (!empty($result_get['rows'][0]['meta'])) {
+        $arFoundEntities = CustomEntity::createByDefaultConnection()
+            ->setPersonalPartHref($id)
+            ->setFilter([
+                "name" => $name
+            ])
+            ->jsonGet()
+            ->getResponseField("rows");
 
-            return ['meta' => $result_get['rows'][0]['meta']];
-        } else {
+        $foundEntity = Collection::collect($arFoundEntities)
+            ->first();
 
-            return false;
+        if (!empty($foundEntity)) {
+            return [
+                'meta' => $foundEntity['meta']
+            ];
         }
+
+        return [];
     }
 
     private function createItemCustomEntity(string $id_prop, string $nameCustomEntity): array

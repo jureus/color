@@ -5,6 +5,7 @@ namespace Design2u\Syncms;
 use Bitrix\Main\Config\Option;
 use Bitrix\Main\Context;
 use Bitrix\Main\Type\DateTime;
+use Design2u\Syncms\Configurations\Orders as OrdersConfiguration;
 use Design2u\Syncms\Services\Collection;
 
 class Helper
@@ -280,7 +281,6 @@ class Helper
     {
         $parts = parse_url($href);
         $base_url = $parts['path'];
-
         $arPath = explode('/', $base_url);
 
         return $arPath[count($arPath) - 1];
@@ -433,4 +433,16 @@ class Helper
         return $arResult;
     }
 
+    public static function isOrderSyncByDateCreate($order_date): bool
+    {
+        $setting_date = (new OrdersConfiguration())->getOrdersExportStartDate();
+        if (!empty($setting_date)) {
+            global $DB;
+            $res = $DB->CompareDates($order_date, $setting_date);
+
+            return ($res == 1 || $res == 0);
+        }
+
+        return true;
+    }
 }

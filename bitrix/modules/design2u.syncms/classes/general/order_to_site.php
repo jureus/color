@@ -2,13 +2,11 @@
 
 use Bitrix\Catalog\Product\Basket as BxBasket;
 use Bitrix\Currency\CurrencyManager;
-use Bitrix\Main\Loader;
 use Bitrix\Sale\Order;
 use Bitrix\Sale\Basket;
 use Bitrix\Main\Config\Option;
 use Bitrix\Sale\PropertyValueCollection;
 use Design2u\Syncms\Configurations\Orders as OrderConfigurations;
-use Design2u\Syncms\Exceptions\SkipProcessException;
 use Design2u\Syncms\Helper;
 use Design2u\Syncms\Logger\OrderLogger;
 use Bitrix\Main\SystemException;
@@ -22,9 +20,6 @@ use Design2u\Syncms\Services\Flow\Counterparty\CounterpartyLoaderResult;
 use Design2u\Syncms\Services\Flow\Facades\Synchronization;
 use Design2u\Syncms\Site\IBlock as IBlockHelper;
 use Design2u\Syncms\Site\Options;
-
-Loader::includeModule("sale");
-Loader::includeModule("catalog");
 
 class CSyncOrderToSite
 {
@@ -268,9 +263,13 @@ class CSyncOrderToSite
         if (($this->created_order && in_array($this->order_regim_to_ms, [1, 2])) || (!$this->created_order && in_array($this->order_regim_to_ms, [1, 3]))) {
             if (!empty($this->orderSite['ID'])) {
                 if ($this->orderMS['state']['meta']['href']) {
-                    $status = ApiMS::httpGet($this->orderMS['state']['meta']['href'], 'ORDER', 'MS_SITE');
-                    if (!empty($this->mas_statuses[$status['id']])) {
-                        CSaleOrder::StatusOrder($this->orderSite['ID'], $this->mas_statuses[$status['id']]);
+                    $msStatus = CustomerOrder::createByDefaultConnection()
+                        ->setFullPath($this->orderMS['state']['meta']['href'])
+                        ->jsonGet()
+                        ->getResponse();
+
+                    if (!empty($this->mas_statuses[$msStatus['id']])) {
+                        CSaleOrder::StatusOrder($this->orderSite['ID'], $this->mas_statuses[$msStatus['id']]);
                         $this->orderLogger->info(Loc::getMessage('MS_SITE') . Loc::getMessage('LOG_ORDER_SET_STATUS_OK') . $this->orderSite['ID']);
                     } else {
                         $this->orderLogger->info(Loc::getMessage('MS_SITE') . Loc::getMessage('LOG_STATUS_NET_ONE') . $this->orderSite['ID'] . Loc::getMessage('LOG_STATUS_NET_TWO'));

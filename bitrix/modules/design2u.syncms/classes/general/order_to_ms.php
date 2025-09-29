@@ -12,26 +12,20 @@ use Design2u\Syncms\Logger\OrderLogger;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Sale\Delivery\Services\Manager as DeliveryServiceManager;
 use Bitrix\Main\EventManager;
-use Design2u\Syncms\MS\Endpoints\Bundle as BundleMS;
 use Design2u\Syncms\MS\Endpoints\CustomEntity;
 use Design2u\Syncms\MS\Endpoints\CustomerOrder;
-use Design2u\Syncms\MS\Endpoints\Product as ProductMS;
 use Design2u\Syncms\MS\Endpoints\SalesChannel;
 use Design2u\Syncms\MS\Endpoints\Service;
 use Design2u\Syncms\MS\Endpoints\Store;
 use Design2u\Syncms\MS\Endpoints\Organization;
 use Design2u\Syncms\MS\Endpoints\Group;
 use Bitrix\Main\Application;
-use Design2u\Syncms\MS\Endpoints\Variant as VariantMS;
-use Design2u\Syncms\MS\HttpClient as MsHttpClient;
 use Design2u\Syncms\Services\Collection;
 use Design2u\Syncms\Services\Flow\Facades\Synchronization;
 use Bitrix\Sale\Order;
 use Design2u\Syncms\Site\Catalog as CatalogHelper;
 use Design2u\Syncms\Site\Options;
 use Design2u\Syncms\Site\Vat as VatHelper;
-
-CModule::IncludeModule('sale');
 
 class CSyncOrders
 {
@@ -505,7 +499,7 @@ class CSyncOrders
                 $pos_ext = explode('#', $prod['PRODUCT_XML_ID']);
                 $extCodesByProductTypes["variant"][] = $pos_ext[1];
             } else {
-                $extCodesByProductTypes["product"][] = $prod;
+                $extCodesByProductTypes["product"][] = $prod['PRODUCT_XML_ID'];
             }
         }
 

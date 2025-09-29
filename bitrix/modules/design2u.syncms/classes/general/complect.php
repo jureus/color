@@ -1,8 +1,7 @@
 <?
 
-use Bitrix\Catalog\Model\Product;
-use Bitrix\Main\Loader;
 use Bitrix\Main\Config\Option;
+use Design2u\Syncms\DB\Services\ExternalCodeCache;
 use Design2u\Syncms\Helper;
 use Design2u\Syncms\Logger\BundleLogger;
 use Bitrix\Main\Localization\Loc;
@@ -12,9 +11,6 @@ use Design2u\Syncms\MS\Endpoints\Variant;
 use Design2u\Syncms\Services\Collection;
 use Design2u\Syncms\Site\Catalog as CatalogHelper;
 use Design2u\Syncms\Site\Options;
-
-Loader::includeModule("catalog");
-Loader::includeModule("iblock");
 
 class CSyncComplect
 {
@@ -302,7 +298,7 @@ class CSyncComplect
 
         $num_bundle_updated = 0;
         $num_bundle_added = 0;
-        foreach ($this->complectsMS as $extgernalComplect => $complect) {
+        foreach ($this->complectsMS as $bundleXMLID => $complect) {
             $items = [];
             foreach ($complect['components'] as $item_by_complect) {
                 if (!empty($externals_and_ids[$item_by_complect['assortment']['externalCode']])) {
@@ -314,8 +310,8 @@ class CSyncComplect
                 }
             }
 
-            if (!empty($externals_and_ids[$extgernalComplect])) {
-                $complect_id = $externals_and_ids[$extgernalComplect];
+            if (!empty($externals_and_ids[$bundleXMLID])) {
+                $complect_id = $externals_and_ids[$bundleXMLID];
                 $arSaveSet = [
                     'TYPE' => 1,
                     'ITEM_ID' => $complect_id
@@ -346,7 +342,8 @@ class CSyncComplect
                         $this->bundleLogger->infoSmart($arErrors, Loc::getMessage("LOG_BUNDLE_TITLE_ERROR_UPDATE_LINK"));
                     }
 
-                    CAprixitHelp::SetHighloadConnection($extgernalComplect, $complect['meta']['href'], 'bundle');
+                    (new ExternalCodeCache())->setLinkByXmlIDRow($bundleXMLID, $complect['meta']['href'], 'bundle');
+
                     if (!empty($_GET['requestId'])) {
                         $this->bundleLogger->info(Loc::getMessage('LOG_BUNDLE_UPDATED' . $this->modificator_log, ["#ID#" => $set_id]));
                     }
@@ -359,8 +356,8 @@ class CSyncComplect
                         $this->bundleLogger->info(Loc::getMessage("LOG_BUNDLE_ERROR_CREATE_COMPLECT", ["#ERROR_LINE#" => $arErrors[0]['text']]));
                         $this->bundleLogger->infoSmart($arErrors, Loc::getMessage("LOG_BUNDLE_TITLE_ERROR_CREATE_LINK"));
                     }
+                    (new ExternalCodeCache())->setLinkByXmlIDRow($bundleXMLID, $complect['meta']['href'], 'bundle');
 
-                    CAprixitHelp::SetHighloadConnection($extgernalComplect, $complect['meta']['href'], 'bundle');
                     if (!empty($_GET['requestId'])) {
                         $this->bundleLogger->info(Loc::getMessage('LOG_BUNDLE_ADDED' . $this->modificator_log, ["#ID#" => $set_id]));
                     }

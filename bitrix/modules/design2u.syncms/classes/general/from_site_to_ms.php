@@ -1,20 +1,15 @@
 <?
 
-use Bitrix\Catalog\GroupLangTable;
 use Bitrix\Catalog\PriceTable;
 use Bitrix\Catalog\ProductTable;
 use Bitrix\Catalog\MeasureTable;
-use Bitrix\Main\DB\SqlExpression;
 use Design2u\Syncms\Configuration;
-use Bitrix\Main\Loader;
-use Bitrix\Sale\Order;
 use Bitrix\Main\Security\Random;
 use Bitrix\Main\Config\Option;
 use Design2u\Syncms\Configurations\Main as MainConfigurations;
 use Design2u\Syncms\Configurations\Orders as OrderConfigurations;
 use Design2u\Syncms\Configurations\Products as ProductConfigurations;
 use Design2u\Syncms\Helper;
-use Design2u\Syncms\MS\Endpoints\Bundle;
 use Design2u\Syncms\MS\Endpoints\Country;
 use Design2u\Syncms\MS\Endpoints\CustomEntity;
 use Design2u\Syncms\MS\Endpoints\PriceType;
@@ -26,10 +21,6 @@ use Design2u\Syncms\MS\Endpoints\Variant;
 use Design2u\Syncms\MS\EntityFactory;
 use Design2u\Syncms\Services\Collection;
 use Design2u\Syncms\Site\Catalog as CatalogHelper;
-
-Loader::includeModule("catalog");
-Loader::includeModule("iblock");
-Loader::includeModule("sale");
 
 class CSyncProductsToMs
 {

@@ -145,4 +145,9 @@ class Orders extends AbstractConfiguration
 
         return $this;
     }
+
+    public function getOrdersExportStartDate(): string
+    {
+        return $this->getStringSetting("aprixit_sync_order_from_date");
+    }
 }

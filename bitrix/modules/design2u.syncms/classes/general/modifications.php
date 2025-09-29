@@ -1,22 +1,18 @@
 <?
 
-use Bitrix\Catalog\Model\Product;
 use Bitrix\Highloadblock\HighloadBlockTable;
 use Design2u\Syncms\Configuration;
 use Bitrix\Catalog\Model\Price;
 use Bitrix\Iblock\PropertyTable;
-use Bitrix\Main\Loader;
+use Design2u\Syncms\DB\Services\ExternalCodeCache;
 use Design2u\Syncms\Helper;
 use Bitrix\Main\Config\Option;
 use Design2u\Syncms\Logger\VariantLogger;
 use Design2u\Syncms\MS\Endpoints\Currency;
 use Bitrix\Main\Localization\Loc;
+use Design2u\Syncms\MS\Endpoints\Variant;
 use Design2u\Syncms\Services\Collection;
 use Design2u\Syncms\Site\Catalog as CatalogHelper;
-
-Loader::includeModule("catalog");
-Loader::includeModule("iblock");
-Loader::includeModule("highloadblock");
 
 class CSyncModifications
 {
@@ -44,7 +40,7 @@ class CSyncModifications
 
     function __construct()
     {
-        $this->limit = COUNT_STEP_VARIANT;
+        $this->limit = (int)Option::get(Helper::MODULE_ID, 'aprixit_sync_variant_steps');
         $this->iblock_id = COption::GetOptionInt(Helper::MODULE_ID, 'aprixit_sync_id_iblock_prod');
         $arCatalog = CCatalogSku::GetInfoByIBlock($this->iblock_id);
         $this->offers_iblock_id = $arCatalog['IBLOCK_ID'];
@@ -77,9 +73,11 @@ class CSyncModifications
         $this->variantLogger = new VariantLogger($_SERVER['DOCUMENT_ROOT'], !!$isCollectDetailLogs);
     }
 
-    public function getData($step = 0): int
+//    public function getData($step = 0): int
+    public function getData($nextHref = ""): array
     {
-        $result = $this->GetModificationsMS($step);
+//        $result = $this->GetModificationsMS($step);
+        $result = $this->getFormatVariantsFromMS($nextHref);
         if (!empty($this->ms_modifications)) {
             $this->GetOffersSite();
             $this->GetGeneralProductsData();
@@ -162,42 +160,83 @@ class CSyncModifications
         }
     }
 
-    private function GetModificationsMS($step = 0): int
+    public function getFormatVariantsFromMS(string $nextHref = ""): array
     {
-        $url = 'entity/variant?filter=';
+        $msVariantClient = Variant::createByDefaultConnection();
 
-        if ($this->id_active_prop == 'archived') {
-            $url .= 'archived=true;archived=false;';
+        if (empty($nextHref)) {
+            $msVariantClient
+                ->setLimit($this->limit);
+
+            if ($this->id_active_prop == 'archived') {
+                $msVariantClient
+                    ->setFilter([
+                        "archived" => [
+                            "false", "true"
+                        ]
+                    ]);
+            }
+        } else {
+            $msVariantClient
+                ->setFullPath($nextHref);
         }
-        $msVariants = ApiMS::httpGet($url . '&limit=' . $this->limit . '&offset=' . $step * $this->limit, 'MODIFICATION', 'MS_SITE');
-        $result = CAprixitHelp::GetStep($msVariants);
 
-        if (!empty($msVariants['rows'])) {
-            foreach ($msVariants['rows'] as $variant_ms) {
-                if ($variant_ms['meta']['type'] == 'variant') { // это временно, потом удалить!
-                    foreach ($variant_ms['characteristics'] as $mod) {
-                        if (array_key_exists($mod['id'], $this->offers_props_site)) {
-                            $this->ms_modifications[$variant_ms['externalCode']]['characteristics'][] = ['id' => $mod['id'], 'value' => CAprixitHelp::CheckStrCharset($mod['value'])];
-                        }
+        $arResponseVariants = $msVariantClient->jsonGet();
+        $arRowsResponse = $arResponseVariants->getResponseField("rows");
+        $arMetaResponse = $arResponseVariants->getResponseField("meta");
+
+        if (!empty($arRowsResponse)) {
+            $this->ms_modifications = Collection::collect($arRowsResponse)
+                ->filter(fn ($arMSVariant) => $arMSVariant['meta']['type'] == 'variant')
+                ->mapWithKeys(function ($arMSVariant) {
+                    $arFormatVariant = [];
+
+                    $arCharacteristics = Collection::collect($arMSVariant['characteristics'])
+                        ->filter(fn ($arCharacteristic) => array_key_exists($arCharacteristic['id'], $this->offers_props_site))
+                        ->map(fn ($arCharacteristic) => [
+                            'id' => $arCharacteristic['id'],
+                            'value' => Helper::checkAndCorrectEncoding($arCharacteristic['value'])
+                        ])
+                        ->toArray();
+
+                    if (!empty($arCharacteristics)) {
+                        $arFormatVariant["characteristics"] = $arCharacteristics;
                     }
-                    $this->ms_modifications[$variant_ms['externalCode']]['salePrices'] = $variant_ms['salePrices'];
-                    $this->ms_modifications[$variant_ms['externalCode']]['barcodes'] = $this->getFilteredBarcodes($variant_ms['barcodes']);
-                    $this->ms_modifications[$variant_ms['externalCode']]['all_barcodes'] = $variant_ms['barcodes'] ?? [];
-                    $this->ms_modifications[$variant_ms['externalCode']]['productHref'] = $variant_ms['product']['meta']['href'];
-                    $this->ms_modifications[$variant_ms['externalCode']]['href'] = $variant_ms['meta']['href'];
-                    $this->ms_modifications[$variant_ms['externalCode']]['FIELDS_SET']['EXTERNAL_ID'] = $variant_ms['externalCode'];
-                    $this->ms_modifications[$variant_ms['externalCode']]['FIELDS_SET']['IBLOCK_ID'] = $this->offers_iblock_id;
+
+                    $arFormatVariant['salePrices'] = $arMSVariant['salePrices'];
+                    $arFormatVariant['barcodes'] = $this->getFilteredBarcodes($arMSVariant['barcodes']);
+                    $arFormatVariant['all_barcodes'] = $arMSVariant['barcodes'] ?? [];
+                    $arFormatVariant['productHref'] = $arMSVariant['product']['meta']['href'];
+                    $arFormatVariant['href'] = $arMSVariant['meta']['href'];
+                    $arFormatVariant['FIELDS_SET']['EXTERNAL_ID'] = $arMSVariant['externalCode'];
+                    $arFormatVariant['FIELDS_SET']['IBLOCK_ID'] = $this->offers_iblock_id;
+
                     if ($this->id_active_prop == 'archived') {
-                        $this->ms_modifications[$variant_ms['externalCode']]['FIELDS_SET']['ACTIVE'] = $variant_ms['archived'] ? 'N' : 'Y';
+                        $arFormatVariant['FIELDS_SET']['ACTIVE'] = $arMSVariant['archived'] ? 'N' : 'Y';
                     }
                     if ($this->dubl_name_offer) {
-                        $this->ms_modifications[$variant_ms['externalCode']]['FIELDS_SET']['NAME'] = CAprixitHelp::CheckStrCharset($variant_ms['name']);
+                        $arFormatVariant['FIELDS_SET']['NAME'] = Helper::checkAndCorrectEncoding($arMSVariant['name']);
                     }
-                }
-            }
+
+                    return [
+                        $arMSVariant['externalCode'] => $arFormatVariant
+                    ];
+                })
+                ->toArray();
         }
 
-        return $result;
+        $arReturn = [
+            "nextStep" => "end"
+        ];
+
+        if ($arMetaResponse['nextHref']) {
+            $arReturn = [
+                "nextStep" => "process",
+                "nextHref" => $arMetaResponse['nextHref']
+            ];
+        }
+
+        return $arReturn;
     }
 
     private function getBarcodes(): void
@@ -255,20 +294,17 @@ class CSyncModifications
 
     private function GetGeneralProductsData(): void
     {
-        $hlEntity = CAprixitHelp::GetHighloadBlockEntity();
-        $hl_lines = $hlEntity::getList([
-            'select' => ['*'],
-            'order' => ['ID' => 'ASC'],
-            'filter' => [
-                'UF_URL' => array_unique(array_column($this->ms_modifications, 'productHref'))
-            ]
-        ])->fetchAll();
-        if (!empty($hl_lines)) {
-            $hl_lines = array_column($hl_lines, 'UF_URL', 'UF_XML');
-        }
+        $rawCacheRows = (new ExternalCodeCache())
+            ->getExtCodesByLinks(array_column($this->ms_modifications, 'productHref'));
+
+        $hashMapXMLToUrl = Collection::collect($rawCacheRows)
+            ->mapWithKeys(fn ($row) => [
+                $row["UF_XML"] => $row["UF_URL"]
+            ])
+            ->toArray();
 
         $listFoundProducts = (new CatalogHelper())->getListProductsByFilter([
-            "ELEMENT_XML_ID" => array_keys($hl_lines),
+            "ELEMENT_XML_ID" => array_keys($hashMapXMLToUrl),
             "ELEMENT_IBLOCK_ID" => $this->iblock_id
         ], [
             'WEIGHT',
@@ -282,32 +318,32 @@ class CSyncModifications
         $temp_href_id = [];
         $temp_prod_props = CAprixitPropsDB::GetProdProps();
         foreach ($listFoundProducts as $idProduct => $arProduct) {
-            $key = $hl_lines[$arProduct['ELEMENT_XML_ID']];
-            if (!empty($key)) {
-                $temp_href_id[$key]['PROPERTIES'][$this->offers_propery_id] = $idProduct;
+            $hrefEntity = $hashMapXMLToUrl[$arProduct['ELEMENT_XML_ID']];
+            if (!empty($hrefEntity)) {
+                $temp_href_id[$hrefEntity]['PROPERTIES'][$this->offers_propery_id] = $idProduct;
                 if ($this->dubl_ves_gab) {
                     if (array_key_exists('standart-aprix-field-WEIGHT', $temp_prod_props) && ($this->set_empty_props || !empty($arProduct['WEIGHT']))) {
-                        $temp_href_id[$key]['CATALOG_SET']['WEIGHT'] = $arProduct['WEIGHT'];
+                        $temp_href_id[$hrefEntity]['CATALOG_SET']['WEIGHT'] = $arProduct['WEIGHT'];
                     }
                     if (array_key_exists('standart-aprix-field-WIDTH', $temp_prod_props) && ($this->set_empty_props || !empty($arProduct['WEIGHT']))) {
-                        $temp_href_id[$key]['CATALOG_SET']['WIDTH'] = $arProduct['WIDTH'];
+                        $temp_href_id[$hrefEntity]['CATALOG_SET']['WIDTH'] = $arProduct['WIDTH'];
                     }
                     if (array_key_exists('standart-aprix-field-LENGTH', $temp_prod_props) && ($this->set_empty_props || !empty($arProduct['WEIGHT']))) {
-                        $temp_href_id[$key]['CATALOG_SET']['LENGTH'] = $arProduct['LENGTH'];
+                        $temp_href_id[$hrefEntity]['CATALOG_SET']['LENGTH'] = $arProduct['LENGTH'];
                     }
                     if (array_key_exists('standart-aprix-field-HEIGHT', $temp_prod_props) && ($this->set_empty_props || !empty($arProduct['WEIGHT']))) {
-                        $temp_href_id[$key]['CATALOG_SET']['HEIGHT'] = $arProduct['HEIGHT'];
+                        $temp_href_id[$hrefEntity]['CATALOG_SET']['HEIGHT'] = $arProduct['HEIGHT'];
                     }
                 }
-                $temp_href_id[$key]['FIELDS_SET'] = [];
+                $temp_href_id[$hrefEntity]['FIELDS_SET'] = [];
                 if (!$this->dubl_name_offer) {
-                    $temp_href_id[$key]['FIELDS_SET']['NAME'] = CAprixitHelp::CheckStrCharset($arProduct['NAME']);
+                    $temp_href_id[$hrefEntity]['FIELDS_SET']['NAME'] = Helper::checkAndCorrectEncoding($arProduct['NAME']);
                 }
                 if ($this->dubl_nds_flag) {
-                    $temp_href_id[$key]['CATALOG_SET']['VAT_ID'] = $arProduct['VAT_ID'];
+                    $temp_href_id[$hrefEntity]['CATALOG_SET']['VAT_ID'] = $arProduct['VAT_ID'];
                 }
                 if ($this->include_nds_flag) {
-                    $temp_href_id[$key]['CATALOG_SET']['VAT_INCLUDED'] = 'Y';
+                    $temp_href_id[$hrefEntity]['CATALOG_SET']['VAT_INCLUDED'] = 'Y';
                 }
 
                 $arPresetJson = Configuration::getJson('bindsMeasures');
@@ -319,12 +355,13 @@ class CSyncModifications
                         ->toArray();
 
                     if (!empty($arExistBindsOption)) {
-                        $temp_href_id[$key]['CATALOG_SET']['MEASURE'] = $arExistBindsOption[0]['idSite'];
+                        $temp_href_id[$hrefEntity]['CATALOG_SET']['MEASURE'] = $arExistBindsOption[0]['idSite'];
                     }
                 }
             }
         }
 
+        $this->variantLogger->infoSmart($this->ms_modifications, 'MS_MODIFICATIONS');
         foreach ($this->ms_modifications as &$offer) {
             $offer['PROPERTIES'] = $temp_href_id[$offer['productHref']]['PROPERTIES'];
             if ($this->dubl_ves_gab) {
@@ -346,8 +383,7 @@ class CSyncModifications
                     if ($salePrice['value']) {
                         $modification['PRICES'][$mas_prices_temp[$salePrice['priceType']['id']]]['PRICE'] = $salePrice['value'] / 100;
                     }
-                    $arPathPrice = explode('/', $salePrice['currency']['meta']['href']);
-                    $id_cur_tov = end($arPathPrice);
+                    $id_cur_tov = Helper::extractIDFromPersonalHref($salePrice['currency']['meta']['href']);
                     $modification['PRICES'][$mas_prices_temp[$salePrice['priceType']['id']]]['CURRENCY'] = $this->currencies[$id_cur_tov];
                 }
             }
@@ -562,8 +598,10 @@ class CSyncModifications
                 }
 
                 if (!empty($modification['ID'])) {
+                    (new ExternalCodeCache())->setLinkByXmlIDRow($modification['FIELDS_SET']['EXTERNAL_ID'], $modification['href'], 'offer');
+//                    CAprixitHelp::SetHighloadConnection($modification['FIELDS_SET']['EXTERNAL_ID'], $modification['href'], 'offer');
 
-                    CAprixitHelp::SetHighloadConnection($modification['FIELDS_SET']['EXTERNAL_ID'], $modification['href'], 'offer');
+                    $this->variantLogger->infoSmart($modification, 'modification');
 
                     $this->addBarcodesArProps($modification['PROPERTIES'], $modification['all_barcodes']);
 
@@ -636,6 +674,11 @@ class CSyncModifications
                 $this->variantLogger->info(Loc::getMessage('OFFERS_UPDATE') . $num_updated);
             }
         }
+    }
+
+    public function getMsModifications()
+    {
+        return $this->ms_modifications;
     }
 }
 

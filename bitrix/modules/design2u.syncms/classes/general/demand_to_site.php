@@ -11,8 +11,6 @@ use Bitrix\Main\EventManager;
 use Bitrix\Main\Localization\Loc;
 use Design2u\Syncms\MS\Endpoints\Demand;
 
-Bitrix\Main\Loader::includeModule("sale");
-
 class CSyncDemandToSite
 {
     private $demand_ms;
@@ -277,12 +275,10 @@ class CSyncDemandToSite
                     }
 
                     if (!empty($this->demand_statuses) && !empty($this->demand_ms['state'])) {
-                        $arDemandStatusHref = explode('/', $this->demand_ms['state']['meta']['href']);
-                        $status_id = $this->demand_statuses[end($arDemandStatusHref)];
+                        $status_id = $this->demand_statuses[Helper::extractIDFromPersonalHref($this->demand_ms['state']['meta']['href'])];
                         if (!empty($status_id)) {
                             $orderShipment->setField('STATUS_ID', $status_id);
                         }
-
                     }
 
                     if (!empty($id_delivery_system)) {
@@ -350,8 +346,7 @@ class CSyncDemandToSite
                 }
 
                 if (!empty($this->demand_statuses) && !empty($this->demand_ms['state'])) {
-                    $arDemandStateHref = explode('/', $this->demand_ms['state']['meta']['href']);
-                    $status_id = $this->demand_statuses[end($arDemandStateHref)];
+                    $status_id = $this->demand_statuses[Helper::extractIDFromPersonalHref($this->demand_ms['state']['meta']['href'])];
                     if (!empty($status_id)) {
                         $shipment->setField('STATUS_ID', $status_id);
                     }

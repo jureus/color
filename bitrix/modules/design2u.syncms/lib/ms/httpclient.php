@@ -107,7 +107,7 @@ abstract class HttpClient
         return $this;
     }
 
-    public function setExpand($expand, $isOverwrite = false)
+    public function setExpand($expand, $isOverwrite = false): static
     {
         if ($isOverwrite) {
             $this->expand = [];
@@ -122,7 +122,7 @@ abstract class HttpClient
         return $this;
     }
 
-    public function constructExpand()
+    public function constructExpand(): static
     {
         if (!empty($this->expand)) {
             $this->arQuery['expand'] = implode(',', $this->expand);
@@ -131,16 +131,23 @@ abstract class HttpClient
         return $this;
     }
 
-    public function setFullPath($fullPath)
+    public function setFullPath($fullPath): static
     {
         $this->fullPath = $fullPath;
 
         return $this;
     }
 
-    public function setLimit($limit)
+    public function setLimit($limit): static
     {
         $this->arQuery['limit'] = $limit;
+
+        return $this;
+    }
+
+    public function setGroupBy(string $groupBy): static
+    {
+        $this->arQuery['groupBy'] = $groupBy;
 
         return $this;
     }
@@ -158,7 +165,7 @@ abstract class HttpClient
         return $this;
     }
 
-    public function setOffset($offset)
+    public function setOffset($offset): static
     {
         $this->arQuery[] = "offset={$offset}";
 
@@ -188,14 +195,14 @@ abstract class HttpClient
         return $this;
     }
 
-    public function setBodyField($nameField, $valueField)
+    public function setBodyField($nameField, $valueField): static
     {
         $this->jsonBody[$nameField] = $valueField;
 
         return $this;
     }
 
-    public function setAllBodyFields($arBody)
+    public function setAllBodyFields($arBody): static
     {
         $this->jsonBody = $arBody;
 
@@ -263,7 +270,7 @@ abstract class HttpClient
         return '';
     }
 
-    public function setPersonalPartHref(string $part)
+    public function setPersonalPartHref(string $part): static
     {
         $this->personalPartHref = $part;
 

@@ -42,26 +42,24 @@ class AprixitSyncProps
         return $str_result != "0000";
     }
 
-    public static function GetRazd()
+    public static function GetRazd(): array
     {
-        if (CModule::IncludeModule('iblock')) {
+        $rsSection = CIBlockSection::GetTreeList(array('IBLOCK_ID' => COption::GetOptionInt("design2u.syncms", "aprixit_sync_id_iblock_prod")), array('ID', 'NAME', 'DEPTH_LEVEL'));
+        $mas_razd = array();
 
-            $rsSection = CIBlockSection::GetTreeList(array('IBLOCK_ID' => COption::GetOptionInt("design2u.syncms", "aprixit_sync_id_iblock_prod")), array('ID', 'NAME', 'DEPTH_LEVEL'));
-            $mas_razd = array();
+        CIBlock::GetFields(COption::GetOptionInt("design2u.syncms", "aprixit_sync_id_iblock_prod"));
 
-            CIBlock::GetFields(COption::GetOptionInt("design2u.syncms", "aprixit_sync_id_iblock_prod"));
-
-            while ($arSection = $rsSection->Fetch()) {
-                $mas_razd['REFERENCE'][] = str_pad("", $arSection['DEPTH_LEVEL'], ".", STR_PAD_LEFT) . $arSection['NAME'];
-                $mas_razd['REFERENCE_ID'][] = $arSection['ID'];
-            }
-            return $mas_razd;
+        while ($arSection = $rsSection->Fetch()) {
+            $mas_razd['REFERENCE'][] = str_pad("", $arSection['DEPTH_LEVEL'], ".", STR_PAD_LEFT) . $arSection['NAME'];
+            $mas_razd['REFERENCE_ID'][] = $arSection['ID'];
         }
+
+        return $mas_razd;
     }
 
-    public static function GetOfferProps()
+    public static function GetOfferProps(): array
     {
-        if (CModule::IncludeModule('iblock') && CModule::IncludeModule('catalog')) {
+//        if (CModule::IncludeModule('iblock') && CModule::IncludeModule('catalog')) {
             $offers_iblock_id = CCatalog::GetByID(COption::GetOptionInt("design2u.syncms", "aprixit_sync_id_iblock_prod"));
             $offers_iblock_id = $offers_iblock_id['OFFERS_IBLOCK_ID'];
 
@@ -85,12 +83,12 @@ class AprixitSyncProps
             }
 
             return $mas_prop;
-        }
+//        }
     }
 
-    public static function GetProdProps()
+    public static function GetProdProps(): array
     {
-        if (CModule::IncludeModule('iblock') && CModule::IncludeModule('catalog')) {
+//        if (CModule::IncludeModule('iblock') && CModule::IncludeModule('catalog')) {
 
             $iblock = COption::GetOptionInt("design2u.syncms", "aprixit_sync_id_iblock_prod");
             $res = PropertyTable::getList(array('filter' => array("IBLOCK_ID" => $iblock, "PROPERTY_TYPE" => array('L', 'S', 'E', 'F', 'N'))))->fetchAll();
@@ -127,41 +125,23 @@ class AprixitSyncProps
             $mas_prop['REFERENCE_ID'][] = "standart-aprix-field-WEIGHT";
 
             return $mas_prop;
-        }
+//        }
     }
 
-    public static function GetOrderGroupsMS(): array
+    public static function GetOrderPropsSite($filter = array()): array
     {
-        $res_query = ApiMS::httpGet('entity/group');
-        $mas_props = array();
-        if (is_array($res_query['rows']) || is_object($res_query['rows'])) {
-            foreach ($res_query['rows'] as $row) {
-                $id = explode('/', $row['meta']['href']);
-                $mas_props['REFERENCE'][] = CAprixitHelp::CheckStrCharset($row['name']);
-                $mas_props['REFERENCE_ID'][] = end($id);
+        $mas_prop = array();
+        $db_props = CSaleOrderProps::GetList(array("SORT" => "ASC"), $filter, false, false, array("ID", "NAME", "CODE", "TYPE"));
+        while ($props = $db_props->Fetch()) {
+            $type_prop = Loc::getMessage("PROP_" . $props["TYPE"]);
+            if (!empty($type_prop)) {
+                $mas_prop['REFERENCE'][] = '[' . $props["ID"] . ']' . $props["NAME"] . " " . $type_prop;
+
+                $mas_prop['REFERENCE_ID'][] = $props["CODE"];
             }
         }
 
-        return $mas_props;
-    }
-
-    public static function GetOrderPropsSite($filter = array())
-    {
-        if (CModule::IncludeModule('sale')) {
-
-            $mas_prop = array();
-            $db_props = CSaleOrderProps::GetList(array("SORT" => "ASC"), $filter, false, false, array("ID", "NAME", "CODE", "TYPE"));
-            while ($props = $db_props->Fetch()) {
-                $type_prop = Loc::getMessage("PROP_" . $props["TYPE"]);
-                if (!empty($type_prop)) {
-                    $mas_prop['REFERENCE'][] = '[' . $props["ID"] . ']' . $props["NAME"] . " " . $type_prop;
-
-                    $mas_prop['REFERENCE_ID'][] = $props["CODE"];
-                }
-            }
-
-            return $mas_prop;
-        }
+        return $mas_prop;
     }
 
     public static function GetFieldsKontragents($type_kontragent): array
@@ -192,17 +172,16 @@ class AprixitSyncProps
         );
     }
 
-    public static function GetOrderStatus()
+    public static function GetOrderStatus(): array
     {
-        if (CModule::IncludeModule('sale')) {
-            $statuses_db = CSaleStatus::GetList(array(), array("LID" => "ru"), array('ID', 'NAME'), false, array('ID', 'NAME'));
-            $mas_prop = array();
-            while ($status = $statuses_db->Fetch()) {
-                $mas_prop['REFERENCE'][] = $status["NAME"];
-                $mas_prop['REFERENCE_ID'][] = $status["ID"];
-            }
-            return $mas_prop;
+        $statuses_db = CSaleStatus::GetList(array(), array("LID" => "ru"), array('ID', 'NAME'), false, array('ID', 'NAME'));
+        $mas_prop = array();
+        while ($status = $statuses_db->Fetch()) {
+            $mas_prop['REFERENCE'][] = $status["NAME"];
+            $mas_prop['REFERENCE_ID'][] = $status["ID"];
         }
+
+        return $mas_prop;
     }
 
     public static function GetUserGroups(): array

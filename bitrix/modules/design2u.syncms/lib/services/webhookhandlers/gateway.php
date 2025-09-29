@@ -27,7 +27,7 @@ class Gateway
         WebhooksEntryPoints::addWebhookToQueueByRequest($this->httpRequest);
     }
 
-    public function includeModules(): void
+    /*public function includeModules(): void
     {
         if (!Loader::includeModule("catalog")) {
             throw new \Exception("Module catalog not found");
@@ -36,7 +36,7 @@ class Gateway
         if (!Loader::includeModule("sale")) {
             throw new \Exception("Module sale not found");
         }
-    }
+    }*/
 
     public function syncProcess(): void
     {
@@ -87,7 +87,7 @@ class Gateway
            return;
         }
 
-        $this->includeModules();
+//        $this->includeModules();
         $this->syncProcess();
     }
 }

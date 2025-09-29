@@ -5,6 +5,7 @@ use Bitrix\Main\Event;
 use Bitrix\Sale\Order;
 use Design2u\Syncms\Agents\ConcurrencyGuard;
 use Design2u\Syncms\Configurations\Products as SyncCatalogSettings;
+use Design2u\Syncms\DB\Services\ExternalCodeCache;
 use Design2u\Syncms\Exceptions\SkipProcessException;
 use Design2u\Syncms\Helper;
 use Design2u\Syncms\Logger\SectionLogger;
@@ -21,8 +22,6 @@ use Design2u\Syncms\Logger\Logger;
 use Design2u\Syncms\MS\Endpoints\CustomerOrder;
 use Design2u\Syncms\Services\Flow\Facades\Synchronization;
 use Design2u\Syncms\Site\Options;
-
-CModule::IncludeModule('sale');
 
 class StartSync
 {
@@ -139,7 +138,7 @@ class StartSync
 
                 } else {
                     $sectionLogger->info($error);
-                    CAprixitHelp::ShowAdminError($error, "IBLOCK_ID_EMPTY");
+//                    CAprixitHelp::ShowAdminError($error, "IBLOCK_ID_EMPTY");
                 }
             } elseif (Option::get(Helper::MODULE_ID, "aprixit_sync_start_prod") == 1) {
                 Option::set(Helper::MODULE_ID, "aprixit_sync_start_prod", 2);
@@ -181,7 +180,7 @@ class StartSync
                 $sectionNumberStep = Option::get(Helper::MODULE_ID, "productSectionNumber", 0);
 
                 if (empty($productsSyncMeta)) {
-                    CAprixitHelp::ClearConnections();
+                    (new ExternalCodeCache())->dropAll();
                     $ipropValues = new IblockValues(COption::GetOptionInt(Helper::MODULE_ID, 'aprixit_sync_id_iblock_prod'));
                     $ipropValues->clearValues();
                 }
@@ -225,7 +224,7 @@ class StartSync
                     $productLogger->info(Loc::getMessage('PRODUCTS_STOP_LOG', ["#STEP#" => $currentStep]));
                 } else {
                     $productLogger->info($error);
-                    CAprixitHelp::ShowAdminError($error, "IBLOCK_ID_EMPTY");
+//                    CAprixitHelp::ShowAdminError($error, "IBLOCK_ID_EMPTY");
                 }
             }
         } catch (SkipProcessException $skipProcessException) {
@@ -237,7 +236,7 @@ class StartSync
         return 'StartSync::StartProducts();';
     }
 
-    public static function StartModifications($by_cron = false): string
+    /*public static function oldStartModifications($by_cron = false): string
     {
         $isCollectDetailLogs = Option::get(Helper::MODULE_ID, 'isCollectDetailLogs', 0);
         $variantLogger = new VariantLogger($_SERVER['DOCUMENT_ROOT'], !!$isCollectDetailLogs);
@@ -253,7 +252,6 @@ class StartSync
             }
 
             self::checkEnvironmentAndLog($variantLogger);
-
 
             $by_agent = (COption::GetOptionInt(Helper::MODULE_ID, "aprixit_sync_type_start") == 0 && !$by_cron);
             $check_cron = (COption::GetOptionInt(Helper::MODULE_ID, "aprixit_sync_type_start") == 1 && $by_cron) || $by_agent;
@@ -288,6 +286,76 @@ class StartSync
 
                 $step--;
                 $variantLogger->info(Loc::getMessage('PRODUCTS_STOP_LOG', ["#STEP#" => $step]));
+            }
+        } catch (SkipProcessException $skipProcessException) {
+            $variantLogger->info($skipProcessException->getReason());
+        } catch (Throwable $e) {
+            self::processException($e, $variantLogger);
+        }
+
+        return 'StartSync::StartModifications();';
+    }*/
+
+    public static function getStepByHref(string $url): int
+    {
+        if (empty($url)) {
+            return 1;
+        }
+
+        $parsedUrl = parse_url($url);
+
+        parse_str($parsedUrl['query'], $params);
+
+        $limit = isset($params['limit']) ? (int)$params['limit'] : 1000;
+        $offset = isset($params['offset']) ? (int)$params['offset'] : 0;
+
+        if (empty($offset)) {
+            return 1;
+        }
+
+        return (int)($limit > 0 ? floor($offset / $limit) + 1 : 1);
+    }
+
+    public static function StartModifications($by_cron = false): string
+    {
+        $isCollectDetailLogs = Option::get(Helper::MODULE_ID, 'isCollectDetailLogs', 0);
+        $variantLogger = new VariantLogger($_SERVER['DOCUMENT_ROOT'], !!$isCollectDetailLogs);
+
+        try {
+            if (!(new SyncCatalogSettings())->getIsSyncGeneralCatalog()) {
+                throw (new SkipProcessException())->setReason(Loc::getMessage('SKIP_CATALOG_SYNCHRONIZATION'));
+            }
+
+            if (!self::isRunAgent()) {
+                return 'StartSync::StartModifications();';
+            }
+
+            self::checkEnvironmentAndLog($variantLogger);
+
+            $by_agent = (COption::GetOptionInt(Helper::MODULE_ID, "aprixit_sync_type_start") == 0 && !$by_cron);
+            $check_cron = (COption::GetOptionInt(Helper::MODULE_ID, "aprixit_sync_type_start") == 1 && $by_cron) || $by_agent;
+
+            if (COption::GetOptionInt(Helper::MODULE_ID, "aprixit_sync_start_prod") == 3 && $check_cron) {
+                StartSync::CheckControlAprixAgents();
+                $nextHref = Option::get(Helper::MODULE_ID, "agent_variant_next_href");
+                $variantLogger->info($nextHref);
+                $currentStep = self::getStepByHref($nextHref);
+                $variantLogger->info(Loc::getMessage('PRODUCTS_START_LOG', ["#STEP#" => $currentStep]));
+
+                self::checkRetryCountCallAgent("aprixit_agent_variant", $variantLogger);
+
+                $obj = new CSyncModifications();
+                $arNextData = $obj->getData($nextHref);
+                $obj->StartSync();
+
+                if ($arNextData['nextStep'] == "process") {
+                    Option::set(Helper::MODULE_ID, "agent_variant_next_href", $arNextData["nextHref"]);
+                } else {
+                    Option::set(Helper::MODULE_ID, "agent_variant_next_href");
+                    Option::set(Helper::MODULE_ID, "aprixit_sync_start_prod", 4);
+                }
+
+                $variantLogger->info(Loc::getMessage('PRODUCTS_STOP_LOG', ["#STEP#" => $currentStep]));
             }
         } catch (SkipProcessException $skipProcessException) {
             $variantLogger->info($skipProcessException->getReason());
@@ -736,7 +804,7 @@ class StartSync
                 $interZak = new CSyncDiscounts(
                     COption::GetOptionInt('design2u.syncms', 'aprixit_sync_id_iblock_prod')
                 );
-                $interZak->GetDiscountsMS();
+                $interZak->getFormatMSDiscounts();
                 $interZak->GetDiscountsSite();
                 $interZak->StartSynk();
             }

@@ -1,14 +1,13 @@
 <?
 
-use Bitrix\Main\Loader;
 use Bitrix\Sale\Internals\DiscountTable;
 use Bitrix\Main\Config\Option;
 use Design2u\Syncms\Helper;
 use Design2u\Syncms\Logger\DiscountLogger;
 use Bitrix\Main\Localization\Loc;
-
-Loader::includeModule('sale');
-Loader::includeModule('iblock');
+use Design2u\Syncms\MS\Endpoints\Discount as MSDiscountClient;
+use Design2u\Syncms\MS\Endpoints\Product as MSProductsClient;
+use Design2u\Syncms\Services\Collection;
 
 class CSyncDiscounts
 {
@@ -29,21 +28,35 @@ class CSyncDiscounts
         $this->discountsLogger = new DiscountLogger($_SERVER['DOCUMENT_ROOT'], !!$isCollectDetailLogs);
     }
 
-    public function GetDiscountsMS()
+    public function getFormatMSDiscounts(): void
     {
-        $tempDiscounts = ApiMS::httpGet('entity/discount', 'DISC', 'MS_SITE');
+        $arRawMSDiscounts = MSDiscountClient::createByDefaultConnection()
+            ->jsonGet()
+            ->getResponseField("rows");
 
-        $this->discountsMS = $tempDiscounts['rows'];
-        foreach ($this->discountsMS as $keydiscMS => $discMS) {
-            if ($discMS['meta']['type'] != 'specialpricediscount' || $discMS['allProducts'] == 1 || empty($discMS['discount'])) {
-                unset($this->discountsMS[$keydiscMS]);
-            } else {
-                $this->resultMass[$discMS['id']]['NAME'] = CAprixitHelp::CheckStrCharset($discMS['name']);
-                $this->resultMass[$discMS['id']]['DISCOUNT'] = $discMS['discount'];
-                $this->resultMass[$discMS['id']]['ACTION'] = 'ADD';
-                $this->resultMass[$discMS['id']]['ACTIVE'] = $discMS['active'] == 1 ? 'Y' : 'N';
-            }
-        }
+        $this->discountsMS = Collection::collect($arRawMSDiscounts)
+            ->filter(function ($arMSDiscount) {
+                if ($arMSDiscount['meta']['type'] != 'specialpricediscount' ||
+                    $arMSDiscount['allProducts'] == 1 ||
+                    empty($arMSDiscount['discount'])) {
+
+                    return false;
+                }
+
+                return true;
+            })->toArray();
+
+
+        $this->resultMass = Collection::collect($this->discountsMS)->mapWithKeys(function ($arMSDiscount) {
+            return [
+                $arMSDiscount['id'] => [
+                    'NAME' => Helper::checkAndCorrectEncoding($arMSDiscount['name']),
+                    'DISCOUNT' => $arMSDiscount['discount'],
+                    'ACTION' => 'ADD',
+                    'ACTIVE' => $arMSDiscount['active'] == 1 ? 'Y' : 'N',
+                ]
+            ];
+        })->toArray();
 
         $this->GetProductsMS();
     }
@@ -63,17 +76,21 @@ class CSyncDiscounts
         }
 
         if (!empty($ids_prods_ms)) {
-
             $products_ms = [];
             $ids_prods_ms = array_chunk($ids_prods_ms, 50);
 
             foreach ($ids_prods_ms as $ids_prod) {
-                $ids_prods_ms_str = '';
-                foreach ($ids_prod as $id_prod) {
-                    $ids_prods_ms_str .= 'id=' . $id_prod . ';';
+                $arFoundProductRows = MSProductsClient::createByDefaultConnection()
+                    ->setFilter([
+                        "id" => $ids_prod
+                    ])
+                    ->setLimit(1000)
+                    ->jsonGet()
+                    ->getResponseField("rows");
+
+                if (!empty($arFoundProductRows)) {
+                    $products_ms = array_merge($products_ms, $arFoundProductRows);
                 }
-                $products_ms_temp = ApiMS::httpGet('entity/product?limit=100&filter=' . $ids_prods_ms_str, 'DISC', 'MS_SITE');
-                $products_ms = array_merge($products_ms, $products_ms_temp['rows']);
             }
 
             foreach ($products_ms as $product_ms) {

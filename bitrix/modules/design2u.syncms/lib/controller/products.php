@@ -252,9 +252,9 @@ class Products extends Controller
 
     public function getAllDBFieldsAndLists(): array
     {
-        if (!Loader::includeModule("catalog")) {
+        /*if (!Loader::includeModule("catalog")) {
             throw new \Exception("Module catalog not found");
-        }
+        }*/
         $idCatalogIBlock = (new MainConfiguration())->getCatalogID();
         $arIBlocks = (new Catalog())->getRelationSKUIBlockIDByIDCatalog($idCatalogIBlock);
         $skuIBlockID = !empty($arIBlocks["IBLOCK_ID"]) ? (int)$arIBlocks["IBLOCK_ID"] : 0;
@@ -391,6 +391,7 @@ class Products extends Controller
                 'list' => $this->getFormatMSStores(),
                 'value' => \CAprixitPropsDB::GetSkladsMSSelected()
             ],
+            'isDisabledUpdatePriceInExtMode' => $productSettings->isDisabledUpdatePriceInExtMode(),
             'prices' => [
                 'siteList' => $this->getFormatSitePrices(),
                 'msList' => $this->getFormatMSPrices(),
@@ -584,6 +585,8 @@ class Products extends Controller
         } else {
             \CAprixitPropsDB::ClearPrices();
         }
+
+        $productSettings->setIsDisabledUpdatePriceInExtMode(!!$params["isDisabledUpdatePriceInExtMode"]);
 
         // Привязки SKU
         if (Option::get(Helper::MODULE_ID, "aprixit_auth") == 1 && Option::get(Helper::MODULE_ID, "aprixit_sync_id_iblock_prod") != 0 && !empty($params['offerProps'])) {

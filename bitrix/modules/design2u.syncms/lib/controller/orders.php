@@ -194,9 +194,9 @@ class Orders extends Controller
     public function getAllDBFieldsAndLists(): array
     {
         $orderConfigurations = new OrdersConfiguration();
-        if (!BXLoader::includeModule('sale')) {
-            throw new \Exception('Failed to load the Sales module. Please contact support.');
-        }
+//        if (!BXLoader::includeModule('sale')) {
+//            throw new \Exception('Failed to load the Sales module. Please contact support.');
+//        }
 
         $baseListTypesAttributes = [
             "string",

@@ -17,12 +17,8 @@ class MSEmitter
     public function downloadAndGetImage($hrefDownloadFile, $fileName = false)
     {
         $product = Product::createByDefaultConnection();
-        
-        if ($fileName) {
-            $nameImage = $fileName;
-        } else {
-            $nameImage = Random::getString(10, true);
-        }
+
+        $nameImage = !empty($fileName) ? $fileName : Random::getString(10, true);
 
         $downloadResult = $product->downloadFile(
             $hrefDownloadFile,

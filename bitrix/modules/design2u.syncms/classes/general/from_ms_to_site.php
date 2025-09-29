@@ -5,9 +5,9 @@ use Bitrix\Catalog\ProductTable;
 use Bitrix\Highloadblock as HL;
 use Design2u\Syncms\Configuration;
 use Bitrix\Catalog\MeasureTable;
-use Bitrix\Main\Loader;
 use Bitrix\Main\Config\Option;
 use Design2u\Syncms\Configurations\Products as MSSyncCatalogSettings;
+use Design2u\Syncms\DB\Services\ExternalCodeCache;
 use Design2u\Syncms\Helper;
 use Design2u\Syncms\Logger\ProductLogger;
 use Design2u\Syncms\Logger\SectionLogger;
@@ -19,12 +19,13 @@ use Bitrix\Main\EventManager;
 use Bitrix\Main\Security\Random;
 use Bitrix\Iblock\InheritedProperty\IblockValues;
 use Design2u\Syncms\MS\Endpoints\Assortment;
-use Design2u\Syncms\MS\Endpoints\Bundle;
 use Design2u\Syncms\MS\Endpoints\Currency;
 use Design2u\Syncms\MS\Endpoints\ProductFolder;
+use Design2u\Syncms\MS\Endpoints\Stock;
 use Design2u\Syncms\MS\Endpoints\Store;
 use Design2u\Syncms\MS\Endpoints\CustomEntity;
 use Design2u\Syncms\MS\Endpoints\Product;
+use Design2u\Syncms\MS\Endpoints\Variant;
 use Design2u\Syncms\MS\EntityFactory;
 use Design2u\Syncms\MS\HttpClient;
 use Design2u\Syncms\Services\Collection;
@@ -35,12 +36,7 @@ use Design2u\Syncms\Site\Catalog as CatalogService;
 use Design2u\Syncms\Site\IBlock as IBlockService;
 use Design2u\Syncms\Site\Options;
 use Design2u\Syncms\Site\Vat;
-
 use Design2u\Syncms\MS\Endpoints\Country;
-
-Loader::includeModule("catalog");
-Loader::includeModule("iblock");
-Loader::includeModule("highloadblock");
 
 class CSyncProducts
 {
@@ -329,7 +325,7 @@ class CSyncProducts
                 $folder_externals[] = $folder['externalCode'];
                 $temp_mass = [
                     'FIELDS' => [
-                        'NAME' => CAprixitHelp::CheckStrCharset($folder['name']),
+                        'NAME' => Helper::checkAndCorrectEncoding($folder['name']),
                         'XML_ID' => $folder['externalCode'],
                         'IBLOCK_ID' => $this->iblock_id,
                         'CODE' => Helper::transliterate($folder['name'], "-"),
@@ -351,7 +347,7 @@ class CSyncProducts
                         $folder_externals[] = $fold_from_all['externalCode'];
                         $temp_mass = [
                             'FIELDS' => [
-                                'NAME' => CAprixitHelp::CheckStrCharset($fold_from_all['name']),
+                                'NAME' => Helper::checkAndCorrectEncoding($fold_from_all['name']),
                                 'XML_ID' => $fold_from_all['externalCode'],
                                 'IBLOCK_ID' => $this->iblock_id,
                                 'CODE' => Helper::transliterate($fold_from_all['name'], "-"),
@@ -628,10 +624,10 @@ class CSyncProducts
         }
 
         foreach ($tempProducts as $temp_prod) {
-            $this->productsMS[$temp_prod['externalCode']]['FIELDS_SET']['NAME'] = CAprixitHelp::CheckStrCharset($temp_prod['name']);
+            $this->productsMS[$temp_prod['externalCode']]['FIELDS_SET']['NAME'] = Helper::checkAndCorrectEncoding($temp_prod['name']);
             $this->productsMS[$temp_prod['externalCode']]['FIELDS_SET']['EXTERNAL_ID'] = $temp_prod['externalCode'];
             if ($this->set_empty_props || !empty($temp_prod['description'])) {
-                $temp_prod['description'] = CAprixitHelp::CheckStrCharset($temp_prod['description']);
+                $temp_prod['description'] = Helper::checkAndCorrectEncoding($temp_prod['description']);
                 $temp_prod['description'] = empty($temp_prod['description']) ? false : $temp_prod['description'];
                 if ($this->sync_description == 2) {
                     $this->productsMS[$temp_prod['externalCode']]['FIELDS_SET']['DETAIL_TEXT'] = $temp_prod['description'];
@@ -651,16 +647,24 @@ class CSyncProducts
             if (($this->is_prev_pict || $this->is_detail_pict) && !empty($this->prod_externals_ms)) {
                 if ($temp_prod['images']['meta']['size'] > 0) {
 
-                    $temp_img_mass = ApiMS::httpGet($temp_prod['images']['meta']['href'], 'PRODUCT', 'MS_SITE');
-                    $mass_img = $this->msEmitter->downloadAndGetImage($temp_img_mass['rows'][0]['meta']['downloadHref']);
+                    $arProductImages = Product::createByDefaultConnection()
+                        ->setFullPath($temp_prod['images']['meta']['href'])
+                        ->jsonGet()
+                        ->getResponseField("rows");
+
+                    $firstProductImage = Collection::collect($arProductImages)->first();
+
+                    $mass_img = $this->msEmitter->downloadAndGetImage($firstProductImage ? $firstProductImage['meta']['downloadHref'] : "");
                     if (!empty($this->prop_id_mass_img)) {
 
                         if (!$this->prop_id_mass_img_first_pict) {
-                            unset($temp_img_mass['rows'][0]);
+                            $arProductImages = Collection::collect($arProductImages)
+                                ->filter(fn ($image, $key) => $key > 0)
+                                ->toArray();
                         }
 
                         $mass_prop_img = [$this->prop_id_mass_img => []];
-                        foreach ($temp_img_mass['rows'] as $temp_img_ms) {
+                        foreach ($arProductImages as $temp_img_ms) {
                             $temp_img_gen = $this->msEmitter->downloadAndGetImage($temp_img_ms['meta']['downloadHref']);
                             if ($temp_img_gen != false && substr($temp_img_gen['name'], -1) != '.') {
                                 $mass_prop_img[$this->prop_id_mass_img][] = ["VALUE" => $temp_img_gen, "DESCRIPTION" => $temp_img_gen['name']];
@@ -749,7 +753,7 @@ class CSyncProducts
                 }
 
                 if (array_key_exists($mod['id'], $this->products_props_site)) {
-                    $this->productsMS[$temp_prod['externalCode']]['attributes'][] = ['id' => $mod['id'], 'value' => CAprixitHelp::CheckStrCharset($set_val)];
+                    $this->productsMS[$temp_prod['externalCode']]['attributes'][] = ['id' => $mod['id'], 'value' => Helper::checkAndCorrectEncoding($set_val)];
                 } else if (in_array($mod['id'], $this->mas_standart_prod_props)) {
                     $this->productsMS[$temp_prod['externalCode']]['CATALOG_SET'][array_search($mod['id'], $this->mas_standart_prod_props)] = $set_val;
                 }
@@ -759,11 +763,10 @@ class CSyncProducts
             foreach ($this->mas_prod_props as $id_prop_ms) {
                 if (!empty($temp_prod[$id_prop_ms])) {
                     if ($id_prop_ms == 'country') {
-                        $arPathProps = explode('/', $temp_prod[$id_prop_ms]['meta']['href']);
-                        $key_country = end($arPathProps);
-                        $this->productsMS[$temp_prod['externalCode']]['attributes'][] = ['id' => $id_prop_ms, 'value' => CAprixitHelp::CheckStrCharset($this->ms_country[$key_country])];
+                        $key_country = Helper::extractIDFromPersonalHref($temp_prod[$id_prop_ms]['meta']['href']);
+                        $this->productsMS[$temp_prod['externalCode']]['attributes'][] = ['id' => $id_prop_ms, 'value' => Helper::checkAndCorrectEncoding($this->ms_country[$key_country])];
                     } else {
-                        $this->productsMS[$temp_prod['externalCode']]['attributes'][] = ['id' => $id_prop_ms, 'value' => CAprixitHelp::CheckStrCharset($temp_prod[$id_prop_ms])];
+                        $this->productsMS[$temp_prod['externalCode']]['attributes'][] = ['id' => $id_prop_ms, 'value' => Helper::checkAndCorrectEncoding($temp_prod[$id_prop_ms])];
                     }
                 }
             }
@@ -781,21 +784,37 @@ class CSyncProducts
 
             if ($this->sync_quant && !empty($this->prod_externals_ms)) {
                 if (empty($this->prod_sklads_ms)) {
-                    $asortiment = ApiMS::httpGet('entity/assortment?filter=id=' . $temp_prod['id'], 'PRODUCT', 'MS_SITE');
-                    if (!empty($asortiment['rows'])) {
-                        $this->productsMS[$temp_prod['externalCode']]['CATALOG_SET']['QUANTITY'] = floatval($asortiment['rows'][0]['quantity']);
-                        $this->productsMS[$temp_prod['externalCode']]['CATALOG_SET']['QUANTITY_RESERVED'] = floatval($asortiment['rows'][0]['reserve']);
+                    $arFoundAssortment = Assortment::createByDefaultConnection()
+                        ->setFilter([
+                            "id" => $temp_prod['id']
+                        ])
+                        ->jsonGet()
+                        ->getResponseField("rows");
+
+                    $msAssortmentProduct = Collection::collect($arFoundAssortment)->first();
+
+                    if (!empty($msAssortmentProduct)) {
+                        $this->productsMS[$temp_prod['externalCode']]['CATALOG_SET']['QUANTITY'] = floatval($msAssortmentProduct['quantity']);
+                        $this->productsMS[$temp_prod['externalCode']]['CATALOG_SET']['QUANTITY_RESERVED'] = floatval($msAssortmentProduct['reserve']);
                     }
                 } else {
-                    $bystore = ApiMS::httpGet('report/stock/bystore/?groupBy=product&filter=stockMode=all;product=' . $temp_prod['meta']['href'], 'PRODUCT', 'MS_SITE');
-                    if (!empty($bystore['rows'])) {
+                    $arFoundStocksProduct = Stock::createByDefaultConnection()
+                        ->setGroupBy("product")
+                        ->setFilter([
+                            "stockMode" => "all",
+                            "product" => $temp_prod['meta']['href']
+                        ])
+                        ->jsonGet()
+                        ->getResponseField("rows");
+
+                    if (!empty($arFoundStocksProduct)) {
+                        $arMSStocksProduct = Collection::collect($arFoundStocksProduct)->first();
                         $quantity_bystores = 0;
                         $reserve_bystores = 0;
                         $in_transit = 0;
-                        if (!empty($bystore['rows'][0]['stockByStore'])) {
-                            foreach ($bystore['rows'][0]['stockByStore'] as $quantity_bystore) {
-                                $bystore_id = explode('/', $quantity_bystore['meta']['href']);
-                                $bystore_id = end($bystore_id);
+                        if (!empty($arMSStocksProduct['stockByStore'])) {
+                            foreach ($arMSStocksProduct['stockByStore'] as $quantity_bystore) {
+                                $bystore_id = Helper::extractIDFromPersonalHref($quantity_bystore['meta']['href']);
                                 if (in_array($bystore_id, $this->prod_sklads_ms)) {
                                     $quantity_bystores += $quantity_bystore['stock'];
                                     $reserve_bystores += $quantity_bystore['reserve'];
@@ -813,8 +832,7 @@ class CSyncProducts
             foreach ($temp_prod['salePrices'] as $salePrice) {
                 if (array_key_exists($salePrice['priceType']['id'], $mas_prices_temp)) {
                     $this->productsMS[$temp_prod['externalCode']]['PRICES'][$mas_prices_temp[$salePrice['priceType']['id']]]['price'] = $salePrice['value'] / 100;
-                    $arPathCurrencies = explode('/', $salePrice['currency']['meta']['href']);
-                    $id_cur_tov = end($arPathCurrencies);
+                    $id_cur_tov = Helper::extractIDFromPersonalHref($salePrice['currency']['meta']['href']);
                     $this->productsMS[$temp_prod['externalCode']]['PRICES'][$mas_prices_temp[$salePrice['priceType']['id']]]['currency'] = $this->currencies[$id_cur_tov];
                 }
             }
@@ -1096,15 +1114,21 @@ class CSyncProducts
         }
     }
 
-    private function getQuantityByStores($productMS, $type = 'product')
+    private function getQuantityByStores($productMS, $type = 'product'): array
     {
+        $arFoundVariantStocks = Stock::createByDefaultConnection()
+            ->setFilter([
+                "stockMode" => "all",
+                $type => $productMS
+            ])
+            ->jsonGet()
+            ->getResponseField("rows");
+
         $res_quant = [];
-        $store_quant = ApiMS::httpGet('report/stock/bystore/?filter=stockMode=all;' . $type . '=' . $productMS, 'PRODUCT', 'MS_SITE');
-        foreach ($store_quant['rows'] as $row_store) {
+        foreach ($arFoundVariantStocks as $row_store) {
             if ($type == $row_store['meta']['type']) {
                 foreach ($row_store['stockByStore'] as $store_ms) {
-                    $arPathStore = explode('/', $store_ms['meta']['href']);
-                    $id = end($arPathStore);
+                    $id = Helper::extractIDFromPersonalHref($store_ms['meta']['href']);
                     $res_quant[$this->stores[$id]['ID']] = floatval($store_ms['stock']) - floatval($store_ms['reserve']);
                 }
             }
@@ -1455,18 +1479,20 @@ class CSyncProducts
                 continue;
             }
 
-            $temp_modifications = ApiMS::httpGet('entity/variant?limit=1000&filter=productid=' . $productMS['id'] . ";archived=true;archived=false;", 'PRODUCT', 'MS_SITE');
+            $arFoundModificationsByFilter = Variant::createByDefaultConnection()
+                ->setLimit(1000)
+                ->setFilter([
+                    "productid" => $productMS['id'],
+                    "archived" => [
+                        "false", "true"
+                    ]
+                ])
+                ->jsonGet()
+                ->getResponseField("rows");
 
-            $temp_modifications = $temp_modifications['rows'];
+            foreach ($arFoundModificationsByFilter as $modification) {
 
-            foreach ($temp_modifications as $modification) {
-
-                if ($this->dubl_name_offer) {
-                    $productMS['modifications'][$modification['externalCode']]['FIELDS_SET']['NAME'] = CAprixitHelp::CheckStrCharset($modification['name']);
-                } else {
-                    $productMS['modifications'][$modification['externalCode']]['FIELDS_SET']['NAME'] = $productMS['FIELDS_SET']['NAME'];
-                }
-
+                $productMS['modifications'][$modification['externalCode']]['FIELDS_SET']['NAME'] = $this->dubl_name_offer ? Helper::checkAndCorrectEncoding($modification['name']) : $productMS['FIELDS_SET']['NAME'];
                 $productMS['modifications'][$modification['externalCode']]['FIELDS_SET']['EXTERNAL_ID'] = $modification['externalCode'];
                 $productMS['modifications'][$modification['externalCode']]['barcodes'] = $this->getFilteredBarcodes($modification['barcodes']);
                 $productMS['modifications'][$modification['externalCode']]['all_barcodes'] = $this->getAllBarcodes($modification['barcodes']);
@@ -1474,24 +1500,32 @@ class CSyncProducts
 
                 foreach ($modification['characteristics'] as $mod) {
                     if (array_key_exists($mod['id'], $this->offers_props_site)) {
-                        $productMS['modifications'][$modification['externalCode']]['characteristics'][] = ['id' => $mod['id'], 'value' => CAprixitHelp::CheckStrCharset($mod['value'])];
+                        $productMS['modifications'][$modification['externalCode']]['characteristics'][] = ['id' => $mod['id'], 'value' => Helper::checkAndCorrectEncoding($mod['value'])];
                     }
                 }
 
                 if ($this->is_prev_pict || $this->is_detail_pict) {
                     if ($modification['images']['meta']['size'] > 0) {
 
-                        $temp_img_mass = ApiMS::httpGet($modification['images']['meta']['href'], 'PRODUCT', 'MS_SITE');
-                        $mass_img = $this->msEmitter->downloadAndGetImage($temp_img_mass['rows'][0]['meta']['downloadHref']);
+                        $arVariantImages = Variant::createByDefaultConnection()
+                            ->setFullPath($modification['images']['meta']['href'])
+                            ->jsonGet()
+                            ->getResponseField("rows");
+
+                        $firstVariantImage = Collection::collect($arVariantImages)->first();
+
+                        $mass_img = $this->msEmitter->downloadAndGetImage($firstVariantImage ? $firstVariantImage['meta']['downloadHref'] : "");
 
                         if (!empty($this->prop_id_mass_img_offer)) {
 
                             if (!$this->prop_id_mass_img_offer_first_pict) {
-                                unset($temp_img_mass['rows'][0]);
+                                $arVariantImages = Collection::collect($arVariantImages)
+                                    ->filter(fn ($image, $key) => $key > 0)
+                                    ->toArray();
                             }
 
                             $mass_prop_img = [$this->prop_id_mass_img_offer => []];
-                            foreach ($temp_img_mass['rows'] as $temp_img_ms) {
+                            foreach ($arVariantImages as $temp_img_ms) {
                                 $temp_img_gen = $this->msEmitter->downloadAndGetImage($temp_img_ms['meta']['downloadHref']);
                                 if ($temp_img_gen != false && substr($temp_img_gen['name'], -1) != '.') {
                                     $mass_prop_img[$this->prop_id_mass_img_offer][] = ["VALUE" => $temp_img_gen, "DESCRIPTION" => $temp_img_gen['name']];
@@ -1536,24 +1570,39 @@ class CSyncProducts
                     $productMS['modifications'][$modification['externalCode']]['CATALOG_SET']['MEASURE'] = $productMS['CATALOG_SET']['MEASURE'];
                 }
 
-                $asortiment = ApiMS::httpGet('entity/assortment?filter=id=' . $modification['id'], 'PRODUCT', 'MS_SITE');
+                $arVariantAssortments = Assortment::createByDefaultConnection()
+                    ->setFilter([
+                        "id" => $modification['id']
+                    ])
+                    ->jsonGet()
+                    ->getResponseField("rows");
+
+                $variantAssortment = Collection::collect($arVariantAssortments)->first();
 
                 if ($this->sync_quant) {
                     if (empty($this->prod_sklads_ms)) {
-                        if (!empty($asortiment['rows'])) {
-                            $productMS['modifications'][$modification['externalCode']]['CATALOG_SET']['QUANTITY'] = $asortiment['rows'][0]['quantity'];
-                            $productMS['modifications'][$modification['externalCode']]['CATALOG_SET']['QUANTITY_RESERVED'] = $asortiment['rows'][0]['reserve'];
+                        if (!empty($variantAssortment)) {
+                            $productMS['modifications'][$modification['externalCode']]['CATALOG_SET']['QUANTITY'] = $variantAssortment['quantity'];
+                            $productMS['modifications'][$modification['externalCode']]['CATALOG_SET']['QUANTITY_RESERVED'] = $variantAssortment['reserve'];
                         }
                     } else {
-                        $bystore = ApiMS::httpGet('report/stock/bystore/?groupBy=variant&filter=stockMode=all;variant=' . $modification['meta']['href'], 'PRODUCT', 'MS_SITE');
-                        if (!empty($bystore['rows'])) {
+                        $arFoundStockVariant = Stock::createByDefaultConnection()
+                            ->setGroupBy("variant")
+                            ->setFilter([
+                                "stockMode" => "all",
+                                "variant" => $modification['meta']['href']
+                            ])
+                            ->jsonGet()
+                            ->getResponseField("rows");
+
+                        if (!empty($arFoundStockVariant)) {
+                            $arMSStockVariant = Collection::collect($arFoundStockVariant)->first();
                             $quantity_bystores = 0;
                             $reserve_bystores = 0;
                             $in_transit = 0;
-                            if (!empty($bystore['rows'][0]['stockByStore'])) {
-                                foreach ($bystore['rows'][0]['stockByStore'] as $quantity_bystore) {
-                                    $bystore_id = explode('/', $quantity_bystore['meta']['href']);
-                                    $bystore_id = end($bystore_id);
+                            if (!empty($arMSStockVariant['stockByStore'])) {
+                                foreach ($arMSStockVariant['stockByStore'] as $quantity_bystore) {
+                                    $bystore_id = Helper::extractIDFromPersonalHref($quantity_bystore['meta']['href']);
                                     if (in_array($bystore_id, $this->prod_sklads_ms)) {
                                         $quantity_bystores += $quantity_bystore['stock'];
                                         $reserve_bystores += $quantity_bystore['reserve'];
@@ -1571,15 +1620,14 @@ class CSyncProducts
                 }
 
                 $mas_prices_temp = array_flip($this->mas_prices);
-                foreach ($asortiment['rows'][0]['salePrices'] as $salePrice) {
+                foreach ($variantAssortment['salePrices'] as $salePrice) {
                     if (array_key_exists($salePrice['priceType']['id'], $mas_prices_temp)) {
                         if ($salePrice['value']) {
                             $productMS['modifications'][$modification['externalCode']]['PRICES'][$mas_prices_temp[$salePrice['priceType']['id']]]['price'] = $salePrice['value'] / 100;
                         } else {
                             $productMS['modifications'][$modification['externalCode']]['PRICES'][$mas_prices_temp[$salePrice['priceType']['id']]]['price'] = $productMS['PRICES'][$mas_prices_temp[$salePrice['priceType']['id']]]["price"];
                         }
-                        $arPathCurrencies = explode('/', $salePrice['currency']['meta']['href']);
-                        $id_cur_tov = end($arPathCurrencies);
+                        $id_cur_tov = Helper::extractIDFromPersonalHref($salePrice['currency']['meta']['href']);
                         $productMS['modifications'][$modification['externalCode']]['PRICES'][$mas_prices_temp[$salePrice['priceType']['id']]]['currency'] = $this->currencies[$id_cur_tov];
                     }
                 }
@@ -1593,11 +1641,7 @@ class CSyncProducts
                     $productMS['modifications'][$modification['externalCode']]['STORES_QUANTITY'] = $this->getQuantityByStores($modification['meta']['href'], 'variant');
                 }
 
-                if ($modification['archived'] == true) {
-                    $productMS['modifications'][$modification['externalCode']]['FIELDS_SET']['ACTIVE'] = 'N';
-                } else {
-                    $productMS['modifications'][$modification['externalCode']]['FIELDS_SET']['ACTIVE'] = 'Y';
-                }
+                $productMS['modifications'][$modification['externalCode']]['FIELDS_SET']['ACTIVE'] = $modification['archived'] ? 'N' : 'Y';
             }
         }
     }
@@ -1614,11 +1658,15 @@ class CSyncProducts
             ]
         ])->fetchAll();
 
-        $res_props_ms_temp = ApiMS::httpGet('entity/product/metadata/attributes', 'PRODUCT', 'MS_SITE');
-        $res_props_ms = [];
-        foreach ($res_props_ms_temp['rows'] as $prop_ms) {
-            $res_props_ms[$prop_ms['id']] = $prop_ms['type'];
-        }
+        $arProductAttributes = Product::createByDefaultConnection()
+            ->getAttributes()
+            ->getResponseField("rows");
+
+        $res_props_ms = Collection::collect($arProductAttributes)
+            ->mapWithKeys(fn ($msAttribute) => [
+                $msAttribute['id'] => $msAttribute['type']
+            ])
+            ->toArray();
 
         foreach ($properties as $prop_fields) {
             if (array_key_exists($prop_fields["ID"], $this->mas_offer_prop_codes) || array_key_exists($prop_fields["ID"], $this->mas_prod_props)) {
@@ -1808,6 +1856,7 @@ class CSyncProducts
                 }
             }
         }
+
         return false;
     }
 
@@ -1815,10 +1864,8 @@ class CSyncProducts
     {
         $obNewElement = new CIBlockElement();
 
-        $is_webhook = '';
-        if (!empty($_GET['requestId'])) {
-            $is_webhook = ' by webhook';
-        }
+        $is_webhook = !empty($_GET['requestId']) ? ' by webhook' : '';
+
         $this->productLogger->infoDetail("obNewElement->Add (" . $type_el . ")" . $is_webhook, [], [basename(__FILE__), __LINE__]);
 
         $handlers = EventManager::getInstance()->findEventHandlers(Helper::MODULE_ID, "OnBeforeAprixCreateElementinSite");
@@ -1828,7 +1875,6 @@ class CSyncProducts
 
         $res = $obNewElement->Add($fields);
         if ($res == false && $check_error) {
-
             $type_error = '';
             if ($type_el == 'product') {
                 $type_error = Loc::getMessage('LOG_ERROR_PROD_CREATE');
@@ -1836,15 +1882,13 @@ class CSyncProducts
                 $type_error = Loc::getMessage('LOG_ERROR_OFFER_CREATE');
             }
 
-            $name = '';
-            if (!empty($fields['NAME'])) {
-                $name = ' (' . $fields['NAME'] . ')';
-            }
+            $name = !empty($fields['NAME']) ? ' (' . $fields['NAME'] . ')' : "";
 
             throw new Exception($type_error . $obNewElement->LAST_ERROR . $name);
-        } else {
-            CAprixitHelp::SetHighloadConnection($fields['EXTERNAL_ID'], $this->productsMS[$fields['EXTERNAL_ID']]['href'], $type_el);
         }
+
+        (new ExternalCodeCache())->setLinkByXmlIDRow($fields['EXTERNAL_ID'], $this->productsMS[$fields['EXTERNAL_ID']]['href'], $type_el);
+
         return $res;
     }
 
@@ -2072,7 +2116,8 @@ class CSyncProducts
             throw new Exception(Loc::getMessage('LOG_ERROR_PROD_UPDATE') . $el->LAST_ERROR . ' ID - ' . $arProductSiteID['ID'] . ' ' . $productMS['FIELDS_SET']['NAME']);
         } else {
             $this->setBarCodes($productMS['FIELDS_SET']['EXTERNAL_ID']);
-            CAprixitHelp::SetHighloadConnection($productMS['FIELDS_SET']['EXTERNAL_ID'], $productMS['href'], 'product');
+
+            (new ExternalCodeCache())->setLinkByXmlIDRow($productMS['FIELDS_SET']['EXTERNAL_ID'], $productMS['href'], 'product');
 
             $handlers = EventManager::getInstance()->findEventHandlers(Helper::MODULE_ID, "OnAprixAfterUpdateProduct");
             foreach ($handlers as $event) {
@@ -2114,7 +2159,7 @@ class CSyncProducts
                     if ($el->Update($prod_on_site['offers'][$uid], $modification['FIELDS_SET'], false, true, true, false) == false) {
                         throw new Exception(Loc::getMessage('LOG_ERROR_OFFER_UPDATE') . $el->LAST_ERROR . ' ID - ' . $prod_on_site['offers'][$uid] . ' ' . $modification['FIELDS_SET']['NAME']);
                     } else {
-                        CAprixitHelp::SetHighloadConnection($modification['FIELDS_SET']['EXTERNAL_ID'], $modification['href'], 'offer');
+                        (new ExternalCodeCache())->setLinkByXmlIDRow($modification['FIELDS_SET']['EXTERNAL_ID'], $modification['href'], 'offer');
 
                         $handlers = EventManager::getInstance()->findEventHandlers(Helper::MODULE_ID, "OnAprixAfterUpdateOffer");
                         foreach ($handlers as $event) {
@@ -2183,6 +2228,184 @@ class CSyncProducts
         }
 
         return [];
+    }
+
+    public function isSkipUpdatePriceByExtModeCondition(array $arPrices): bool
+    {
+        $isDisabledUpdatePriceInExtMode = $this->msSyncCatalogSettings->isDisabledUpdatePriceInExtMode();
+
+        $arExtPrices = Collection::collect($arPrices)
+            ->filter(fn ($arPrice) => (($arPrice['QUANTITY_FROM'] > 0) || ($arPrice['QUANTITY_TO'] > 0)))
+            ->toArray();
+
+        if ($isDisabledUpdatePriceInExtMode && !empty($arExtPrices)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public function processProductPrice($idProduct, array $listPricesForUpload): void
+    {
+        if (empty($listPricesForUpload)) {
+            return;
+        }
+
+        $dbPrices = Price::getList([
+            "order" => [
+                'ID' => 'DESC'
+            ],
+            "filter" => [
+                "PRODUCT_ID" => $idProduct
+            ]
+        ]);
+
+        $prices_from_site = [];
+        $listAllPrices = [];
+        while ($price = $dbPrices->fetch()) {
+            $prices_from_site[$price['CATALOG_GROUP_ID']][] = $price['ID'];
+            $listAllPrices[$price['CATALOG_GROUP_ID']][] = $price;
+        }
+
+        foreach ($listPricesForUpload as $key_price => $price_product) {
+            if (!empty($prices_from_site[$key_price])) {
+
+                if ($this->isSkipUpdatePriceByExtModeCondition($listAllPrices[$key_price])) {
+                    $this->productLogger->infoDetail(Loc::getMessage("SKIP_UPDATE_PRICE_PRODUCT", [
+                        "#PRODUCT_ID#" => $idProduct
+                    ]));
+
+                    continue;
+                }
+
+                if ($price_product['price'] > 0 || !$this->set_empty_props) {
+                    $set_mas_price = [
+                        'PRODUCT_ID' => $idProduct,
+                        'CATALOG_GROUP_ID' => $key_price,
+                        'PRICE' => $price_product['price'],
+                        'CURRENCY' => $price_product['currency']
+                    ];
+                    if (empty($set_mas_price['CURRENCY'])) {
+                        unset($set_mas_price['CURRENCY']);
+                    }
+                    $result = Price::update($prices_from_site[$key_price][0], $set_mas_price);
+
+                    $errors = $result->GetErrors();
+                    if (!empty($errors)) {
+                        foreach ($errors as $error) {
+                            $this->productLogger->info(Loc::getMessage('LOG_ERROR_PROD_PRICE_UPDATE', ["#PROD_ID#" => $idProduct]) . $error->getMessage());
+                        }
+                    }
+                } else if ($this->set_empty_props) {
+                    Price::delete($prices_from_site[$key_price][0]);
+                }
+            } else if ($price_product['price'] > 0 || !$this->set_empty_props) {
+                $set_mas_price = [
+                    'PRODUCT_ID' => $idProduct,
+                    'CATALOG_GROUP_ID' => $key_price,
+                    'PRICE' => $price_product['price'],
+                    'CURRENCY' => $price_product['currency']
+                ];
+                if (empty($set_mas_price['CURRENCY'])) {
+                    unset($set_mas_price['CURRENCY']);
+                }
+                $result = Price::add($set_mas_price);
+
+                $errors = $result->GetErrors();
+                if (!empty($errors)) {
+                    foreach ($errors as $error) {
+                        $this->productLogger->info(Loc::getMessage('LOG_ERROR_PROD_PRICE_ADD', ["#PROD_ID#" => $idProduct]) . $error->getMessage());
+                    }
+                }
+            }
+        }
+    }
+
+    public function getListSitePricesModification(array $listIDsModifications, array $msPriceModifications): array
+    {
+        if (empty($msPriceModifications)) {
+            return [];
+        }
+
+        $price_result = Price::getList([
+            "order" => ['ID' => 'DESC'],
+            "filter" => [
+                "PRODUCT_ID" => $listIDsModifications
+            ]
+        ]);
+
+        $prices_from_site = [];
+        $listAllPricesModifications = [];
+
+        while ($price = $price_result->fetch()) {
+            $prices_from_site[$price['PRODUCT_ID']][$price['CATALOG_GROUP_ID']][] = $price['ID'];
+            $listAllPricesModifications[$price['PRODUCT_ID']][$price['CATALOG_GROUP_ID']][] = $price;
+        }
+
+        return [
+            "prices_from_site" => $prices_from_site,
+            "listAllPricesModifications" => $listAllPricesModifications,
+        ];
+    }
+
+    public function processModificationPrice(int $skuID, array $msPriceModifications, array $pricesFromSite, array $listAllPricesModifications): void
+    {
+        foreach ($msPriceModifications as $key_price => $price_product) {
+            if (!empty($pricesFromSite[$skuID][$key_price])) {
+
+                if ($this->isSkipUpdatePriceByExtModeCondition($listAllPricesModifications[$skuID][$key_price])) {
+                    $this->productLogger->infoDetail(Loc::getMessage("SKIP_UPDATE_PRICE_SKU", [
+                        "#SKU_ID#" => $skuID
+                    ]));
+
+                    continue;
+                }
+
+                if ($price_product['price'] > 0 || !$this->set_empty_props) {
+                    $set_mas_price = [
+                        'PRODUCT_ID' => $skuID,
+                        'CATALOG_GROUP_ID' => $key_price,
+                        'PRICE' => $price_product['price'],
+                        'CURRENCY' => $price_product['currency']
+                    ];
+
+                    if (empty($set_mas_price['CURRENCY'])) {
+                        unset($set_mas_price['CURRENCY']);
+                    }
+
+                    $result = Price::update($pricesFromSite[$skuID][$key_price][0], $set_mas_price);
+
+                    $errors = $result->GetErrors();
+                    if (!empty($errors)) {
+                        foreach ($errors as $error) {
+                            $this->productLogger->info(Loc::getMessage('LOG_ERROR_OFFER_PRICE_UPDATE', ["#PROD_ID#" => $skuID]) . $error->getMessage());
+                        }
+                    }
+
+                } else if ($this->set_empty_props) {
+                    Price::delete($pricesFromSite[$skuID][$key_price][0]);
+                }
+            } else if ($price_product['price'] > 0 || !$this->set_empty_props) {
+                $set_mas_price = [
+                    'PRODUCT_ID' => $skuID,
+                    'CATALOG_GROUP_ID' => $key_price,
+                    'PRICE' => $price_product['price'],
+                    'CURRENCY' => $price_product['currency']
+                ];
+                if (empty($set_mas_price['CURRENCY'])) {
+                    unset($set_mas_price['CURRENCY']);
+                }
+
+                $result = Price::add($set_mas_price);
+
+                $errors = $result->GetErrors();
+                if (!empty($errors)) {
+                    foreach ($errors as $error) {
+                        $this->productLogger->info(Loc::getMessage('LOG_ERROR_OFFER_PRICE_ADD', ["#PROD_ID#" => $skuID]) . $error->getMessage());
+                    }
+                }
+            }
+        }
     }
 
     public function startSynk(): void
@@ -2327,7 +2550,7 @@ class CSyncProducts
                                 ->values()
                                 ->toArray();
 
-                            if ($this->isDropPreviousSectionBind) {
+                            if ($this->isDropPreviousSectionBind && (count($productMS['FIELDS_SET']['IBLOCK_SECTION']) > 1)) {
                                 $oldProductFolderSectionID = $this->productsSite[$productMS['FIELDS_SET']['EXTERNAL_ID']]['IBLOCK_SECTION_ID'] ?? 0;
                                 $productMS['FIELDS_SET']['IBLOCK_SECTION'] = Collection::collect($productMS['FIELDS_SET']['IBLOCK_SECTION'])
                                     ->filter(fn ($idSection) => $idSection != $oldProductFolderSectionID)
@@ -2392,70 +2615,7 @@ class CSyncProducts
                         $this->productLogger->info(Loc::getMessage('LOG_PROD_UPDATED_QUANTITY' . $this->modificator_log, ["#ID#" => $id_product]));
                     }
 
-                    $price_result = Price::getList([
-                        "order" => ['ID' => 'DESC'],
-                        "filter" => [
-                            "PRODUCT_ID" => $id_product
-                        ]
-                    ]);
-
-                    $prices_from_site = [];
-                    if (!empty($productMS['PRICES'])) {
-                        while ($price = $price_result->fetch()) {
-                            if (empty($prices_from_site[$price['CATALOG_GROUP_ID']])) {
-                                $prices_from_site[$price['CATALOG_GROUP_ID']] = $price['ID'];
-                            } else {
-                                Price::delete($price['ID']);
-                            }
-                        }
-                    }
-
-                    foreach ($productMS['PRICES'] as $key_price => $price_product) {
-                        if (!empty($prices_from_site[$key_price])) {
-                            if ($price_product['price'] > 0 || !$this->set_empty_props) {
-                                $set_mas_price = [
-                                    'PRODUCT_ID' => $id_product,
-                                    'CATALOG_GROUP_ID' => $key_price,
-                                    'PRICE' => $price_product['price'],
-                                    'CURRENCY' => $price_product['currency']
-                                ];
-                                if (empty($set_mas_price['CURRENCY'])) {
-                                    unset($set_mas_price['CURRENCY']);
-                                }
-
-                                $result = Price::update($prices_from_site[$key_price], $set_mas_price);
-
-                                $errors = $result->GetErrors();
-                                if (!empty($errors)) {
-                                    foreach ($errors as $error) {
-                                        $this->productLogger->info(Loc::getMessage('LOG_ERROR_PROD_PRICE_UPDATE', ["#PROD_ID#" => $id_product]) . $error->getMessage());
-                                    }
-                                }
-
-                            } else if ($this->set_empty_props) {
-                                Price::delete($prices_from_site[$key_price]);
-                            }
-
-                        } else if ($price_product['price'] > 0 || !$this->set_empty_props) {
-                            $set_mas_price = [
-                                'PRODUCT_ID' => $id_product,
-                                'CATALOG_GROUP_ID' => $key_price,
-                                'PRICE' => $price_product['price'],
-                                'CURRENCY' => $price_product['currency']
-                            ];
-                            if (empty($set_mas_price['CURRENCY'])) {
-                                unset($set_mas_price['CURRENCY']);
-                            }
-                            $result = Price::add($set_mas_price);
-
-                            $errors = $result->GetErrors();
-                            if (!empty($errors)) {
-                                foreach ($errors as $error) {
-                                    $this->productLogger->info(Loc::getMessage('LOG_ERROR_PROD_PRICE_ADD', ["#PROD_ID#" => $id_product]) . $error->getMessage());
-                                }
-                            }
-                        }
-                    }
+                    $this->processProductPrice($id_product, $productMS['PRICES'] ?? []);
 
                     if (is_array($productMS['modifications']) || is_object($productMS['modifications'])) {
                         $modifications_ids = [];
@@ -2463,23 +2623,9 @@ class CSyncProducts
                             $modifications_ids[] = $siteProduct['offers'][$uidforprice];
                         }
 
-                        $price_result = Price::getList([
-                            "order" => ['ID' => 'DESC'],
-                            "filter" => [
-                                "PRODUCT_ID" => $modifications_ids
-                            ]
-                        ]);
-
-                        $prices_from_site = [];
-                        if (!empty($productMS['modifications'])) {
-                            while ($price = $price_result->fetch()) {
-                                if (empty($prices_from_site[$price['PRODUCT_ID']][$price['CATALOG_GROUP_ID']])) {
-                                    $prices_from_site[$price['PRODUCT_ID']][$price['CATALOG_GROUP_ID']] = $price['ID'];
-                                } else {
-                                    Price::delete($price['ID']);
-                                }
-                            }
-                        }
+                        $arFormatPrices = $this->getListSitePricesModification($modifications_ids, $productMS['modifications']);
+                        $prices_from_site = !empty($arFormatPrices) ? $arFormatPrices['prices_from_site'] : [];
+                        $listAllPricesModifications = !empty($arFormatPrices) ? $arFormatPrices['listAllPricesModifications'] : [];
 
                         foreach ($productMS['modifications'] as $uid => $modification) {
                             $offer_id = $siteProduct['offers'][$uid];
@@ -2515,51 +2661,12 @@ class CSyncProducts
                                 ->addOrUpdateProduct(array_merge(['ID' => $offer_id], $modification['CATALOG_SET']));
 
                             if ($saveResultSKU->isSuccess()) {
-                                foreach ($modification['PRICES'] as $key_price => $price_product) {
-                                    if (!empty($prices_from_site[$offer_id][$key_price])) {
-                                        if ($price_product['price'] > 0 || !$this->set_empty_props) {
-                                            $set_mas_price = [
-                                                'PRODUCT_ID' => $offer_id,
-                                                'CATALOG_GROUP_ID' => $key_price,
-                                                'PRICE' => $price_product['price'],
-                                                'CURRENCY' => $price_product['currency']
-                                            ];
-                                            if (empty($set_mas_price['CURRENCY'])) {
-                                                unset($set_mas_price['CURRENCY']);
-                                            }
-
-                                            $result = Price::update($prices_from_site[$offer_id][$key_price], $set_mas_price);
-
-                                            $errors = $result->GetErrors();
-                                            if (!empty($errors)) {
-                                                foreach ($errors as $error) {
-                                                    $this->productLogger->info(Loc::getMessage('LOG_ERROR_OFFER_PRICE_UPDATE', ["#PROD_ID#" => $id_product]) . $error->getMessage());
-                                                }
-                                            }
-
-                                        } else if ($this->set_empty_props) {
-                                            Price::delete($prices_from_site[$offer_id][$key_price]);
-                                        }
-                                    } else if ($price_product['price'] > 0 || !$this->set_empty_props) {
-                                        $set_mas_price = [
-                                            'PRODUCT_ID' => $offer_id,
-                                            'CATALOG_GROUP_ID' => $key_price,
-                                            'PRICE' => $price_product['price'],
-                                            'CURRENCY' => $price_product['currency']
-                                        ];
-                                        if (empty($set_mas_price['CURRENCY'])) {
-                                            unset($set_mas_price['CURRENCY']);
-                                        }
-                                        $result = Price::add($set_mas_price);
-
-                                        $errors = $result->GetErrors();
-                                        if (!empty($errors)) {
-                                            foreach ($errors as $error) {
-                                                $this->productLogger->info(Loc::getMessage('LOG_ERROR_OFFER_PRICE_ADD', ["#PROD_ID#" => $id_product]) . $error->getMessage());
-                                            }
-                                        }
-                                    }
-                                }
+                                $this->processModificationPrice(
+                                    $offer_id,
+                                    $modification['PRICES'] ?? [],
+                                    $prices_from_site,
+                                    $listAllPricesModifications
+                                );
                             } else {
                                 throw new Exception(Loc::getMessage("ERROR_ADD_ITEM_CATALOG", [
                                     "#ID#" => $offer_id,
