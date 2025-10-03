@@ -13,9 +13,9 @@ return [
 	// prodDomain, prodIP, prodDocumentRoot необходимо заполнить для максимально точной работы метода isProd()
 	'app'         => [
 		'value'    => [
-			'prodDomain'       => 'demo.axitest.ru',
-			'prodIP'           => '46.149.227.225',
-			'prodDocumentRoot' => '/var/www/html/demo.axitest.ru',
+			'prodDomain'       => 'xn--80aeabdl2b2assa8b.xn--p1ai',
+			'prodIP'           => '46.149.227.226',
+			'prodDocumentRoot' => '/var/www/bx132084/data/www/xn--80aeabdl2b2assa8b.xn--p1ai',
 		],
 		'readonly' => true,
 	],
@@ -24,7 +24,7 @@ return [
 	'seo'         => [
 		'value'    => [
 			'ymec'           => false, // включить электронную коммерцию
-			'redirect'       => false, // включить механизм редиректов
+			'redirect'       => true, // включить механизм редиректов
 			'redirectLog'    => false, // включить запись редиректов в глобальный лог с ротацией
 			'redirectParams' => [
 				'FILE_CSV'                => __DIR__ . '/lib/Seo/redirects.csv', //Файл с редиректами
