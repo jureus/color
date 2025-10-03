@@ -1,7 +1,7 @@
 <?$APPLICATION->IncludeComponent(
 	"aspro:com.banners.premier", 
 	".default", 
-	array(
+	[
 		"IBLOCK_TYPE" => "aspro_premier_adv",
 		"IBLOCK_ID" => "38",
 		"SET_BANNER_FROM_TYPE" => "Y",
@@ -15,18 +15,18 @@
 		"SORT_BY2" => "ID",
 		"SORT_ORDER2" => "ASC",
 		"FILTER_NAME" => "",
-		"FIELD_CODE" => array(
+		"FIELD_CODE" => [
 			0 => "NAME",
 			1 => "PREVIEW_TEXT",
 			2 => "PREVIEW_PICTURE",
 			3 => "DETAIL_PICTURE",
 			4 => "",
-		),
-		"PROPERTY_CODE" => array(
+		],
+		"PROPERTY_CODE" => [
 			0 => "",
 			1 => "TYPE_BANNERS",
 			2 => "",
-		),
+		],
 		"CHECK_DATES" => "Y",
 		"DETAIL_URL" => "",
 		"AJAX_MODE" => "N",
@@ -67,13 +67,13 @@
 		"MESSAGE_404" => "",
 		"HEADER_OPACITY" => true,
 		"SET_FROM_PARAMS" => "Y",
-		"BANNER_TYPE" => "type_1",
+		"BANNER_TYPE" => "type_2",
 		"WIDE_TEXT" => "FROM_THEME",
 		"CONTENT_NARROW" => "FROM_THEME",
 		"HEIGHT_BANNER" => "FROM_THEME",
 		"COMPOSITE_FRAME_MODE" => "A",
 		"COMPOSITE_FRAME_TYPE" => "AUTO",
 		"NO_OFFSET_BANNER" => "FROM_THEME"
-	),
+	],
 	false
 );?>

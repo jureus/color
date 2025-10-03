@@ -1,1 +1,1 @@
-<a class="no-decoration" href="mailto:info@next.aspro-demo.ru">info@premier.aspro-demo.ru</a>
+<a class="no-decoration" href="mailto:infogst@yandex.ru">infogst@yandex.ru</a>

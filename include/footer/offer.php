@@ -1,1 +1,0 @@
-<a class="dark_link" href="/legal-info/offer/">Оферта</a>

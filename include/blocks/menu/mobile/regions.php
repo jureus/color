@@ -25,13 +25,21 @@ $arOptions = $arConfig['PARAMS'];
             </div>
 
             <?if ($arOptions['USE_REGIONALITY']):?>
-                <ul class="mobilemenu__menu-dropdown dropdown">
+                <ul class="mobilemenu__menu-dropdown dropdown gap">
                     <?/* back button */?>
                     <?TSolution\Functions::showBlockHtml(['FILE' => 'menu/mobile/partials/button_prev.php']);?>
                     <?/** */?>
 
-                    <li class="menu_autocomplete menu_autocomplete--regions">
-                        <div class="h-search autocomplete-block p-inline p-inline--12" id="title-search-city">
+                    <li class="mobilemenu__menu-item mobilemenu__menu-item--title">
+                        <div class="link-wrapper">
+                            <div class="mobilemenu__item-link no-decoration flexbox pt pt--8 mb mb--16 stroke-dark-parent-all stroke-dark-light mobilemenu__menu-parent-link">
+                                <span class="font_18 fw-500"><?=$arOptions['CURRENT_REGION_TITLE_IN_HEADER'];?></span>
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="menu_autocomplete menu_autocomplete--regions mb mb--16 mt">
+                        <div class="h-search autocomplete-block" id="title-search-city">
                             <div class="relative search fill-dark-light-block">
                                 <input id="mobile-region-search" class="autocomplete text search-input font_15 form-control" type="text" placeholder="<?=Loc::getMessage('CITY_PLACEHOLDER');?>">
                                 <div class="search-button-div">
@@ -42,7 +50,7 @@ $arOptions = $arConfig['PARAMS'];
                         </div>
                     </li>
 
-                    <li class="menu-item-fixed scrollbar">
+                    <li class="menu-item-fixed scrollbar m-block">
                         <ul class="mobile-cities pl">
                             <?if (!$arOptions['ONLY_SEARCH_ROW']):?>
                                 <li><div class="loadings" style="height:47px;"></div></li>

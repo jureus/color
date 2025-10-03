@@ -1,1 +1,1 @@
-Продолжая, вы соглашаетесь с <a href="/legal-info/privacy-policy/" target="_blank">политикой конфиденциальности</a>
+Продолжая, вы соглашаетесь с <a href="/legal-info/personal-info/" target="_blank">политикой конфиденциальности</a>

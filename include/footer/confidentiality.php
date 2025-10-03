@@ -1,1 +1,1 @@
-<a class="dark_link" href="/legal-info/privacy-policy/">Конфиденциальность</a>
+<a class="dark_link" href="/legal-info/">Правовая информация</a>

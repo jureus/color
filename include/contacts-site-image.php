@@ -1,1 +1,1 @@
-<img itemprop="image" src="<?=SITE_DIR?>images/mediacontent/branch-2.jpg" alt="Компания" title="Компания" class="img">
+<img src="/upload/medialibrary/f99/ggz36q47stuz082mt5jtuqymjwwq03ic/DSC_9777.jpg" itemprop="image" alt="Главцветторг" title="Главцветторг" class="img">

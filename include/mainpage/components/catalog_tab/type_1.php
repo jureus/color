@@ -13,7 +13,7 @@ if (!include_once($_SERVER['DOCUMENT_ROOT'].SITE_TEMPLATE_PATH.'/vendor/php/solu
 <?$APPLICATION->IncludeComponent(
 	"aspro:tabs.premier", 
 	".default", 
-	array(
+	[
 		"CACHE_FILTER" => "Y",
 		"CACHE_GROUPS" => "N",
 		"CACHE_TIME" => "36000000",
@@ -26,7 +26,7 @@ if (!include_once($_SERVER['DOCUMENT_ROOT'].SITE_TEMPLATE_PATH.'/vendor/php/solu
 		"IBLOCK_ID" => "14",
 		"IBLOCK_TYPE" => "aspro_premier_catalog",
 		"PARENT_SECTION" => "",
-		"PROPERTY_CODE" => array(
+		"PROPERTY_CODE" => [
 			0 => "HIT",
 			1 => "BRAND",
 			2 => "FORM_ORDER",
@@ -39,21 +39,21 @@ if (!include_once($_SERVER['DOCUMENT_ROOT'].SITE_TEMPLATE_PATH.'/vendor/php/solu
 			9 => "DATE_COUNTER",
 			10 => "RECOMMEND",
 			11 => "",
-		),
+		],
 		"ELEMENT_SORT_FIELD" => "SORT",
 		"ELEMENT_SORT_FIELD2" => "ID",
 		"ELEMENT_SORT_ORDER" => "ASC",
 		"ELEMENT_SORT_ORDER2" => "ASC",
-		"TITLE" => "Лучшие предложения",
+		"TITLE" => "Хиты продаж",
 		"COMPONENT_TEMPLATE" => ".default",
 		"SECTION_ID" => "",
 		"SECTION_CODE" => "",
-		"FIELD_CODE" => array(
+		"FIELD_CODE" => [
 			0 => "NAME",
 			1 => "PREVIEW_PICTURE",
 			2 => "DETAIL_PICTURE",
 			3 => "",
-		),
+		],
 		"ELEMENTS_TABLE_TYPE_VIEW" => "FROM_MODULE",
 		"SHOW_SECTION" => "Y",
 		"COUNT_IN_LINE" => "4",
@@ -66,7 +66,7 @@ if (!include_once($_SERVER['DOCUMENT_ROOT'].SITE_TEMPLATE_PATH.'/vendor/php/solu
 		"ADD_PICT_PROP" => "PHOTOS",
 		"MAX_GALLERY_ITEMS" => "5",
 		"SKU_IBLOCK_ID" => "15",
-		"SKU_PROPERTY_CODE" => array(
+		"SKU_PROPERTY_CODE" => [
 			0 => "STATUS",
 			1 => "PRICE_CURRENCY",
 			2 => "PRICE",
@@ -79,15 +79,15 @@ if (!include_once($_SERVER['DOCUMENT_ROOT'].SITE_TEMPLATE_PATH.'/vendor/php/solu
 			9 => "SIZES4",
 			10 => "SIZES5",
 			11 => "SIZES3",
-		),
-		"SKU_TREE_PROPS" => array(
+		],
+		"SKU_TREE_PROPS" => [
 			0 => "COLOR_REF",
 			1 => "SIZES",
 			2 => "VOLUME",
 			3 => "SIZES4",
 			4 => "SIZES5",
 			5 => "SIZES3",
-		),
+		],
 		"TYPE_TEMPLATE" => "catalog_block",
 		"NARROW" => "FROM_THEME",
 		"ITEMS_OFFSET" => "FROM_THEME",
@@ -101,6 +101,7 @@ if (!include_once($_SERVER['DOCUMENT_ROOT'].SITE_TEMPLATE_PATH.'/vendor/php/solu
 		"PAGE_ELEMENT_COUNT" => "",
 		"SHOW_TABS" => "FROM_THEME",
 		"INDEX_PAGE_OPTIONS" => strtoupper(basename(dirname(__FILE__))),
-	),
+		"PREVIEW_TEXT_INCLUDE_NAME" => ""
+	],
 	false
 );?>
