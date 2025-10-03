@@ -304,7 +304,7 @@ class CSyncComplect
                 if (!empty($externals_and_ids[$item_by_complect['assortment']['externalCode']])) {
                     $items[] = [
                         'ITEM_ID' => $externals_and_ids[$item_by_complect['assortment']['externalCode']],
-                        'QUANTITY' => intval($item_by_complect['quantity']),
+                        'QUANTITY' => max(1, round((float)$item_by_complect['quantity'])),
                         'SORT' => 100,
                     ];
                 }
