@@ -49,3 +49,11 @@ form[name='catalog-delivery'] .catalog-delivery-fields {
         inset: -8px;
     }
 }
+
+.detail-gallery-big-wrapper .detail-gallery-big__picture {
+    transition: scale .6s ease;
+}
+
+.detail-gallery-big-wrapper .detail-gallery-big__picture:hover {
+    scale: 1.1;
+}
