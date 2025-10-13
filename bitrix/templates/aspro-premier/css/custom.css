@@ -35,3 +35,17 @@
 form[name='catalog-delivery'] .catalog-delivery-fields {
     display: none;
 }
+
+.catalog_block_template .section-gallery-wrapper__item img {
+    transition: scale .6s ease;
+}
+
+.catalog_block_template .section-gallery-wrapper__item:hover img {
+    scale: 1.1;
+}
+
+@media (min-width: 769px) {
+    .grey-bg-goods-y .grid-list .catalog-block__item:hover .catalog-block__underlay {
+        inset: -8px;
+    }
+}
