@@ -80,6 +80,7 @@ test.php
 # шаблоны
 !/bitrix/templates/
 /bitrix/templates/*
+!/bitrix/templates/.default
 !/bitrix/templates/aspro-premier
 !/bitrix/templates/aspro-premier-mobile
 
