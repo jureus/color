@@ -15,13 +15,13 @@
     );
 
 	$bMobileScrolledItems = (
-		!isset($arParams['MOBILE_SCROLLED']) || 
+		!isset($arParams['MOBILE_SCROLLED']) ||
 		(isset($arParams['MOBILE_SCROLLED']) && $arParams['MOBILE_SCROLLED'])
 	);
-	
+
 	$gridClass = ['grid-list'];
 	$gridClass[] = \TSolution\Functions::getGridClassByCount(['992', '1200'], $arParams['ELEMENTS_ROW']);
-	
+
 	if (!$bOneElement && $bMobileScrolledItems) {
 		$gridClass[] = 'mobile-scrolled mobile-offset mobile-scrolled--items-2';
 	} else {
@@ -80,7 +80,15 @@
 		<?elseif ($bItemOffset):?>
 			<div class="maxwidth-theme maxwidth-theme--no-maxwidth">
 		<?endif;?>
-
+			<?php if(!empty($arParams['BLOCK_TITLE'])): ?>
+			<div class="index-block__title-wrapper mb mb--32">
+				<div class="index-block__part--left">
+					<h2 class="index-block__title switcher-title font_24" data-heading-tag="H2">
+						<span><?=$arParams['BLOCK_TITLE']?></span>
+					</h2>
+				</div>
+			</div>
+			<?php endif; ?>
 			<div class="ui-cards <?=$gridClass?>">
 				<?foreach ($arResult['ITEMS'] as $arItem) {
 					$this->AddEditAction($arItem['ID'], $arItem['EDIT_LINK'], CIBlock::GetArrayByID($arItem['IBLOCK_ID'], 'ELEMENT_EDIT'));
@@ -103,7 +111,7 @@
 							<?if($arItem['DISPLAY_PROPERTIES']['TOP_TEXT'] && $arItem['DISPLAY_PROPERTIES']['TOP_TEXT']['VALUE']):?>
 								<div class="font_13 color_light color_light--opacity lineclamp-2 mb mb--8 relative z-index-1"><?=$arItem['DISPLAY_PROPERTIES']['TOP_TEXT']['VALUE'];?></div>
 							<?endif;?>
-							
+
 							<?if($sUrl):?>
 								<a class="<?=$fontClass?> color_light no-decoration fw-500 lineclamp-2 mb mb--auto relative z-index-1" href="<?=$sUrl?>">
 							<?else:?>

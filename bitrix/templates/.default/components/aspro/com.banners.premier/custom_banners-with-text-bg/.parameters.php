@@ -18,6 +18,10 @@ if (strpos($_SESSION['src_path_component'], 'custom') === false) {
 $arTemplateParameters = array_merge(
 	$arTmpConfig,
 	array(
+        "BLOCK_TITLE" => [
+            "NAME" => "Заголовок блока",
+            "TYPE" => "STRING",
+        ],
 		"WIDE" => Array(
 			"NAME" => GetMessage("T_NARROW"),
 			"TYPE" => "LIST",
