@@ -4,6 +4,12 @@ $APPLICATION->SetPageProperty("description", "Каталог Главцветт�
 $APPLICATION->SetPageProperty("title", "Каталог цветов и подарков — Главцветторг");
 $APPLICATION->SetPageProperty("viewed_show", "Y");
 $APPLICATION->SetTitle("Каталог");
+global $arRegionLink;
+
+//$arRegionLink[] = [">CATALOG_STORE_AMOUNT_4"=>0];
+// брать из куки выбранный склад (или еще откуда-то)
+// и добавлять в фильтр условие наличия по складу
+// значение CATALOG_STORE_AMOUNT_<ID-склада>
 ?><?$APPLICATION->IncludeComponent(
 	"bitrix:catalog", 
 	"main", 
