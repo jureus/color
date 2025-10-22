@@ -36,6 +36,10 @@ form[name='catalog-delivery'] .catalog-delivery-fields {
     display: none;
 }
 
+.catalog_block_template  .section-gallery-wrapper__item {
+    will-change: opacity, transform;
+}
+
 .catalog_block_template .section-gallery-wrapper__item img {
     transition: scale .6s ease;
 }
