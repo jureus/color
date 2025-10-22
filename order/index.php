@@ -55,7 +55,7 @@ if (TSolution::GetFrontParametrValue('ORDER_VIEW') !== 'Y') {
 		"SHOW_COUPONS_DELIVERY" => "Y",
 		"SHOW_COUPONS_PAY_SYSTEM" => "Y",
 		"SHOW_NEAREST_PICKUP" => "N",
-		"DELIVERIES_PER_PAGE" => "8",
+		"DELIVERIES_PER_PAGE" => "50",
 		"PAY_SYSTEMS_PER_PAGE" => "8",
 		"PICKUPS_PER_PAGE" => "5",
 		"SHOW_MAP_IN_PROPS" => "Y",
