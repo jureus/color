@@ -166,4 +166,11 @@ $APPLICATION->SetTitle("Контакты");
 	false
 );?>
 <?endif;?>
+
+    <style>
+        .contacts-v2 .contacts__row .contacts__col--right{
+            display: none;
+        }
+    </style>
+
 <?require($_SERVER["DOCUMENT_ROOT"]."/bitrix/footer.php");?>
