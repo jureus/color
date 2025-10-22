@@ -37,7 +37,7 @@ form[name='catalog-delivery'] .catalog-delivery-fields {
 }
 
 .catalog_block_template  .section-gallery-wrapper__item {
-    will-change: opacity, transform;
+    will-change: contents;
 }
 
 .catalog_block_template .section-gallery-wrapper__item img {
