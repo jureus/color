@@ -7,7 +7,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <div class="catalog-detail__item flex-1">
         <?$APPLICATION->IncludeComponent(
             'bitrix:catalog.element',
-            'main',
+            'custom',
             [
                 'DISPLAY_NAME' => $arParams['DISPLAY_NAME'],
                 'SEF_FOLDER' => $arParams['SEF_FOLDER'],
