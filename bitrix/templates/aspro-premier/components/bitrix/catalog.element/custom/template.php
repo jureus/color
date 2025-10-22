@@ -8,6 +8,7 @@ $this->setFrameMode(true);
 
 global $arTheme;
 
+use Axi\Models\Catalog;
 use Bitrix\Main\Localization\Loc;
 
 $bUseSchema            = !(isset($arParams['NO_USE_SHCEMA_ORG']) && $arParams['NO_USE_SHCEMA_ORG'] == 'Y');
@@ -591,6 +592,35 @@ if ($arParams['USE_GIFTS_DETAIL'] === 'Y') {
 								]); ?>
 								<h1 class="font_24 switcher-title js-popup-title mb mb--0"><?= $elementName; ?></h1>
 								<?php TSolution\Product\Common::showSubTitle($arResult, 'font_14 mt mt--8'); ?>
+
+								<?php
+								$arPriceConfig = [
+									'PRICE_CODE'    => $arParams['PRICE_CODE'],
+									'PRICE_FONT'    => 16,
+									'PRICEOLD_FONT' => 14,
+								];
+
+								$prices = new TSolution\Product\Prices(
+									$arCurrentOffer ? $arCurrentOffer : $arResult,
+									$arParams,
+									[
+										'PRICE_FONT'    => 16,
+										'PRICEOLD_FONT' => 14,
+										'SHOW_SCHEMA'   => false
+									]
+								);
+								?>
+
+								<?php if (!$arResult['PRODUCT_ANALOG']): ?>
+									<div class="catalog-detail__price catalog-detail__info--margined js-popup-price"
+									     data-price-config='<?= str_replace(
+										     '\'',
+										     '"',
+										     CUtil::PhpToJSObject($arPriceConfig, false, true)
+									     ); ?>'>
+										<?php $prices->show(); ?>
+									</div>
+								<?php endif; ?>
 							</div>
 
 							<?php
@@ -804,6 +834,17 @@ if ($arParams['USE_GIFTS_DETAIL'] === 'Y') {
 						<?php ob_start(); ?>
 						<div class="grid-list__item">
 							<div class="catalog-detail__forms grid-list grid-list--items font_13">
+								<?php
+								$ratio = Catalog::getProductRatio($arResult['PROPERTIES'][Catalog::CATALOG_RATIO_PROPERTY]['VALUE']);
+								$measure = $prices->getCurrentPrice()['MEASURE'];
+								if ($ratio != 1): ?>
+									<div class="grid-list__item">
+										<div class="font_13 secondary-color">
+											Минимум <?= $ratio; ?> <?= $measure ?> (1 упаковка)
+										</div>
+									</div>
+								<?php endif; ?>
+								
 								<?php // status?>
 								<?php if (strlen($status)): ?>
 									<div class="grid-list__item">
@@ -991,7 +1032,21 @@ if ($arParams['USE_GIFTS_DETAIL'] === 'Y') {
 											     '"',
 											     CUtil::PhpToJSObject($arPriceConfig, false, true)
 										     ); ?>'>
-											<?php $prices->show(); ?>
+											<?php
+											$printRatioPrice = Catalog::getPrintRatioPrice($prices, $arResult);
+											?>
+
+											<?php if ($printRatioPrice): ?>
+												<div class="price color_dark">
+													<div class="price__new fw-500">
+													<span class="price__new-val font_<?= $arPriceConfig['PRICE_FONT'] ?>">
+														<?= $printRatioPrice; ?>
+													</span>
+													</div>
+												</div>
+											<?php else: ?>
+												<?php $prices->show(); ?>
+											<?php endif; ?>
 										</div>
 									<?php endif; ?>
 
@@ -1242,6 +1297,11 @@ if ($arParams['USE_GIFTS_DETAIL'] === 'Y') {
 						<?php if (strlen($arResult['INCLUDE_PRICE'])): ?>
 							<div class="price_txt font_13 secondary-color">
 								<?= $arResult['INCLUDE_PRICE']; ?>
+							</div>
+						<?php endif; ?>
+						<?php if ($ratio != 1): ?>
+							<div class="price_txt font_13 secondary-color">
+								Данный цветок продается упаковками
 							</div>
 						<?php endif; ?>
 					</div>

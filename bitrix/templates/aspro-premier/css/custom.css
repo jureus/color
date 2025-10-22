@@ -82,3 +82,7 @@ form[name='catalog-delivery'] .catalog-delivery-fields {
     height: 56px;
     flex-shrink: 0;
 }
+
+.catalog-detail__main-part--right .price_txt p {
+    margin-bottom: 0;
+}

@@ -2,6 +2,7 @@
 
 namespace Axi\Models;
 
+use CCurrencyLang;
 use CCatalogProduct;
 
 class Catalog
@@ -28,6 +29,25 @@ class Catalog
 		}
 
 		return $arPrice['DISCOUNT_PRICE'];
+	}
+
+	public static function getProductRatio($ratio = 1)
+	{
+		return str_replace(',', '.', $ratio);
+	}
+
+	public static function getPrintRatioPrice($obPrice, $arResult)
+	{
+		$currentPrice = $obPrice->getCurrentPrice();
+
+		if (empty($currentPrice)) {
+			return false;
+		}
+
+		$ratio      = self::getProductRatio($arResult['PROPERTIES'][self::CATALOG_RATIO_PROPERTY]['VALUE']);
+		$ratioPrice = $currentPrice['DISCOUNT_VALUE'] * $ratio;
+
+		return CCurrencyLang::CurrencyFormat($ratioPrice, $currentPrice['CURRENCY']);
 	}
 
 	public static function updatePriceProperty($productId, $price): void
