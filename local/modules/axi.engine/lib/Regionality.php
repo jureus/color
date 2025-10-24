@@ -15,8 +15,10 @@ class Regionality
 {
 	public const DEFAULT_CITY = "Москва";
 	public const LANG = "ru";
+	public const REGIONALITY_IBLOCK_ID = 1;
 	public const SUGGEST_LIMIT = 20;
 	public const COOKIE_SELECTED_CITY = "GEO_SELECTED_CITY";
+	public const COOKIE_SELECTED_SHOP_ID = "GEO_SELECTED_SHOP_ID";
 
 	private array $arData = [];
 	private string $currentCity;
