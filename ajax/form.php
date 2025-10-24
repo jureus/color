@@ -68,6 +68,8 @@ try {
 		@include 'stores.php';
 	} elseif ($form_id == 'ocb') {
 		@include 'oneclickbuy.php';
+	} elseif ($form_id == 'shop_chooser') {
+		@include 'shop_chooser.php';
 	} elseif ($form_id === 'include_block') {
 		$includeFile  = '';
 		$includeTitle = htmlspecialcharsbx($request['block_title'] ?? '');

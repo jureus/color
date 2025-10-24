@@ -20,19 +20,31 @@ if ($topPartColor !== 'TRANSPARENT') {
 <div class="<?=TSolution\Utils::implodeClasses($headerTopPartClassList);?>" data-ajax-load-block="HEADER_TOP_PART">
     <div class="<?=htmlspecialcharsbx($headerMaxWidthClassList);?>">
         <div class="line-block line-block--gap line-block--gap-16 line-block--gap line-block--justify-between <?if ($bTopPartTransparent):?><?=TSolution::ShowPageProps('banner_color_class');?><?endif;?>">
-            <?/* region */?>
-            <?if ($bIncludeRegionsList):?>
-                <?$blockOptions = array(
-                    'PARAM_NAME' => 'HEADER_TOGGLE_REGION',
-                    'BLOCK_TYPE' => 'REGION',
-                    'IS_AJAX' => $bAjax,
-                    'AJAX_BLOCK' => $ajaxBlock,
-                    'VISIBLE' => true,
-                    'WRAPPER' => 'line-block__item icon-block--with_icon',
-                );?>
-                <?\TSolution\Functions::showHeaderBlock($blockOptions);?>
-            <?endif;?>
-            <?/** */?>
+	        <?php /* region */ ?>
+	        <div class="site-header__city">
+		        <button type="button"
+		                class="js_city_change dropdown-select__title regions__chooser fill-dark-light-block btn--no-btn-appearance"
+		                data-event="jqm"
+		                data-name="shop_chooser"
+		                data-param-form_id="shop_chooser">
+			        <i class="svg inline icon-block__icon icon-block__icon--sm banner-light-icon-fill fill-dark-target inline "
+			           aria-hidden="true">
+				        <svg width="16" height="16">
+					        <use xlink:href="/bitrix/templates/aspro-premier/images/svg/header_icons.svg?#region-custom"></use>
+				        </svg>
+			        </i>
+			        <span class="regions__name icon-block__text font_13 color-dark-target link-opacity-color">
+					         Все магазины
+				        </span>
+			        <i class="svg inline icon-block__icon icon-block__icon--dropdown header-menu__wide-submenu-right-arrow banner-light-icon-fill fill-dark-target fill-button-color-target inline "
+			           aria-hidden="true">
+				        <svg width="5" height="3">
+					        <use xlink:href="/bitrix/templates/aspro-premier/images/svg/arrows.svg?#down"></use>
+				        </svg>
+			        </i>
+		        </button>
+	        </div>
+	        <?php /** */ ?>
 
 
             <?/* menu button */?>
