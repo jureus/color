@@ -1,18 +1,62 @@
-<?
+<?php
+
+use Axi\App;
+use Axi\Regionality;
+use Axi\Models\Catalog;
+use Bitrix\Iblock\ElementTable;
+use Bitrix\Catalog\ProductTable;
+use Bitrix\Main\Entity\ReferenceField;
+
+/** @global CMain $APPLICATION */
+
 require($_SERVER["DOCUMENT_ROOT"]."/bitrix/header.php");
 $APPLICATION->SetPageProperty("description", "Каталог Главцветторг: свежие срезанные цветы, букеты, горшечные растения, мягкие игрушки и открытки. Удобный выбор и доставка по Новокузнецку.");
 $APPLICATION->SetPageProperty("title", "Каталог цветов и подарков — Главцветторг");
 $APPLICATION->SetPageProperty("viewed_show", "Y");
 $APPLICATION->SetTitle("Каталог");
-global $arRegionLink;
 
-//$arRegionLink[] = [">CATALOG_STORE_AMOUNT_4"=>0];
-// брать из куки выбранный склад (или еще откуда-то)
-// и добавлять в фильтр условие наличия по складу
-// значение CATALOG_STORE_AMOUNT_<ID-склада>
+global $arRegionLink;
+$shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
+
+if (!empty($shopIdCookie)) {
+	$arSets = [];
+
+	$obSets = ProductTable::getList([
+		'select'  => [
+			'ID'
+		],
+		'filter'  => [
+			'=TYPE'                     => ProductTable::TYPE_SET,
+			'=IBLOCK_ELEMENT.IBLOCK_ID' => Catalog::CATALOG_IBLOCK_ID,
+			'=IBLOCK_ELEMENT.ACTIVE'    => 'Y',
+		],
+		'runtime' => [
+			new ReferenceField(
+				'IBLOCK_ELEMENT',
+				ElementTable::class,
+				['=this.ID' => 'ref.ID']
+			),
+		],
+	]);
+
+	while ($arSet = $obSets->fetch()) {
+		$arSets[] = $arSet['ID'];
+	}
+
+	if (!empty($arSets)) {
+		$arRegionLink[] = [
+			'LOGIC' => 'OR',
+			[">STORE_AMOUNT_$shopIdCookie" => 0],
+			['ID' => $arSets],
+		];
+	} else {
+		$arRegionLink[] = [">STORE_AMOUNT_$shopIdCookie" => 0];
+	}
+}
+
 ?><?$APPLICATION->IncludeComponent(
-	"bitrix:catalog", 
-	"main", 
+	"bitrix:catalog",
+	"main",
 	[
 		"IBLOCK_TYPE" => "aspro_premier_catalog",
 		"IBLOCK_ID" => "14",
