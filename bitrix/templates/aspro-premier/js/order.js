@@ -1,3 +1,25 @@
+function showShopChooserPopup() {
+  let trigger = BX.create({
+    tag: "div",
+    attrs: {
+      "data-event": "jqm",
+      "data-name": "shop_chooser",
+      "data-param-form_id": "shop_chooser",
+    },
+  });
+
+  BX.append(trigger, document.body);
+
+  $(trigger).jqmEx();
+  BX.fireEvent(trigger, 'click');
+
+  setTimeout(function () {
+    if (trigger && trigger.parentNode) {
+      trigger.parentNode.removeChild(trigger);
+    }
+  }, 100);
+}
+
 function orderAction(e) {
   const showPhoneMask = (className) => {
     if (typeof appAspro === "object" && appAspro && appAspro.phone) {
@@ -618,6 +640,22 @@ function orderAction(e) {
 
       // fix hide total block
       $(window).scroll();
+
+      if (typeof BX.Sale.OrderAjaxComponent !== "undefined" && typeof BX.Sale.OrderAjaxComponent.doSaveAction !== "undefined" && typeof BX.Sale.OrderAjaxComponent.oldDoSaveAction === "undefined") {
+        BX.Sale.OrderAjaxComponent.oldDoSaveAction = BX.Sale.OrderAjaxComponent.doSaveAction;
+        BX.Sale.OrderAjaxComponent.doSaveAction = function () {
+          if (!BX.getCookie('AXI_GEO_SELECTED_SHOP_ID')) {
+            if (typeof JNoticeSurface === "function") {
+              let surface = JNoticeSurface.get();
+              surface.onResultError({error: 'Выберите магазин перед оформлением заказа'});
+            }
+            showShopChooserPopup();
+            return;
+          }
+
+          return BX.Sale.OrderAjaxComponent.oldDoSaveAction.call(this);
+        };
+      }
 
       if (checkCounters() && typeof BX.Sale.OrderAjaxComponent.oldSaveOrder === "undefined") {
         var saveFunc = typeof BX.Sale.OrderAjaxComponent.saveOrder !== "undefined" ? "saveOrder" : "saveOrderWithJson";
