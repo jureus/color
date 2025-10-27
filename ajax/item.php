@@ -1,4 +1,7 @@
 <?
+
+use Axi\App;
+use Axi\Regionality;
 use Bitrix\Main\Web\Json,
 	Bitrix\Main\SystemException,
 	Bitrix\Main\Loader,
@@ -17,6 +20,18 @@ $arResult = [
 	'items' => [],
 	'count' => 0,
 ];
+
+$shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
+
+if (empty($shopIdCookie)) {
+	$arResult = [
+		'success' => false,
+		'error' => 'Выберите магазин перед добавлением товара в корзину',
+		'needSelectShop' => true,
+	];
+
+	die(Json::encode($arResult));
+}
 
 // change item state
 try {

@@ -525,6 +525,10 @@ if (typeof window.JItemAction === "undefined") {
           let surface = JNoticeSurface.get();
           surface.onResultError(data);
         }
+
+        if (data.needSelectShop) {
+          this.showShopChooserPopup();
+        }
       }
 
       this.finalRequestActions();
@@ -1409,6 +1413,30 @@ if (typeof window.JItemAction === "undefined") {
       }),
       that
     );
+  };
+
+  JItemActionBasket.prototype.showShopChooserPopup = function () {
+    if (this.valid) {
+      let trigger = BX.create({
+        tag: "div",
+        attrs: {
+          "data-event": "jqm",
+          "data-name": "shop_chooser",
+          "data-param-form_id": "shop_chooser",
+        },
+      });
+
+      BX.append(trigger, document.body);
+
+      $(trigger).jqmEx();
+      BX.fireEvent(trigger, 'click');
+
+      setTimeout(function() {
+        if (trigger && trigger.parentNode) {
+          trigger.parentNode.removeChild(trigger);
+        }
+      }, 100);
+    }
   };
 
   JItemActionBasket.prototype.onRequestSuccess = function (response) {
