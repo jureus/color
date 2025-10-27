@@ -1,3 +1,29 @@
+function checkShopActive(callback) {
+  let shopId = BX.getCookie('AXI_GEO_SELECTED_SHOP_ID');
+
+  if (!shopId) {
+    if (callback) callback(false);
+    return;
+  }
+
+  BX.ajax({
+    url: '/ajax/check_shop_active.php',
+    method: 'POST',
+    dataType: 'json',
+    data: {
+      shop_id: shopId,
+      sessid: BX.bitrix_sessid()
+    },
+    onsuccess: (result) => {
+      const isActive = result?.success && result?.active;
+      callback?.(isActive);
+    },
+    onfailure: () => {
+      callback?.(false);
+    }
+  });
+}
+
 function showShopChooserPopup() {
   let trigger = BX.create({
     tag: "div",
@@ -653,7 +679,18 @@ function orderAction(e) {
             return;
           }
 
-          return BX.Sale.OrderAjaxComponent.oldDoSaveAction.call(this);
+          checkShopActive(function(isActive) {
+            if (!isActive) {
+              if (typeof JNoticeSurface === "function") {
+                let surface = JNoticeSurface.get();
+                surface.onResultError({error: 'Данный магазин сейчас не принимает заказы, выберите другой'});
+              }
+              showShopChooserPopup();
+              return;
+            }
+
+            return BX.Sale.OrderAjaxComponent.oldDoSaveAction.call(this);
+          }.bind(this));
         };
       }
 
