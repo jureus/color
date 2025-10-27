@@ -5,6 +5,9 @@ namespace Axi\Handler;
 use Axi\File;
 use Axi\Models\Basket;
 use Axi\Seo\YandexMetrkia;
+use Axi\Regionality;
+use Axi\App;
+use Axi\Iblock\Element;
 use Bitrix\Main\Event;
 use Bitrix\Main\EventResult;
 use Bitrix\Catalog\StoreTable;
@@ -12,6 +15,28 @@ use Bitrix\Catalog\StoreProductTable;
 
 class Sale
 {
+	public static function isSelectedShopActive(): bool
+	{
+		$shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
+
+		if (empty($shopIdCookie)) {
+			return false;
+		}
+
+		$arFilter = [
+			'IBLOCK_ID'            => Regionality::REGIONALITY_IBLOCK_ID,
+			'PROPERTY_STORES_LINK' => $shopIdCookie
+		];
+
+		$arSelect = [
+			'ACTIVE'
+		];
+
+		$arStore = Element::fetchItem($arFilter, $arSelect);
+
+		return !empty($arStore) && $arStore['ACTIVE'] === 'Y';
+	}
+
 	public static function onSaleDeliveryRestrictionsClassNamesBuildList(): EventResult
 	{
 		$arClasses = [
