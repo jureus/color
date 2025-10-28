@@ -86,3 +86,7 @@ form[name='catalog-delivery'] .catalog-delivery-fields {
 .catalog-detail__main-part--right .price_txt p {
     margin-bottom: 0;
 }
+
+.catalog-detail__main-part--left h1 + .catalog-detail__price {
+    padding-top: 12px;
+}
