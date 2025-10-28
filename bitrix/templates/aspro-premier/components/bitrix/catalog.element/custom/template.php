@@ -1349,3 +1349,216 @@ if ($bUseSchema) {
 }
 
 TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
+?>
+<script>
+	(function () {
+		var buyBlock = document.querySelector('.catalog-detail__buy-block');
+		if (!buyBlock) {
+			return;
+		}
+
+		var priceElement = buyBlock.querySelector('.price__new-val');
+		if (!priceElement) {
+			return;
+		}
+
+		var originalTemplate = priceElement.getAttribute('data-price-template') || priceElement.textContent.trim();
+		priceElement.setAttribute('data-price-template', originalTemplate);
+
+		var toCartElement = buyBlock.querySelector('.item-action .to_cart');
+		var qtyInputEl = buyBlock.querySelector('.counter__count');
+		var baseStepPrice = NaN;
+		var updateTimer = null;
+		var animRaf = null;
+		var syncMaxAttempts = 10;
+		var syncRetryMs = 100;
+		var syncAttempts = 0;
+
+		function parseNumber(text) {
+			if (!text) {
+				return NaN;
+			}
+			var match = String(text).replace(/\s/g, '').replace(',', '.').match(/[\d.]+/);
+			return match ? parseFloat(match[0]) : NaN;
+		}
+
+		function getRatio() {
+			if (!toCartElement) {
+				toCartElement = buyBlock.querySelector('.item-action .to_cart');
+			}
+			if (!toCartElement) {
+				return 1;
+			}
+			var isFloat = !!toCartElement.getAttribute('data-float_ratio');
+			var dataRatio = toCartElement.getAttribute('data-ratio');
+			var ratio = isFloat ? parseFloat(dataRatio) : parseInt(dataRatio || '1', 10);
+			if (!ratio || isNaN(ratio) || ratio <= 0) {
+				ratio = 1;
+			}
+			return ratio;
+		}
+
+		function getQty() {
+			if (!toCartElement) {
+				toCartElement = buyBlock.querySelector('.item-action .to_cart');
+			}
+			var fromAttr = toCartElement ? parseFloat(toCartElement.getAttribute('data-quantity')) : NaN;
+			if (fromAttr && fromAttr > 0) {
+				return fromAttr;
+			}
+			if (!qtyInputEl) {
+				qtyInputEl = buyBlock.querySelector('.counter__count');
+			}
+			var value = qtyInputEl && qtyInputEl.value ? parseFloat(qtyInputEl.value) : 1;
+			if (!value || value <= 0) {
+				value = 1;
+			}
+			return value;
+		}
+
+		function getSteps(qty, ratio) {
+			var steps = qty / ratio;
+			if (!isFinite(steps) || steps <= 0) {
+				return 1;
+			}
+			return Math.round(steps * 100000) / 100000;
+		}
+
+		function formatFromTemplate(value) {
+			var template = priceElement.getAttribute('data-price-template') || originalTemplate;
+			var formatted = (value || 0).toLocaleString('ru-RU', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+			return template.replace(/[\d\s.,]+/, formatted);
+		}
+
+		function captureBaseStepPriceOnce() {
+			if (isFinite(baseStepPrice) && baseStepPrice > 0) {
+				return;
+			}
+			var currentTotal = parseNumber(priceElement.textContent);
+			var ratio = getRatio();
+			var steps = getSteps(getQty(), ratio);
+			if (!currentTotal || !isFinite(currentTotal) || steps <= 0) {
+				return;
+			}
+			baseStepPrice = currentTotal / steps;
+		}
+
+		function animatePrice(from, to) {
+			if (animRaf) {
+				cancelAnimationFrame(animRaf);
+			}
+			var startTs = 0;
+			var DURATION = 300;
+
+			function frame(ts) {
+				if (!startTs) {
+					startTs = ts;
+				}
+				var p = Math.min(1, (ts - startTs) / DURATION);
+				var val = from + (to - from) * p;
+				priceElement.textContent = formatFromTemplate(val);
+				if (p < 1) {
+					animRaf = requestAnimationFrame(frame);
+				}
+			}
+
+			animRaf = requestAnimationFrame(frame);
+		}
+
+		function updatePrice() {
+			captureBaseStepPriceOnce();
+			if (!isFinite(baseStepPrice) || baseStepPrice <= 0) {
+				return;
+			}
+			var ratio = getRatio();
+			var qty = getQty();
+			var steps = getSteps(qty, ratio);
+			var newTotal = baseStepPrice * steps;
+			var oldTotal = parseNumber(priceElement.textContent);
+
+			if (!isNaN(oldTotal) && oldTotal !== newTotal) {
+				animatePrice(oldTotal, newTotal);
+				return;
+			}
+			priceElement.textContent = formatFromTemplate(newTotal);
+		}
+
+		function trySyncFromBasket() {
+			var parts = document.querySelector('.catalog-detail__main-parts');
+			if (!parts) {
+				return;
+			}
+			var idAttr = parts.getAttribute('data-id');
+			var productId = idAttr ? parseInt(idAttr, 10) : 0;
+			if (!productId) {
+				return;
+			}
+			try {
+				if (typeof arAsproCounters === 'object' && arAsproCounters && arAsproCounters.BASKET && arAsproCounters.BASKET.ITEMS) {
+					var items = arAsproCounters.BASKET.ITEMS;
+					var qtyInBasket = items[productId] ? parseFloat(items[productId]) : NaN;
+					if (qtyInBasket && qtyInBasket > 0) {
+						if (!qtyInputEl) {
+							qtyInputEl = buyBlock.querySelector('.counter__count');
+						}
+						if (qtyInputEl) {
+							qtyInputEl.value = qtyInBasket;
+						}
+						if (!toCartElement) {
+							toCartElement = buyBlock.querySelector('.item-action .to_cart');
+						}
+						if (toCartElement) {
+							toCartElement.setAttribute('data-quantity', String(qtyInBasket));
+						}
+						updatePrice();
+						return;
+					}
+				}
+			} catch (e) {
+			}
+
+			if (syncAttempts++ < syncMaxAttempts) {
+				return setTimeout(trySyncFromBasket, syncRetryMs);
+			}
+		}
+
+		function onCounterClick(e) {
+			if (!e.target || !e.target.classList) {
+				return;
+			}
+			if (e.target.classList.contains('counter__action--plus') || e.target.classList.contains('counter__action--minus')) {
+				if (updateTimer) {
+					clearTimeout(updateTimer);
+				}
+				updateTimer = setTimeout(updatePrice, 0);
+			}
+		}
+
+		function onCounterChange(e) {
+			if (!e.target || !e.target.classList) {
+				return;
+			}
+			if (e.target.classList.contains('counter__count')) {
+				if (updateTimer) {
+					clearTimeout(updateTimer);
+				}
+				updateTimer = setTimeout(updatePrice, 0);
+			}
+		}
+
+		function onCounterProductAction() {
+			setTimeout(updatePrice, 0);
+		}
+
+		document.addEventListener('click', onCounterClick);
+		document.addEventListener('change', onCounterChange);
+
+		if (window.BX && BX.addCustomEvent) {
+			BX.addCustomEvent('onCounterProductAction', onCounterProductAction);
+		}
+
+		captureBaseStepPriceOnce();
+		trySyncFromBasket();
+		updatePrice();
+	})();
+</script>
