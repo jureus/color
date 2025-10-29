@@ -90,3 +90,8 @@ form[name='catalog-delivery'] .catalog-delivery-fields {
 .catalog-detail__main-part--left h1 + .catalog-detail__price {
     padding-top: 12px;
 }
+
+.js_city_change.regions__chooser {
+    display: flex;
+    align-items: center;
+}
