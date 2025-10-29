@@ -3,6 +3,7 @@
 namespace Axi;
 
 use Axi\Seo\UserAgent;
+use Axi\Iblock\Element;
 use Axi\Traits\Singleton;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Service\GeoIp;
@@ -22,6 +23,7 @@ class Regionality
 
 	private array $arData = [];
 	private string $currentCity;
+	private string $currentShop;
 	private string $currentIp;
 	private bool $isStatModuleexist;
 
@@ -30,6 +32,7 @@ class Regionality
 	private function __construct()
 	{
 		$this->currentCity = App::getCookie(self::COOKIE_SELECTED_CITY);
+		$this->currentShop = App::getCookie(self::COOKIE_SELECTED_SHOP_ID);
 		$this->currentIp   = GeoIp\Manager::getRealIp();
 
 		if (UserAgent::isBot()) {
@@ -162,5 +165,25 @@ class Regionality
 	public function getCurrentIp(): bool|string
 	{
 		return $this->currentIp;
+	}
+
+	public function getCurrentShopName(): string
+	{
+		if (empty($this->currentShop)) {
+			return 'Все магазины';
+		}
+
+		$arFilter = [
+			'IBLOCK_ID'             => self::REGIONALITY_IBLOCK_ID,
+			'PROPERTY_STORES_LINK' => $this->currentShop,
+		];
+
+		$arSelect = [
+			'ACTIVE',
+		];
+
+		$arStore = Element::fetchItem($arFilter, $arSelect);
+
+		return $arStore['NAME'];
 	}
 }

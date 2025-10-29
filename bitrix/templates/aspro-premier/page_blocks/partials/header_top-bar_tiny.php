@@ -2,6 +2,9 @@
 /**
  * Top header class list
  */
+
+use Axi\Regionality;
+
 $topPartColor = TSolution::getFrontParametrValue('TOP_BAR_COLOR_' . $headerType) ?: 'TRANSPARENT';
 $headerTopPartClassList = ['header__top-part header__section--' . strToLower($topPartColor)];
 $bTopPartTransparent = $topPartColor === 'TRANSPARENT' || $topPartColor === 'TRANSPARENT_UNDERLINE';
@@ -14,6 +17,9 @@ if ($topPartColor === 'GRAY') {
 if ($topPartColor !== 'TRANSPARENT') {
 	$headerTopPartClassList[] = 'header__top-part--menu-no-gap';
 }
+
+$obRegionality   = Regionality::getInstance();
+$currentShopName = $obRegionality->getCurrentShopName();
 ?>
 
 <?if ($ajaxBlock == "HEADER_TOP_PART" && $bAjax) $APPLICATION->restartBuffer();?>
@@ -34,7 +40,7 @@ if ($topPartColor !== 'TRANSPARENT') {
 				        </svg>
 			        </i>
 			        <span class="regions__name icon-block__text font_13 color-dark-target link-opacity-color">
-					         Все магазины
+					        <?= $currentShopName ?>
 				        </span>
 			        <i class="svg inline icon-block__icon icon-block__icon--dropdown header-menu__wide-submenu-right-arrow banner-light-icon-fill fill-dark-target fill-button-color-target inline "
 			           aria-hidden="true">
