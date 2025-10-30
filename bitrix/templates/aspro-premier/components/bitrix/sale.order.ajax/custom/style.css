@@ -1721,7 +1721,6 @@ body #bx-soa-order-main .bx-soa-tooltip-coupon {
     -o-transition: all 100ms ease;
     transition: all 100ms ease;
     position: relative;
-    z-index: 1;
 }
 
 .bx-soa-pp .bx-soa-pp-company-item:hover {

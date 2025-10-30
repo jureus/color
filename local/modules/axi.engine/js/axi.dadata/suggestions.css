@@ -128,7 +128,7 @@
  */
 .suggestions-promo {
   font-size: 85%;
-  display: none;
+  display: none !important;
   color: #777;
   padding: 4px;
   text-align: center;
