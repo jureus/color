@@ -95,3 +95,7 @@ form[name='catalog-delivery'] .catalog-delivery-fields {
     display: flex;
     align-items: center;
 }
+
+.contacts-list-template .contacts-list__section-content {
+    display: none;
+}
