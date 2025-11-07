@@ -1378,8 +1378,8 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 			if (!text) {
 				return NaN;
 			}
-			var match = String(text).replace(/\s/g, '').replace(',', '.').match(/[\d.]+/);
-			return match ? parseFloat(match[0]) : NaN;
+			var match = String(text).match(/[\d.,]+/);
+			return match ? parseFloat(match[0].replace(',', '.')) : NaN;
 		}
 
 		function getRatio() {
@@ -1427,7 +1427,7 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 		function formatFromTemplate(value) {
 			var template = priceElement.getAttribute('data-price-template') || originalTemplate;
 			var formatted = (value || 0).toLocaleString('ru-RU', {minimumFractionDigits: 0, maximumFractionDigits: 2});
-			return template.replace(/[\d\s.,]+/, formatted);
+			return template.replace(/[\d.,]+/, formatted);
 		}
 
 		function captureBaseStepPriceOnce() {
