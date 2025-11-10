@@ -5,6 +5,7 @@ use Axi\Regionality;
 use Axi\Models\Catalog;
 use Bitrix\Iblock\ElementTable;
 use Bitrix\Catalog\ProductTable;
+use Bitrix\Catalog\StoreProductTable;
 use Bitrix\Main\Entity\ReferenceField;
 
 /** @global CMain $APPLICATION */
@@ -15,20 +16,66 @@ $APPLICATION->SetPageProperty("title", "Каталог цветов и пода�
 $APPLICATION->SetPageProperty("viewed_show", "Y");
 $APPLICATION->SetTitle("Каталог");
 
-global $arRegionLink;
+global $arRegionLink, $searchFilter;
 $shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
 
 if (!empty($shopIdCookie)) {
-	$arSets = [];
+	$storeProductIds = [];
 
-	$obSets = ProductTable::getList([
-		'select'  => [
-			'ID'
+	$storeIterator = StoreProductTable::getList([
+		'select' => ['PRODUCT_ID'],
+		'filter' => [
+			'=STORE_ID' => (int)$shopIdCookie,
+			'>AMOUNT'   => 0,
 		],
-		'filter'  => [
-			'=TYPE'                     => ProductTable::TYPE_SET,
+	]);
+
+	while ($storeProduct = $storeIterator->fetch()) {
+		$storeProductIds[] = (int)$storeProduct['PRODUCT_ID'];
+	}
+
+	$offersIds = [];
+	$parentIds = [];
+	$validSetIds = [];
+
+	if (!empty($storeProductIds)) {
+		$productIterator = ProductTable::getList([
+			'select'  => ['ID', 'TYPE'],
+			'filter'  => [
+				'ID' => array_unique($storeProductIds),
+				'=IBLOCK_ELEMENT.ACTIVE' => 'Y',
+			],
+			'runtime' => [
+				new ReferenceField(
+					'IBLOCK_ELEMENT',
+					ElementTable::class,
+					['=this.ID' => 'ref.ID'],
+					['join_type' => 'INNER']
+				),
+			],
+		]);
+
+		while ($product = $productIterator->fetch()) {
+			$productId = (int)$product['ID'];
+			$productType = (int)$product['TYPE'];
+
+			if ($productType === ProductTable::TYPE_OFFER) {
+				$offersIds[] = $productId;
+
+				$parent = \CCatalogSku::GetProductInfo($productId);
+				if (!empty($parent['ID'])) {
+					$parentIds[] = (int)$parent['ID'];
+				}
+			}
+		}
+	}
+
+	$setIterator = ProductTable::getList([
+		'select' => ['ID'],
+		'filter' => [
+			'=TYPE' => ProductTable::TYPE_SET,
+			'=IBLOCK_ELEMENT.ACTIVE' => 'Y',
 			'=IBLOCK_ELEMENT.IBLOCK_ID' => Catalog::CATALOG_IBLOCK_ID,
-			'=IBLOCK_ELEMENT.ACTIVE'    => 'Y',
 		],
 		'runtime' => [
 			new ReferenceField(
@@ -39,19 +86,44 @@ if (!empty($shopIdCookie)) {
 		],
 	]);
 
-	while ($arSet = $obSets->fetch()) {
-		$arSets[] = $arSet['ID'];
+	while ($set = $setIterator->fetch()) {
+		$setId = (int)$set['ID'];
+		$allHaveStock = true;
+
+		$sets = \CCatalogProductSet::getAllSetsByProduct($setId, \CCatalogProductSet::TYPE_SET);
+		if (!empty($sets)) {
+			foreach ($sets as $s) {
+				foreach ($s['ITEMS'] as $item) {
+					$itemId = (int)$item['ITEM_ID'];
+					if (!in_array($itemId, $storeProductIds, true)) {
+						$allHaveStock = false;
+						break 2;
+					}
+				}
+			}
+		} else {
+			$allHaveStock = false;
+		}
+
+		if ($allHaveStock) {
+			$validSetIds[] = $setId;
+		}
 	}
 
-	if (!empty($arSets)) {
+	$includeIds = array_unique(array_merge($validSetIds, $parentIds, $offersIds));
+	$arRegionLink['OFFERS_ID'] = $offersIds;
+
+	if (!empty($includeIds)) {
 		$arRegionLink[] = [
 			'LOGIC' => 'OR',
 			[">STORE_AMOUNT_$shopIdCookie" => 0],
-			['ID' => $arSets],
+			['ID' => $includeIds],
 		];
 	} else {
 		$arRegionLink[] = [">STORE_AMOUNT_$shopIdCookie" => 0];
 	}
+
+	$searchFilter = $arRegionLink;
 }
 
 ?><?$APPLICATION->IncludeComponent(
