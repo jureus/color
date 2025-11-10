@@ -87,6 +87,7 @@ class AxiShopSelectComponent extends CBitrixComponent implements Controllerable
 	public function setStoreAction($storeId): AjaxJson
 	{
 		App::setCookie(Regionality::COOKIE_SELECTED_SHOP_ID, $storeId);
+		BXClearCache(true);
 
 		return AjaxJson::createSuccess();
 	}
