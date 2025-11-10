@@ -8,9 +8,7 @@ use CIBlockProperty;
 use CCatalogProduct;
 use Axi\Highloadblock;
 use Axi\Models\Catalog;
-use Bitrix\Catalog\ProductTable;
 use Bitrix\Catalog\MeasureRatioTable;
-use Bitrix\Catalog\StoreProductTable;
 
 class Iblock
 {
@@ -58,8 +56,6 @@ class Iblock
 					self::checkIrreducibleBalance($elementId, Catalog::CATALOG_IRREDUCIBLE_BALANCE_PROPERTY);
 				}
 			}
-
-			self::syncRegionLink($elementId);
 		}
 
 		return true;
@@ -257,90 +253,6 @@ class Iblock
 				'last_error'    => $el->LAST_ERROR
 			],
 			'elementActivity.log'
-		);
-	}
-
-	private static function syncRegionLink(int $elementId): void
-	{
-		$arProduct = \Bitrix\Catalog\ProductTable::getRow([
-			'select' => ['ID', 'QUANTITY'],
-			'filter' => ['=ID' => $elementId],
-		]);
-
-		$currentQuantity = (int)($arProduct['QUANTITY'] ?? 0);
-
-		if ($currentQuantity <= 0) {
-			$currentQuantity = self::getTotalQuantityFromOffers($elementId);
-		}
-
-		if ($currentQuantity <= 0) {
-			return;
-		}
-
-		$storeIds = [];
-		$resStore = \Bitrix\Catalog\StoreProductTable::getList([
-			'select' => ['STORE_ID', 'AMOUNT'],
-			'filter' => [
-				'=PRODUCT_ID' => $elementId,
-				'>AMOUNT'     => 0,
-			],
-		]);
-
-		while ($row = $resStore->fetch()) {
-			$storeIds[] = (int)$row['STORE_ID'];
-		}
-
-		if (empty($storeIds)) {
-			$rsOffers = \CIBlockElement::GetList(
-				[],
-				['IBLOCK_ID' => Catalog::CATALOG_OFFER_IBLOCK_ID, 'PROPERTY_CML2_LINK' => $elementId],
-				false,
-				false,
-				['ID']
-			);
-
-			while ($arOffer = $rsOffers->Fetch()) {
-				$resOfferStore = \Bitrix\Catalog\StoreProductTable::getList([
-					'select' => ['STORE_ID', 'AMOUNT'],
-					'filter' => [
-						'=PRODUCT_ID' => $arOffer['ID'],
-						'>AMOUNT'     => 0,
-					],
-				]);
-				while ($row = $resOfferStore->fetch()) {
-					$storeIds[] = (int)$row['STORE_ID'];
-				}
-			}
-		}
-
-		if (empty($storeIds)) {
-			return;
-		}
-
-		$regionIds = [];
-		$resRegion = \CIBlockElement::GetList(
-			[],
-			[
-				'IBLOCK_ID'            => 1,
-				'ACTIVE'               => 'Y',
-				'PROPERTY_STORES_LINK' => $storeIds,
-			],
-			false,
-			false,
-			['ID']
-		);
-		while ($region = $resRegion->Fetch()) {
-			$regionIds[] = (int)$region['ID'];
-		}
-
-		if (empty($regionIds)) {
-			return;
-		}
-
-		\CIBlockElement::SetPropertyValuesEx(
-			$elementId,
-			Catalog::CATALOG_IBLOCK_ID,
-			['LINK_REGION' => $regionIds]
 		);
 	}
 
