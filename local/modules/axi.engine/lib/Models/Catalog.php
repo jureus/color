@@ -33,6 +33,10 @@ class Catalog
 
 	public static function getProductRatio($ratio = 1)
 	{
+		if ($ratio === '') {
+			$ratio = 1;
+		}
+
 		return str_replace(',', '.', $ratio);
 	}
 
