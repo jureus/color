@@ -1,8 +1,14 @@
 <?php
 
+use Axi\App;
+use Axi\Regionality;
+use Bitrix\Catalog\StoreProductTable;
+
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     exit;
 }
+
+$shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
 
 if (($arParams['BIG_DATA_MODE'] ?? 'N') === 'Y') {
     $component = $this->getComponent();
@@ -148,6 +154,38 @@ if (!empty($arResult['ITEMS'])) {
         $arItem['SHOW_MORE'] = $arItem['PRODUCT_ANALOG'] || ($arParams['TYPE_SKU'] === 'TYPE_2' && $arItem['HAS_SKU']);
 
         if ($arItem['OFFERS']) {
+	        if (!empty($shopIdCookie)) {
+		        $arStoreOffers = [];
+
+		        foreach ($arResult['OFFERS'] as $arOffer) {
+			        $storeAmountField = 'STORE_AMOUNT_' . $shopIdCookie;
+
+			        $arOfferAmount = $arOffer[$storeAmountField] ?? false;
+
+			        if (empty($arOfferAmount)) {
+				        $obStore = StoreProductTable::getList([
+					        'select' => [
+						        'AMOUNT'
+					        ],
+					        'filter' => [
+						        'PRODUCT_ID' => $arOffer['ID'],
+						        'STORE_ID'   => $shopIdCookie,
+					        ],
+				        ]);
+
+				        if ($arStore = $obStore->fetch()) {
+					        $arOfferAmount = $arStore['AMOUNT'];
+				        }
+			        }
+
+			        if ($arOfferAmount > 0) {
+				        $arStoreOffers[] = $arOffer;
+			        }
+		        }
+
+		        $arResult['OFFERS'] = $arStoreOffers;
+	        }
+
             if ($bShowSKU && !$arItem['PRODUCT_ANALOG']) {
                 /* get SKU for item */
                 if (isset($arItem['OFFER_ID_SELECTED']) && $arItem['OFFER_ID_SELECTED'] > 0) {
