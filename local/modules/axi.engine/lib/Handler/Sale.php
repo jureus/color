@@ -4,6 +4,7 @@ namespace Axi\Handler;
 
 use Axi\File;
 use Axi\Models\Basket;
+use Bitrix\Sale\Order;
 use Axi\Seo\YandexMetrkia;
 use Axi\Regionality;
 use Axi\App;
@@ -163,5 +164,23 @@ class Sale
 		}
 
 		$arResult['JS_DATA']['AVAILABLE_STORES'] = $arAvailableStores;
+	}
+
+	public static function OnOrderNewSendEmail($orderID, &$eventName, &$arFields): void
+	{
+		$oborder = Order::load($orderID);
+
+		if (empty($oborder)) {
+			return;
+		}
+
+		$deliveryPrice = $oborder->getDeliveryPrice();
+		$currency      = $oborder->getCurrency();
+
+		if ($deliveryPrice > 0) {
+			$arFields['ORDER_PRICE_DELIVERY'] = \CurrencyFormat($deliveryPrice, $currency);
+		} else {
+			$arFields['ORDER_PRICE_DELIVERY'] = 'Бесплатно';
+		}
 	}
 }

@@ -32,6 +32,7 @@ $arEventsMap = [
 		"OnSaleBasketSaved",
 		"OnSaleOrderSaved",
 		"OnSaleComponentOrderJsData",
+		"OnOrderNewSendEmail",
 	],
 	"form"                  => [
 		"onAfterResultAdd",
