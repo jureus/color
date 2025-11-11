@@ -1,5 +1,7 @@
 <?
 
+use Axi\App;
+use Axi\Regionality;
 use Bitrix\Main\Config\Option;
 use Bitrix\Main\Event;
 use Bitrix\Sale\Internals\OrderPropsValueTable;
@@ -439,7 +441,18 @@ class CSyncOrders
         }
 
         if (!empty($this->sklad)) {
-            $this->formatOrderBodyToMS['store']['meta'] = Store::createMetaArrayByID($this->sklad, ['mediaType']);
+
+	        $shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
+
+	        $shopToStoreMap = [
+		        2 => '6ba3c0c9-c1c3-11ed-0a80-0753000060e8', // Тольятти склад
+		        3 => 'bb15ed2d-579a-11ee-0a80-1135000bc315', // Косыгина склад
+		        4 => 'c85af7a9-c1c6-11ed-0a80-08fe000093bc', // Обнорского склад
+	        ];
+
+	        $storeId = $shopToStoreMap[$shopIdCookie] ?? $this->sklad;
+
+            $this->formatOrderBodyToMS['store']['meta'] = Store::createMetaArrayByID($storeId, ['mediaType']);
         }
 
         if (!empty($this->organization)) {
