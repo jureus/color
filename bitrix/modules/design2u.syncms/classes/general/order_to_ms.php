@@ -106,6 +106,27 @@ class CSyncOrders
         $this->idSKUIBlock = (int)$arSkuCatalogIDs["IBLOCK_ID"];
 
         $this->defaultSalesChannel = $this->orderConfigs->getDefaultSalesChannel();
+        
+        $addressAdditionalProps = $this->orderConfigs->getAddressAdditionalProps();
+	    if (empty($addressAdditionalProps)) {
+		    $this->orderConfigs->setAddressAdditionalProps([
+			    'FLOOR',
+			    'HOUSE',
+			    'FLAT',
+			    'INTERCOM',
+			    'NAME_RECIPIENT',
+			    'PHONE_RECIPIENT'
+		    ]);
+
+		    $this->orderConfigs->setAddressAdditionalPropsLabels([
+			    'FLOOR'           => 'Этаж',
+			    'HOUSE'           => 'Дом',
+			    'FLAT'            => 'Квартира',
+			    'INTERCOM'        => 'Домофон',
+			    'NAME_RECIPIENT'  => 'Получатель',
+			    'PHONE_RECIPIENT' => 'Телефон получателя'
+		    ]);
+	    }
     }
 
     private function checkOrderPropsByTypePerson(int $type_person): void
@@ -174,8 +195,27 @@ class CSyncOrders
         ]);
 
         $orderPropsCollection = $this->siteOrder->getPropertyCollection();
-
+        
+        $allOrderProps = [];
         while ($arProp = $dbProps->Fetch()) {
+            $allOrderProps[$arProp['CODE']] = $arProp;
+        }
+        
+        $addressAdditionalProps = $this->orderConfigs->getAddressAdditionalProps();
+        
+        foreach ($allOrderProps as $arProp) {
+            $isAddressPart = false;
+            if (array_key_exists($arProp['CODE'], $this->relationPropsByPersonType)) {
+                $msFieldName = $this->relationPropsByPersonType[$arProp['CODE']];
+                if ($msFieldName === 'shipmentAddress') {
+                    $isAddressPart = true;
+                }
+            }
+            
+            if ($isAddressPart || in_array($arProp['CODE'], $addressAdditionalProps)) {
+                continue;
+            }
+            
             if (array_key_exists($arProp['CODE'], $this->relationPropsByPersonType)) {
                 if ($arProp['TYPE'] == "CHECKBOX") {
                     $arProp['VALUE'] = $arProp['VALUE'] == 'Y';
@@ -199,12 +239,100 @@ class CSyncOrders
                 }
             }
         }
+        
+        $this->buildShipmentAddress($allOrderProps, $addressAdditionalProps);
 
         if (!empty($this->idAttributeForOrderNumber)) {
             $this->formatOrderBodyToMS['attributes'][$this->idAttributeForOrderNumber] = $this->siteOrder->getField('ACCOUNT_NUMBER');
         }
 
         return $this;
+    }
+
+    private function buildShipmentAddress(array $allOrderProps, array $additionalPropsCodes): void
+    {
+        $addressParts = [];
+        
+        $mainAddress = '';
+        foreach ($allOrderProps as $arProp) {
+            if (array_key_exists($arProp['CODE'], $this->relationPropsByPersonType)) {
+                $msFieldName = $this->relationPropsByPersonType[$arProp['CODE']];
+                if ($msFieldName === 'shipmentAddress' && !empty($arProp['VALUE'])) {
+                    $mainAddress = trim($arProp['VALUE']);
+                    break;
+                }
+            }
+        }
+        
+        if (empty($mainAddress) && !empty($this->location)) {
+            foreach ($allOrderProps as $arProp) {
+                if (array_key_exists($arProp['CODE'], $this->location)) {
+                    $msFieldName = $this->location[$arProp['CODE']];
+                    if ($msFieldName === 'shipmentAddress' && !empty($arProp['VALUE'])) {
+                        $orderPropsCollection = $this->siteOrder->getPropertyCollection();
+                        $mainAddress = trim($orderPropsCollection->getItemByOrderPropertyCode($arProp['CODE'])->getViewHtml());
+                        break;
+                    }
+                }
+            }
+        }
+        
+        if (!empty($mainAddress)) {
+            $addressParts[] = $mainAddress;
+        }
+        
+        $additionalPropsLabels = $this->orderConfigs->getAddressAdditionalPropsLabels();
+        foreach ($additionalPropsCodes as $propCode) {
+            if (isset($allOrderProps[$propCode]) && !empty($allOrderProps[$propCode]['VALUE'])) {
+                $propValue = trim($allOrderProps[$propCode]['VALUE']);
+
+                if (empty($propValue) || $propValue === 'N') {
+                    continue;
+                }
+
+                $label = $additionalPropsLabels[$propCode] ?? '';
+
+                switch ($allOrderProps[$propCode]['TYPE']) {
+                    case 'NUMBER':
+                        if ($propCode === 'FLOOR') {
+                            $addressParts[] = 'этаж ' . $propValue;
+                        } elseif ($propCode === 'FLAT') {
+                            $addressParts[] = 'кв. ' . $propValue;
+                        } elseif ($propCode === 'HOUSE') {
+	                        $addressParts[] = 'дом ' . $propValue;
+                        } else {
+                            $addressParts[] = (!empty($label) ? $label . ' ' : '') . $propValue;
+                        }
+                        break;
+                    case 'Y/N':
+                        if ($propValue === 'Y') {
+                            if ($propCode === 'INTERCOM') {
+                                $addressParts[] = 'домофон есть';
+                            } elseif (!empty($label)) {
+                                $addressParts[] = $label;
+                            }
+                        }
+                        break;
+                    case 'STRING':
+                    default:
+                        if ($propCode === 'NAME_RECIPIENT') {
+                            $addressParts[] = 'Получатель: ' . $propValue;
+                        } elseif ($propCode === 'PHONE_RECIPIENT') {
+                            $addressParts[] = 'Тел. получателя: ' . $propValue;
+                        } elseif (!empty($label)) {
+                            $addressParts[] = $label . ': ' . $propValue;
+                        } else {
+                            $addressParts[] = $propValue;
+                        }
+                        break;
+                }
+            }
+        }
+        
+        if (!empty($addressParts)) {
+            $fullAddress = implode(', ', $addressParts);
+            $this->formatOrderBodyToMS['shipmentAddress'] = $fullAddress;
+        }
     }
 
     public function getMSOrder(): self

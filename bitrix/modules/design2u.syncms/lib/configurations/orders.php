@@ -150,4 +150,28 @@ class Orders extends AbstractConfiguration
     {
         return $this->getStringSetting("aprixit_sync_order_from_date");
     }
+
+    public function getAddressAdditionalProps(): array
+    {
+        return $this->getJsonSetting("addressAdditionalProps") ?: [];
+    }
+
+    public function setAddressAdditionalProps(array $propsCodes): self
+    {
+        $this->setJsonSetting("addressAdditionalProps", $propsCodes);
+        
+        return $this;
+    }
+
+    public function getAddressAdditionalPropsLabels(): array
+    {
+        return $this->getJsonSetting("addressAdditionalPropsLabels") ?: [];
+    }
+
+    public function setAddressAdditionalPropsLabels(array $labels): self
+    {
+        $this->setJsonSetting("addressAdditionalPropsLabels", $labels);
+        
+        return $this;
+    }
 }
