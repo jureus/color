@@ -42,6 +42,7 @@ class Sale
 	{
 		$arClasses = [
 			'\Axi\Sale\Restrictions\ForUserGroup',
+			'\Axi\Restrictions\Delivery\ExcludeDeliverySystem',
 		];
 
 		return new EventResult(EventResult::SUCCESS, File::getClassesFilePath(($arClasses)));
