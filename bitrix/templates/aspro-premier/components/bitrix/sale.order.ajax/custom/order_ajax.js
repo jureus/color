@@ -5439,6 +5439,7 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				this.getZipLocationInput(deliveryNode);
 
 				this.showPropInDelivery("DATE", deliveryNode);
+				this.showPropInDelivery("HOUSE", deliveryNode);
 				this.showPropInDelivery("FLAT", deliveryNode);
 				this.showPropInDelivery("FLOOR", deliveryNode);
 				this.showPropInDelivery("INTERCOM", deliveryNode);
@@ -5515,6 +5516,7 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				}
 
 				this.addCompactProp(".DATE input", "Дата и время доставки", childrenBlocks);
+				this.addCompactProp(".HOUSE input", "Дом", childrenBlocks);
 				this.addCompactProp(".FLAT input", "Квартира", childrenBlocks);
 				this.addCompactProp(".FLOOR input", "Этаж", childrenBlocks);
 				this.addCompactProp(".INTERCOM input", "Домофон", childrenBlocks);
@@ -7555,6 +7557,7 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 						this.deliveryLocationInfo.zip == property.getId() ||
 						this.deliveryLocationInfo.city == property.getId() ||
 						property.getSettings().CODE === "ADDRESS" ||
+						property.getSettings().CODE === "HOUSE" ||
 						property.getSettings().CODE === "FLAT" ||
 						property.getSettings().CODE === "FLOOR" ||
 						property.getSettings().CODE === "DATE" ||
