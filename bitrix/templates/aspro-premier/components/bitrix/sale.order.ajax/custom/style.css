@@ -1638,6 +1638,14 @@ body #bx-soa-order-main .bx-soa-tooltip-coupon {
     display: none;
 }
 
+#bx-soa-delivery .bx-soa-pp-item-container .bx-soa-pp-company-item:first-of-type:not(.bx-selected) {
+    display: none;
+}
+
+#bx-soa-delivery .bx-soa-pp-item-container:has(.bx-soa-pp-company-item:last-of-type.bx-selected) .bx-soa-pp-company-item:first-of-type {
+    display: block;
+}
+
 #bx-soa-delivery .bx-soa-pp-item-container .bx-soa-pp-company-item:last-of-type {
     display: block;
 }
