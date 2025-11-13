@@ -7629,6 +7629,13 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 					this.insertNumberProperty(property, propsItemNode, disabled);
 			}
 
+			switch (propertyDesc) {
+				case "Дата и время доставки":
+					this.insertDateProperty(property, propsItemNode, disabled);
+					break;
+			}
+
+
 			propsItemsContainer.appendChild(propsItemNode);
 		},
 
@@ -8036,7 +8043,9 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 						if (textInputs.length) {
 							textInputs[textInputs.length - 1].placeholder = settings.DESCRIPTION;
 							BX.addClass(textInputs[textInputs.length - 1], "form-control bx-soa-customer-input bx-ios-fix");
-							if (settings.TYPE == "DATE") this.alterDateProperty(settings, textInputs[textInputs.length - 1]);
+							if (settings.TYPE == "DATE" || (settings.CODE && settings.CODE == "DATE")) {
+								this.alterDateProperty(settings, textInputs[textInputs.length - 1]);
+							}
 
 							if (settings.PATTERN && settings.PATTERN.length)
 								textInputs[textInputs.length - 1].removeAttribute("pattern");
@@ -8071,32 +8080,152 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 		},
 
 		alterDateProperty: function (settings, inputText) {
-			var parentNode = BX.findParent(inputText, {tagName: "DIV"}),
-				addon;
+			if (!BX.type.isDomNode(inputText)) {
+				return;
+			}
+
+			const parentNode = BX.findParent(inputText, { tagName: "DIV" });
+			if (!parentNode) {
+				return;
+			}
+
+			const isDateTime = true;
+			let addon = parentNode.querySelector(".input-group-addon");
 
 			BX.addClass(parentNode, "input-group");
-			addon = BX.create("DIV", {
-				props: {className: "input-group-addon"},
-				children: [BX.create("I", {props: {className: "bx-calendar"}})],
-			});
-			BX.insertAfter(addon, inputText);
-			BX.remove(parentNode.querySelector("input[type=button]"));
-			BX.bind(
-				addon,
-				"click",
-				BX.delegate(function (e) {
-					var target = e.target || e.srcElement,
-						parentNode = BX.findParent(target, {tagName: "DIV", className: "input-group"});
+			BX.addClass(parentNode, isDateTime ? "datetime" : "date");
 
+			if (!addon) {
+				addon = BX.create("DIV", {
+					props: { className: "input-group-addon" },
+					children: [BX.create("I", { props: { className: "bx-calendar" } })],
+				});
+				BX.insertAfter(addon, inputText);
+			}
+
+			const addButton = parentNode.querySelector("input[type=button]");
+			if (addButton) {
+				BX.remove(addButton);
+			}
+
+			inputText.setAttribute("readonly", "readonly");
+			BX.addClass(inputText, "form-control bx-soa-customer-input bx-ios-fix");
+			BX.addClass(inputText, isDateTime ? "datetime" : "date");
+
+			const fallbackCalendar = () => {
+				if (addon.dataset.calendarBound) {
+					return;
+				}
+				addon.dataset.calendarBound = "Y";
+
+				const openCalendar = () => {
 					BX.calendar({
-						node: parentNode.querySelector(".input-group-addon"),
-						field: parentNode.querySelector("input[type=text]").name,
+						node: addon,
+						field: inputText.name,
 						form: "",
-						bTime: settings.TIME == "Y",
+						bTime: isDateTime,
 						bHideTime: false,
 					});
-				}, this)
-			);
+				};
+
+				BX.bind(addon, "click", openCalendar);
+				BX.bind(inputText, "click", openCalendar);
+			};
+
+			const initDateTimePicker = () => {
+				const $ = window.jQuery || window.$;
+				if (!$ || typeof $.fn.datetimepicker !== "function") {
+					console.log("Datetimepicker not found — using fallback BX.calendar()");
+					fallbackCalendar();
+					return;
+				}
+
+				const $input = $(inputText);
+				if (!$input.length) {
+					fallbackCalendar();
+					return;
+				}
+
+				if ($input.data("datetimepicker")) {
+					bindCalendarOpen(addon, $input);
+					bindCalendarOpen(inputText, $input);
+					return;
+				}
+
+				const now = new Date();
+				const minToday = new Date(now.getTime() + 1.5 * 60 * 60 * 1000); // +1.5 часа от текущего момента
+
+				// Ограничение рабочих часов 10–21
+				const workStart = 10;
+				const workEnd = 21;
+				const hoursDisabled = [];
+				for (let h = 0; h < 24; h++) {
+					if (h < workStart || h >= workEnd) hoursDisabled.push(h);
+				}
+
+				const format = isDateTime ? "dd.mm.yyyy hh:ii" : "dd.mm.yyyy";
+				const options = {
+					weekStart: 1,
+					todayBtn: true,
+					autoclose: true,
+					todayHighlight: true,
+					startView: 2,
+					forceParse: 0,
+					format: format,
+					language: "ru",
+					keyboardNavigation: false,
+					minView: isDateTime ? 0 : 2,
+					startDate: minToday,
+					hoursDisabled: hoursDisabled
+				};
+
+				$input.datetimepicker(options).on("show", (ev) => {
+					const dataPicker = $(ev.currentTarget).data("datetimepicker");
+					if (dataPicker?.picker) {
+						dataPicker.picker
+							.removeClass(
+								"datetimepicker-dropdown-bottom-right datetimepicker-dropdown-top-right"
+							)
+							.addClass("datetimepicker-dropdown-bottom-right");
+					}
+				});
+
+				const $group = $input.closest(".bx-soa-customer-field");
+				const pickerInstance = $input.data("datetimepicker");
+				if ($group.length && pickerInstance?.picker) {
+					$group.append(pickerInstance.picker.detach());
+				}
+
+				bindCalendarOpen(addon, $input);
+				bindCalendarOpen(inputText, $input);
+			};
+
+			function bindCalendarOpen(target, $input) {
+				if (!target || target.dataset.datetimepickerBound) return;
+				target.dataset.datetimepickerBound = "Y";
+
+				BX.bind(target, "click", (e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					$input.datetimepicker("show");
+				});
+			}
+
+			function waitForDateTimePicker(attempts = 10) {
+				const $ = window.jQuery || window.$;
+				if ($ && typeof $.fn.datetimepicker === "function") {
+					initDateTimePicker();
+					return;
+				}
+				if (attempts > 0) {
+					setTimeout(() => waitForDateTimePicker(attempts - 1), 200);
+				} else {
+					fallbackCalendar();
+				}
+			}
+
+			BX.ready(() => waitForDateTimePicker());
+			BX.addCustomEvent("onFrameDataReceived", () => waitForDateTimePicker());
 		},
 
 		isValidForm: function () {
@@ -9498,7 +9627,6 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 
 			const chooseDelivery = (text) => {
 				const selectedShopId = BX.getCookie('AXI_GEO_SELECTED_SHOP_ID');
-				console.log(selectedShopId);
 
 				const deliveryMaps = {
 					2: { // склад Тольятти

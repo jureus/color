@@ -25,32 +25,69 @@ try {
 
 // JS standalone extensions (для ГР и доработок)
 $arModuleJsConfig = [
-	'axi'           => [],
-	'axi.translate' => [],
-	'axi.ym'        => [
+	'axi'                     => [],
+	'axi.translate'           => [],
+	'axi.ym'                  => [
 		'rel' => ['axi'],
 	],
-	'axi.wait'      => [
+	'axi.wait'                => [
 		'js'  => 'waitMe.min.js',
 		'css' => 'waitMe.min.css',
 		'rel' => ['axi'],
 	],
-	'axi.dadata' => [
+	'axi.dadata'              => [
 		'js'  => 'jquery.suggestions.min.js',
 		'css' => 'suggestions.css',
 		'rel' => ['jquery'],
 	],
+	'axi.datetimepicker'      => [
+		'js'        => [
+			'bootstrap-datetimepicker.min.js',
+			'bootstrap-datetimepicker.ru.js',
+		],
+		'css'       => 'bootstrap-datetimepicker.min.css',
+		'rel'       => ['jquery'],
+		'lang'      => '/local/modules/axi.engine/lang/' . LANGUAGE_ID . '/lib/datetimepicker.php',
+		'skip_core' => true
+	],
+	'axi.datetimepicker_init' => [
+		'js'        => 'datetimepicker_init.min.js',
+		'css'       => 'datetimepicker_init.min.css',
+		'rel'       => ['jquery', 'axi.datetimepicker'],
+		'skip_core' => true
+	],
 ];
 $moduleJsPath     = '/local/modules/axi.engine/js';
 foreach ($arModuleJsConfig as $ext => $arExt) {
-	$js  = $arExt['js'] ?? 'script.js';
-	$css = $arExt['css'] ?? 'style.css';
+	$basePath = "{$moduleJsPath}/{$ext}";
 
-	CJSCore::RegisterExt($ext, [
-		'js'  => "{$moduleJsPath}/{$ext}/{$js}",
-		'css' => "{$moduleJsPath}/{$ext}/{$css}",
+	$jsPaths = [];
+	$jsFiles = (array)($arExt['js'] ?? 'script.js');
+	foreach ($jsFiles as $file) {
+		$jsPaths[] = "{$basePath}/{$file}";
+	}
+
+	$cssPaths = [];
+	$cssFiles = (array)($arExt['css'] ?? 'style.css');
+	foreach ($cssFiles as $file) {
+		$cssPaths[] = "{$basePath}/{$file}";
+	}
+
+	$registerParams = [
+		'js'  => $jsPaths,
+		'css' => $cssPaths,
 		'rel' => $arExt['rel'] ?? [],
-	]);
+	];
+
+	if (!empty($arExt['skip_core'])) {
+		$registerParams['skip_core'] = true;
+	}
+
+	if (!empty($arExt['lang'])) {
+		$registerParams['lang'] = $arExt['lang'];
+	}
+
+	CJSCore::RegisterExt($ext, $registerParams);
 }
 
 // JS mix extensions (для эксклюзивов)

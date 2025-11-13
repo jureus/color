@@ -1626,6 +1626,10 @@ body #bx-soa-order-main .bx-soa-tooltip-coupon {
     right: 15px;
 }
 
+#bx-soa-delivery .bx-soa-section-title .change_city {
+    display: none;
+}
+
 #bx-soa-delivery .bx-soa-pp-item-container .bx-soa-pp-company-item:not(:last-of-type) {
     pointer-events: none;
 }
@@ -1638,8 +1642,27 @@ body #bx-soa-order-main .bx-soa-tooltip-coupon {
     display: block;
 }
 
+#bx-soa-delivery .bx-soa-pp-item-container .bx-soa-pp-company-item:first-of-type {
+    display: block;
+    pointer-events: auto;
+}
+
+#bx-soa-delivery .bx-soa-pp-company-item.DATE .soa-property-container .hint {
+    display: none;
+}
+
+#bx-soa-delivery .bx-soa-pp-company-item.DATE .input-group-addon {
+    cursor: pointer;
+}
+
 #bx-soa-properties [data-property-id-row="27"],
-#bx-soa-properties [data-property-id-row="28"] {
+#bx-soa-properties [data-property-id-row="28"],
+#bx-soa-properties [data-property-id-row="29"],
+#bx-soa-properties [data-property-id-row="30"] {
+    display: none;
+}
+
+#bx-soa-properties .add-profile {
     display: none;
 }
 
