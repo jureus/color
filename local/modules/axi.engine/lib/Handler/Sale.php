@@ -164,7 +164,51 @@ class Sale
 			}
 		}
 
-		$arResult['JS_DATA']['AVAILABLE_STORES'] = $arAvailableStores;
+		$arActiveStoreIds = self::getActiveStoreIdsFromRegionality();
+		if (!empty($arActiveStoreIds)) {
+			$arAvailableStores = array_intersect($arAvailableStores, $arActiveStoreIds);
+			$arAvailableStores = array_values($arAvailableStores);
+		}
+
+		$arResult['JS_DATA']['AVAILABLE_STORES'] = is_array($arAvailableStores) ? $arAvailableStores : [];
+
+		if (!empty($arResult['JS_DATA']['STORE_LIST']) && !empty($arActiveStoreIds)) {
+			$arFilteredStoreList = [];
+			foreach ($arResult['JS_DATA']['STORE_LIST'] as $storeId => $storeData) {
+				if (in_array($storeId, $arActiveStoreIds) ||
+					(!empty($storeData['ID']) && in_array($storeData['ID'], $arActiveStoreIds))) {
+					$arFilteredStoreList[$storeId] = $storeData;
+				}
+			}
+			$arResult['JS_DATA']['STORE_LIST'] = $arFilteredStoreList;
+		}
+	}
+
+	public static function getActiveStoreIdsFromRegionality(): array
+	{
+		$arFilter = [
+			'IBLOCK_ID' => Regionality::REGIONALITY_IBLOCK_ID,
+			'ACTIVE'    => 'Y',
+		];
+
+		$arProperties = [
+			'STORES_LINK'
+		];
+
+		$arStores = Element::fetchList($arFilter, [], $arProperties);
+
+		$arActiveStoreIds = [];
+		foreach ($arStores as $arStore) {
+			if (!empty($arStore['STORES_LINK']) && is_array($arStore['STORES_LINK'])) {
+				foreach ($arStore['STORES_LINK'] as $storeId) {
+					$arActiveStoreIds[] = $storeId;
+				}
+			} elseif (!empty($arStore['STORES_LINK'])) {
+				$arActiveStoreIds[] = $arStore['STORES_LINK'];
+			}
+		}
+
+		return array_unique($arActiveStoreIds);
 	}
 
 	public static function OnOrderNewSendEmail($orderID, &$eventName, &$arFields): void
