@@ -14,6 +14,9 @@ class Catalog
 	public const CATALOG_ACTIVITY_PROPERTY = 'PROP_378';
 	public const CATALOG_IRREDUCIBLE_BALANCE_PROPERTY = 'PROP_379';
 	public const CATALOG_ACTIVITY_PROPERTY_SUCESS_STATUS = 'Да';
+	public const MC_STORE_ID_TOLYATTI = '6ba3c0c9-c1c3-11ed-0a80-0753000060e8';
+	public const MC_STORE_ID_KOSIGINA = 'bb15ed2d-579a-11ee-0a80-1135000bc315';
+	public const MC_STORE_ID_OBNORSKOGO = 'c85af7a9-c1c6-11ed-0a80-08fe000093bc';
 
 	public static function getProductPrice($productID, $qty = 1)
 	{

@@ -2,8 +2,10 @@
 
 use Axi\App;
 use Axi\Regionality;
+use Axi\Models\Catalog;
 use Bitrix\Main\Config\Option;
 use Bitrix\Main\Event;
+use Bitrix\Catalog\StoreTable;
 use Bitrix\Sale\Internals\OrderPropsValueTable;
 use Bitrix\Sale\PaySystem\Manager as PaySystemManager;
 use Design2u\Syncms\Configurations\Main as MainConfiguration;
@@ -568,20 +570,52 @@ class CSyncOrders
             $this->formatOrderBodyToMS['attributes'][$this->prop_set_order] = true;
         }
 
-        if (!empty($this->sklad)) {
+	    if (!empty($this->sklad)) {
+		    $storeId = false;
 
-	        $shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
+		    $shipmentCollection = $this->siteOrder->getShipmentCollection();
+		    foreach ($shipmentCollection as $shipment) {
+			    $shipmentStoreId = $shipment->getStoreId();
+			    if (!empty($shipmentStoreId)) {
+				    $arStore = StoreTable::getList([
+					    'filter' => [
+						    'ACTIVE' => 'Y',
+						    'ID'     => $shipmentStoreId
+					    ],
+					    'select' => [
+						    'TITLE'
+					    ],
+				    ])->fetch();
 
-	        $shopToStoreMap = [
-		        2 => '6ba3c0c9-c1c3-11ed-0a80-0753000060e8', // Тольятти склад
-		        3 => 'bb15ed2d-579a-11ee-0a80-1135000bc315', // Косыгина склад
-		        4 => 'c85af7a9-c1c6-11ed-0a80-08fe000093bc', // Обнорского склад
-	        ];
+				    if (!empty($arStore['TITLE'])) {
+					    $shopToStoreMap = [
+						    'Тольятти склад'   => Catalog::MC_STORE_ID_TOLYATTI,
+						    'Косыгина склад'   => Catalog::MC_STORE_ID_KOSIGINA,
+						    'Обнорского склад' => Catalog::MC_STORE_ID_OBNORSKOGO,
+					    ];
 
-	        $storeId = $shopToStoreMap[$shopIdCookie] ?? $this->sklad;
+					    if (!empty($shopToStoreMap[$arStore['TITLE']])) {
+						    $storeId = $shopToStoreMap[$arStore['TITLE']];
+						    break;
+					    }
+				    }
+			    }
+		    }
 
-            $this->formatOrderBodyToMS['store']['meta'] = Store::createMetaArrayByID($storeId, ['mediaType']);
-        }
+		    if (empty($storeId)) {
+			    $shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
+
+			    $shopToStoreMap = [
+				    2 => Catalog::MC_STORE_ID_TOLYATTI,
+				    3 => Catalog::MC_STORE_ID_KOSIGINA,
+				    4 => Catalog::MC_STORE_ID_OBNORSKOGO,
+			    ];
+
+			    $storeId = $shopToStoreMap[$shopIdCookie] ?? $this->sklad;
+		    }
+
+		    $this->formatOrderBodyToMS['store']['meta'] = Store::createMetaArrayByID($storeId, ['mediaType']);
+	    }
 
         if (!empty($this->organization)) {
             $this->formatOrderBodyToMS['organization']['meta'] = Organization::createMetaArrayByID($this->organization, ['mediaType']);
