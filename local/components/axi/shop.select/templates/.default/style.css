@@ -63,3 +63,10 @@
 .jqmWindow.shop_chooser_frame {
     max-width: 629px;
 }
+
+@media (max-width: 767px) {
+    .form .form__content .modal-shops__list__item.disabled {
+        flex-direction: column;
+        align-items: start !important;
+    }
+}

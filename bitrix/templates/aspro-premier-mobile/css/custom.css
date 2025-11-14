@@ -15,3 +15,8 @@
     max-width: 221px;
     height: 64px;
 }
+
+.mobilemenu__regions-wrapper .regions__chooser {
+    display: flex;
+    align-items: center;
+}

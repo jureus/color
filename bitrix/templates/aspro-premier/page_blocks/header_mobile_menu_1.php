@@ -2,6 +2,7 @@
 include_once $_SERVER['DOCUMENT_ROOT'].'/bitrix/modules/main/include/prolog_before.php';
 include $_SERVER['DOCUMENT_ROOT'].SITE_DIR.'include/header/settings.php';
 
+use Axi\Regionality;
 use Bitrix\Main\Localization\Loc;
 
 // sites list
@@ -14,6 +15,9 @@ $bShowLeftColumn = $APPLICATION->GetProperty('SHOW_LAYOUT_ASIDE') === 'Y';
 if ($ajaxBlock === 'MOBILE_MENU_MAIN_PART' && $bAjax) {
     $APPLICATION->restartBuffer();
 }
+
+$obRegionality   = Regionality::getInstance();
+$currentShopName = $obRegionality->getCurrentShopName();
 ?>
 <div class="mobilemenu mobilemenu_1 relative" data-ajax-load-block="MOBILE_MENU_MAIN_PART">
     <?/* close button */?>
@@ -31,18 +35,27 @@ if ($ajaxBlock === 'MOBILE_MENU_MAIN_PART' && $bAjax) {
         <div class="line-block line-block--column line-block--align-normal line-block--gap line-block--gap-24">
             <div class="line-block__item mobilemenu__regions-wrapper font_28">
                 <?/* region */?>
-                <?if ($bIncludeRegionsList):?>
-                    <div class="mobilemenu__item">
-                        <?TSolution\Functions::showMobileMenuBlock([
-                            'PARAM_NAME' => 'MOBILE_MENU_TOGGLE_REGION',
-                            'BLOCK_TYPE' => 'REGION',
-                            'IS_AJAX' => $bAjax,
-                            'AJAX_BLOCK' => $ajaxBlock,
-                            'VISIBLE' => $bIncludeRegionsList,
-                            'WRAPPER' => '',
-                        ]);?>
-                    </div>
-                <?endif;?>
+	            <button type="button"
+	                    class="js_city_change dropdown-select__title regions__chooser fill-dark-light-block btn--no-btn-appearance"
+	                    data-event="jqm"
+	                    data-name="shop_chooser"
+	                    data-param-form_id="shop_chooser">
+		            <i class="svg inline icon-block__icon icon-block__icon--sm banner-light-icon-fill fill-dark-target inline "
+		               aria-hidden="true">
+			            <svg width="16" height="16">
+				            <use xlink:href="/bitrix/templates/aspro-premier/images/svg/header_icons.svg?#region-custom"></use>
+			            </svg>
+		            </i>
+		            <span class="regions__name icon-block__text font_13 color-dark-target link-opacity-color">
+					        <?= $currentShopName ?>
+				        </span>
+		            <i class="svg inline icon-block__icon icon-block__icon--dropdown header-menu__wide-submenu-right-arrow banner-light-icon-fill fill-dark-target fill-button-color-target inline "
+		               aria-hidden="true">
+			            <svg width="5" height="3">
+				            <use xlink:href="/bitrix/templates/aspro-premier/images/svg/arrows.svg?#down"></use>
+			            </svg>
+		            </i>
+	            </button>
             </div>
 
             <div class="line-block__item">
