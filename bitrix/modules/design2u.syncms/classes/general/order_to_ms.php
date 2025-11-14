@@ -253,6 +253,15 @@ class CSyncOrders
 
     private function buildShipmentAddress(array $allOrderProps, array $additionalPropsCodes): void
     {
+	    $shipmentCollection = $this->siteOrder->getShipmentCollection();
+	    foreach ($shipmentCollection as $shipment) {
+		    $shipmentStoreId = $shipment->getStoreId();
+		    if (!empty($shipmentStoreId)) {
+			    $this->formatOrderBodyToMS['shipmentAddress'] = 'Самовывоз';
+			    return;
+		    }
+	    }
+        
         $addressParts = [];
         
         $mainAddress = '';
