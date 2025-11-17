@@ -844,7 +844,7 @@ if ($arParams['USE_GIFTS_DETAIL'] === 'Y') {
 										</div>
 									</div>
 								<?php endif; ?>
-								
+
 								<?php // status?>
 								<?php if (strlen($status)): ?>
 									<div class="grid-list__item">
@@ -1357,22 +1357,64 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 			return;
 		}
 
-		var priceElement = buyBlock.querySelector('.price__new-val');
-		if (!priceElement) {
-			return;
-		}
-
-		var originalTemplate = priceElement.getAttribute('data-price-template') || priceElement.textContent.trim();
-		priceElement.setAttribute('data-price-template', originalTemplate);
-
-		var toCartElement = buyBlock.querySelector('.item-action .to_cart');
-		var qtyInputEl = buyBlock.querySelector('.counter__count');
+		var priceElement = null;
+		var toCartElement = null;
+		var qtyInputEl = null;
 		var baseStepPrice = NaN;
 		var updateTimer = null;
 		var animRaf = null;
 		var syncMaxAttempts = 10;
 		var syncRetryMs = 100;
 		var syncAttempts = 0;
+		var observer = null;
+
+		function refreshControls() {
+			toCartElement = buyBlock.querySelector('.item-action .to_cart');
+			qtyInputEl = buyBlock.querySelector('.counter__count');
+		}
+
+		function storeTemplate(template) {
+			if (!buyBlock.getAttribute('data-pack-price-template')) {
+				buyBlock.setAttribute('data-pack-price-template', template);
+			}
+		}
+
+		function getTemplate() {
+			return buyBlock.getAttribute('data-pack-price-template');
+		}
+
+		function setPriceElement(newElement) {
+			if (!newElement) {
+				priceElement = null;
+				return false;
+			}
+			priceElement = newElement;
+			if (priceElement.classList) {
+				priceElement.classList.add('font_24');
+				priceElement.classList.remove('font_16');
+			}
+			var template = getTemplate() || priceElement.getAttribute('data-price-template') || priceElement.textContent.trim();
+			storeTemplate(template);
+			priceElement.setAttribute('data-price-template', template);
+			refreshControls();
+			baseStepPrice = NaN;
+			captureBaseStepPriceOnce(true);
+			updatePrice();
+			return true;
+		}
+
+		function initPriceElement() {
+			var newElement = buyBlock.querySelector('.catalog-detail__price .price__new-val');
+			if (!newElement) {
+				return false;
+			}
+			var initialized = setPriceElement(newElement);
+			if (initialized) {
+				syncAttempts = 0;
+				trySyncFromBasket();
+			}
+			return initialized;
+		}
 
 		function parseNumber(text) {
 			if (!text) {
@@ -1430,12 +1472,25 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 			return template.replace(/[\d.,]+/, formatted);
 		}
 
-		function captureBaseStepPriceOnce() {
-			if (isFinite(baseStepPrice) && baseStepPrice > 0) {
+		function isUnitPricePresentation() {
+			if (!priceElement) {
+				return false;
+			}
+			return priceElement.innerHTML.indexOf('/') !== -1;
+		}
+
+		function captureBaseStepPriceOnce(force) {
+			if (!force && isFinite(baseStepPrice) && baseStepPrice > 0) {
+				return;
+			}
+			if (!priceElement) {
 				return;
 			}
 			var currentTotal = parseNumber(priceElement.textContent);
 			var ratio = getRatio();
+			if (isUnitPricePresentation() && ratio) {
+				currentTotal = currentTotal * ratio;
+			}
 			var steps = getSteps(getQty(), ratio);
 			if (!currentTotal || !isFinite(currentTotal) || steps <= 0) {
 				return;
@@ -1466,7 +1521,10 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 		}
 
 		function updatePrice() {
-			captureBaseStepPriceOnce();
+			if (!priceElement) {
+				return;
+			}
+			captureBaseStepPriceOnce(false);
 			if (!isFinite(baseStepPrice) || baseStepPrice <= 0) {
 				return;
 			}
@@ -1498,14 +1556,9 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 					var items = arAsproCounters.BASKET.ITEMS;
 					var qtyInBasket = items[productId] ? parseFloat(items[productId]) : NaN;
 					if (qtyInBasket && qtyInBasket > 0) {
-						if (!qtyInputEl) {
-							qtyInputEl = buyBlock.querySelector('.counter__count');
-						}
+						refreshControls();
 						if (qtyInputEl) {
 							qtyInputEl.value = qtyInBasket;
-						}
-						if (!toCartElement) {
-							toCartElement = buyBlock.querySelector('.item-action .to_cart');
 						}
 						if (toCartElement) {
 							toCartElement.setAttribute('data-quantity', String(qtyInBasket));
@@ -1555,10 +1608,37 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 
 		if (window.BX && BX.addCustomEvent) {
 			BX.addCustomEvent('onCounterProductAction', onCounterProductAction);
+			BX.addCustomEvent('onCatalogOfferChange', function () {
+				requestAnimationFrame(initPriceElement);
+			});
 		}
 
-		captureBaseStepPriceOnce();
-		trySyncFromBasket();
-		updatePrice();
+		if (window.MutationObserver) {
+			observer = new MutationObserver(function (mutations) {
+				var needInit = !priceElement || !priceElement.isConnected;
+				if (!needInit) {
+					needInit = mutations.some(function (mutation) {
+						if (mutation.type !== 'childList') {
+							return false;
+						}
+						return Array.prototype.some.call(mutation.addedNodes, function (node) {
+							if (!node || node.nodeType !== 1) {
+								return false;
+							}
+							if (node.matches && node.matches('.catalog-detail__price')) {
+								return true;
+							}
+							return !!(node.querySelector && node.querySelector('.catalog-detail__price'));
+						});
+					});
+				}
+				if (needInit) {
+					requestAnimationFrame(initPriceElement);
+				}
+			});
+			observer.observe(buyBlock, {childList: true, subtree: true});
+		}
+
+		initPriceElement();
 	})();
 </script>
