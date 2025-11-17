@@ -9625,7 +9625,7 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				return;
 			}
 
-			const token = "d6e021c158df14a711b8fc1b2455901912cab287";
+			const token = "7bb8b1dce28320c184d1f953f5bf7764e6ffc399";
 			const serviceUrl = "https://suggestions.dadata.ru/suggestions/api/4_1/rs";
 
 			const chooseDelivery = (text) => {
