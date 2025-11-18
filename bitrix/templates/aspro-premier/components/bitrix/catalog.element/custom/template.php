@@ -1393,9 +1393,18 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 				priceElement.classList.add('font_24');
 				priceElement.classList.remove('font_16');
 			}
-			var template = getTemplate() || priceElement.getAttribute('data-price-template') || priceElement.textContent.trim();
-			storeTemplate(template);
-			priceElement.setAttribute('data-price-template', template);
+
+			var template = getTemplate() || priceElement.getAttribute('data-price-template');
+			if (!template) {
+				var textContent = priceElement.textContent.trim();
+				if (textContent && /[\d\s.,]+₽/.test(textContent)) {
+					template = textContent;
+				}
+			}
+			if (template) {
+				storeTemplate(template);
+				priceElement.setAttribute('data-price-template', template);
+			}
 			refreshControls();
 			baseStepPrice = NaN;
 			captureBaseStepPriceOnce(true);
@@ -1420,7 +1429,8 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 			if (!text) {
 				return NaN;
 			}
-			var match = String(text).match(/[\d.,]+/);
+			var cleaned = String(text).replace(/[^\d.,\s]/g, '').replace(/\s/g, '');
+			var match = cleaned.match(/[\d.,]+/);
 			return match ? parseFloat(match[0].replace(',', '.')) : NaN;
 		}
 
@@ -1467,9 +1477,23 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 		}
 
 		function formatFromTemplate(value) {
-			var template = priceElement.getAttribute('data-price-template') || originalTemplate;
-			var formatted = (value || 0).toLocaleString('ru-RU', {minimumFractionDigits: 0, maximumFractionDigits: 2});
-			return template.replace(/[\d.,]+/, formatted);
+			var template = priceElement.getAttribute('data-price-template');
+
+			var formatted = (value || 0)
+				.toLocaleString('ru-RU', {
+					minimumFractionDigits: 0,
+					maximumFractionDigits: 2
+				})
+				.replace(',', '.');
+
+			var result = template.replace(/[\d\u00A0\s.,]+(?=[\u00A0\s]*[₽$€])/g, formatted);
+			
+			result = result.replace(/([\d\s.]+)([₽$€])/g, function(match, numberPart, currency) {
+				var trimmed = numberPart.replace(/\s+$/, '');
+				return trimmed + ' ' + currency;
+			});
+			
+			return result;
 		}
 
 		function isUnitPricePresentation() {
