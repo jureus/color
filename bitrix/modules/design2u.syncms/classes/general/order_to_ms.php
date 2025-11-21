@@ -108,7 +108,7 @@ class CSyncOrders
         $this->idSKUIBlock = (int)$arSkuCatalogIDs["IBLOCK_ID"];
 
         $this->defaultSalesChannel = $this->orderConfigs->getDefaultSalesChannel();
-        
+
         $addressAdditionalProps = $this->orderConfigs->getAddressAdditionalProps();
 	    if (empty($addressAdditionalProps)) {
 		    $this->orderConfigs->setAddressAdditionalProps([
@@ -197,14 +197,14 @@ class CSyncOrders
         ]);
 
         $orderPropsCollection = $this->siteOrder->getPropertyCollection();
-        
+
         $allOrderProps = [];
         while ($arProp = $dbProps->Fetch()) {
             $allOrderProps[$arProp['CODE']] = $arProp;
         }
-        
+
         $addressAdditionalProps = $this->orderConfigs->getAddressAdditionalProps();
-        
+
         foreach ($allOrderProps as $arProp) {
             $isAddressPart = false;
             if (array_key_exists($arProp['CODE'], $this->relationPropsByPersonType)) {
@@ -213,11 +213,11 @@ class CSyncOrders
                     $isAddressPart = true;
                 }
             }
-            
+
             if ($isAddressPart || in_array($arProp['CODE'], $addressAdditionalProps)) {
                 continue;
             }
-            
+
             if (array_key_exists($arProp['CODE'], $this->relationPropsByPersonType)) {
                 if ($arProp['TYPE'] == "CHECKBOX") {
                     $arProp['VALUE'] = $arProp['VALUE'] == 'Y';
@@ -241,7 +241,7 @@ class CSyncOrders
                 }
             }
         }
-        
+
         $this->buildShipmentAddress($allOrderProps, $addressAdditionalProps);
 
         if (!empty($this->idAttributeForOrderNumber)) {
@@ -261,9 +261,9 @@ class CSyncOrders
 			    return;
 		    }
 	    }
-        
+
         $addressParts = [];
-        
+
         $mainAddress = '';
         foreach ($allOrderProps as $arProp) {
             if (array_key_exists($arProp['CODE'], $this->relationPropsByPersonType)) {
@@ -274,7 +274,7 @@ class CSyncOrders
                 }
             }
         }
-        
+
         if (empty($mainAddress) && !empty($this->location)) {
             foreach ($allOrderProps as $arProp) {
                 if (array_key_exists($arProp['CODE'], $this->location)) {
@@ -287,11 +287,11 @@ class CSyncOrders
                 }
             }
         }
-        
+
         if (!empty($mainAddress)) {
             $addressParts[] = $mainAddress;
         }
-        
+
         $additionalPropsLabels = $this->orderConfigs->getAddressAdditionalPropsLabels();
         foreach ($additionalPropsCodes as $propCode) {
             if (isset($allOrderProps[$propCode]) && !empty($allOrderProps[$propCode]['VALUE'])) {
@@ -309,8 +309,6 @@ class CSyncOrders
                             $addressParts[] = 'этаж ' . $propValue;
                         } elseif ($propCode === 'FLAT') {
                             $addressParts[] = 'кв. ' . $propValue;
-                        } elseif ($propCode === 'HOUSE') {
-	                        $addressParts[] = 'дом ' . $propValue;
                         } else {
                             $addressParts[] = (!empty($label) ? $label . ' ' : '') . $propValue;
                         }
@@ -326,7 +324,9 @@ class CSyncOrders
                         break;
                     case 'STRING':
                     default:
-                        if ($propCode === 'NAME_RECIPIENT') {
+		                if ($propCode === 'HOUSE') {
+			                $addressParts[] = 'дом ' . $propValue;
+		                } elseif ($propCode === 'NAME_RECIPIENT') {
                             $addressParts[] = 'Получатель: ' . $propValue;
                         } elseif ($propCode === 'PHONE_RECIPIENT') {
                             $addressParts[] = 'Тел. получателя: ' . $propValue;
@@ -339,7 +339,7 @@ class CSyncOrders
                 }
             }
         }
-        
+
         if (!empty($addressParts)) {
             $fullAddress = implode(', ', $addressParts);
             $this->formatOrderBodyToMS['shipmentAddress'] = $fullAddress;
