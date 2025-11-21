@@ -1,13 +1,20 @@
-<?
+<?php
+
+use Axi\Handler\Sale;
+
 require($_SERVER["DOCUMENT_ROOT"]."/bitrix/header.php");
 $APPLICATION->SetTitle("Корзина");
 ?>
-<?
+<?php
 if (TSolution::GetFrontParametrValue('ORDER_VIEW') !== 'Y') {
 	LocalRedirect(SITE_DIR);
 }
+
+if (!Sale::isSelectedShopActive()) {
+	LocalRedirect(SITE_DIR);
+}
 ?>
-<?$APPLICATION->IncludeComponent(
+<?php $APPLICATION->IncludeComponent(
 	"bitrix:sale.basket.basket", 
 	"v2", 
 	array(
@@ -117,7 +124,7 @@ if (TSolution::GetFrontParametrValue('ORDER_VIEW') !== 'Y') {
 );?>
 
 <div class="basket-bigdata-block print-hide">
-	<?$APPLICATION->IncludeComponent(
+	<?php $APPLICATION->IncludeComponent(
 		"aspro:wrapper.block.premier", 
 		"recoms", 
 		array(
@@ -165,4 +172,4 @@ if (TSolution::GetFrontParametrValue('ORDER_VIEW') !== 'Y') {
 	false
 );?>
 */?>
-<?require($_SERVER["DOCUMENT_ROOT"]."/bitrix/footer.php");?>
+<?php require($_SERVER["DOCUMENT_ROOT"]."/bitrix/footer.php");?>

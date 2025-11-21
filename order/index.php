@@ -1,15 +1,23 @@
-<?require($_SERVER["DOCUMENT_ROOT"]."/bitrix/header.php");
-$APPLICATION->SetTitle("Оформление заказа");
+<?php
+
+use Axi\Handler\Sale;
+
+require($_SERVER["DOCUMENT_ROOT"] . "/bitrix/header.php");
+$APPLICATION->SetTitle("Корзина");
 ?>
-<?
+<?php
 if (TSolution::GetFrontParametrValue('ORDER_VIEW') !== 'Y') {
 	LocalRedirect(SITE_DIR);
 }
+
+if (!Sale::isSelectedShopActive()) {
+	LocalRedirect(SITE_DIR);
+}
 ?>
-<?$APPLICATION->IncludeComponent(
-	"bitrix:sale.order.ajax", 
+<?php $APPLICATION->IncludeComponent(
+	"bitrix:sale.order.ajax",
 	"custom",
-	array(
+	[
 		"PAY_FROM_ACCOUNT" => "N",
 		"ONLY_FULL_PAY_FROM_ACCOUNT" => "N",
 		"COUNT_DELIVERY_TAX" => "Y",
@@ -35,7 +43,7 @@ if (TSolution::GetFrontParametrValue('ORDER_VIEW') !== 'Y') {
 		"DISABLE_BASKET_REDIRECT" => "N",
 		"DISPLAY_IMG_WIDTH" => "90",
 		"DISPLAY_IMG_HEIGHT" => "90",
-		"COMPONENT_TEMPLATE" => "v2",
+		"COMPONENT_TEMPLATE" => "custom",
 		"ALLOW_NEW_PROFILE" => "Y",
 		"SHOW_PAYMENT_SERVICES_NAMES" => "Y",
 		"COMPATIBLE_MODE" => "Y",
@@ -59,30 +67,29 @@ if (TSolution::GetFrontParametrValue('ORDER_VIEW') !== 'Y') {
 		"PAY_SYSTEMS_PER_PAGE" => "8",
 		"PICKUPS_PER_PAGE" => "5",
 		"SHOW_MAP_IN_PROPS" => "Y",
-		"SHOW_MAP_FOR_DELIVERIES" => array(
-			0 => "1",
-			1 => "2",
-		),
-		"PROPS_FADE_LIST_1" => array(
+		"SHOW_MAP_FOR_DELIVERIES" => [
+			0 => "2",
+		],
+		"PROPS_FADE_LIST_1" => [
 			0 => "1",
 			1 => "2",
 			2 => "3",
 			3 => "4",
 			4 => "7",
-		),
-		"PROPS_FADE_LIST_2" => array(
-		),
-		"PRODUCT_COLUMNS_VISIBLE" => array(
+		],
+		"PROPS_FADE_LIST_2" => [
+		],
+		"PRODUCT_COLUMNS_VISIBLE" => [
 			0 => "PREVIEW_PICTURE",
 			1 => "PROPS",
 			2 => "NOTES",
 			3 => "DISCOUNT_PRICE_PERCENT_FORMATED",
 			4 => "PRICE_FORMATED",
 			5 => "PROPERTY_BRAND",
-		),
+		],
 		"ADDITIONAL_PICT_PROP_13" => "-",
 		"ADDITIONAL_PICT_PROP_14" => "-",
-		"PRODUCT_COLUMNS_HIDDEN" => array(
+		"PRODUCT_COLUMNS_HIDDEN" => [
 			0 => "PREVIEW_PICTURE",
 			1 => "DETAIL_PICTURE",
 			2 => "PREVIEW_TEXT",
@@ -92,7 +99,7 @@ if (TSolution::GetFrontParametrValue('ORDER_VIEW') !== 'Y') {
 			6 => "PRICE_FORMATED",
 			7 => "PROPERTY_BRAND",
 			8 => "PROPERTY_PROP_2033",
-		),
+		],
 		"USE_YM_GOALS" => "N",
 		"USE_CUSTOM_MAIN_MESSAGES" => "Y",
 		"USE_CUSTOM_ADDITIONAL_MESSAGES" => "Y",
@@ -106,7 +113,7 @@ if (TSolution::GetFrontParametrValue('ORDER_VIEW') !== 'Y') {
 		"SHOW_NOT_CALCULATED_DELIVERIES" => "Y",
 		"SPOT_LOCATION_BY_GEOIP" => "Y",
 		"SHOW_VAT_PRICE" => "Y",
-		"USE_PRELOAD" => "Y",
+		"USE_PRELOAD" => "N",
 		"SHOW_PICKUP_MAP" => "Y",
 		"PICKUP_MAP_TYPE" => "yandex",
 		"USER_CONSENT" => "N",
@@ -165,8 +172,13 @@ if (TSolution::GetFrontParametrValue('ORDER_VIEW') !== 'Y') {
 		"MESS_MORE_DETAILS" => "Подробнее",
 		"ADDITIONAL_PICT_PROP_41" => "-",
 		"ADDITIONAL_PICT_PROP_48" => "-",
-		"ADDITIONAL_PICT_PROP_49" => "-"
-	),
+		"ADDITIONAL_PICT_PROP_49" => "-",
+		"SHOW_IMAGES" => "N",
+		"USER_CONSENT_IDS" => [
+		],
+		"ADDITIONAL_PICT_PROP_15" => "-",
+		"ADDITIONAL_PICT_PROP_20" => "-"
+	],
 	false
 );?>
-<?require($_SERVER["DOCUMENT_ROOT"]."/bitrix/footer.php");?>
+<?php require($_SERVER["DOCUMENT_ROOT"]."/bitrix/footer.php");?>
