@@ -3,6 +3,7 @@
 namespace Axi\Handler;
 
 use Axi\File;
+use CIBlockElement;
 use Axi\Models\Basket;
 use Bitrix\Sale\Order;
 use Axi\Seo\YandexMetrkia;
@@ -112,6 +113,8 @@ class Sale
 		}
 		$arProductIds = array_unique($arProductIds);
 
+		$arProductStoreRestrictions = self::getAllowedStoresByProducts($arProductIds);
+
 		$arStores = [];
 		$obStore  = StoreTable::getList([
 			'filter' => [
@@ -157,6 +160,16 @@ class Sale
 					$bAllAvailable = false;
 					break;
 				}
+
+				if (array_key_exists($productId, $arProductStoreRestrictions)) {
+					$allowedStores = $arProductStoreRestrictions[$productId];
+
+					if ($allowedStores !== null &&
+						(empty($allowedStores) || !in_array($storeId, $allowedStores))) {
+						$bAllAvailable = false;
+						break;
+					}
+				}
 			}
 
 			if ($bAllAvailable) {
@@ -167,21 +180,133 @@ class Sale
 		$arActiveStoreIds = self::getActiveStoreIdsFromRegionality();
 		if (!empty($arActiveStoreIds)) {
 			$arAvailableStores = array_intersect($arAvailableStores, $arActiveStoreIds);
-			$arAvailableStores = array_values($arAvailableStores);
 		}
 
 		$arResult['JS_DATA']['AVAILABLE_STORES'] = is_array($arAvailableStores) ? $arAvailableStores : [];
 
-		if (!empty($arResult['JS_DATA']['STORE_LIST']) && !empty($arActiveStoreIds)) {
-			$arFilteredStoreList = [];
-			foreach ($arResult['JS_DATA']['STORE_LIST'] as $storeId => $storeData) {
-				if (in_array($storeId, $arActiveStoreIds) ||
-					(!empty($storeData['ID']) && in_array($storeData['ID'], $arActiveStoreIds))) {
-					$arFilteredStoreList[$storeId] = $storeData;
+		if (!empty($arResult['JS_DATA']['STORE_LIST'])) {
+			if (empty($arResult['JS_DATA']['AVAILABLE_STORES'])) {
+				$arResult['JS_DATA']['STORE_LIST'] = [];
+			} else {
+				$arFilteredStoreList = [];
+				foreach ($arResult['JS_DATA']['STORE_LIST'] as $storeId => $storeData) {
+					$storeIdForCompare = (int)($storeData['ID'] ?? $storeId);
+					if (in_array($storeIdForCompare, $arResult['JS_DATA']['AVAILABLE_STORES'], true)) {
+						$arFilteredStoreList[$storeId] = $storeData;
+					}
+				}
+				$arResult['JS_DATA']['STORE_LIST'] = $arFilteredStoreList;
+			}
+		}
+	}
+
+	protected static function getAllowedStoresByProducts(array $productIds): array
+	{
+		if (empty($productIds)) {
+			return [];
+		}
+
+		$arRestrictions   = array_fill_keys($productIds, null);
+		$arProductIblocks = [];
+
+		$arFilter = [
+			'ID'     => $productIds,
+			'ACTIVE' => 'Y',
+		];
+
+		$arProducts = Element::fetchList($arFilter);
+
+		foreach ($arProducts as $arProduct) {
+			$productId                    = $arProduct['ID'];
+			$arProductIblocks[$productId] = $arProduct['IBLOCK_ID'];
+		}
+
+		if (empty($arProductIblocks)) {
+			return $arRestrictions;
+		}
+
+		$arProductRegions = [];
+		foreach ($arProductIblocks as $productId => $iblockId) {
+			$obProp = CIBlockElement::GetProperty(
+				$iblockId,
+				$productId,
+				[],
+				['CODE' => 'LINK_REGION']
+			);
+
+			while ($arProp = $obProp->Fetch()) {
+				if (!empty($arProp['VALUE'])) {
+					$arProductRegions[$productId][] = $arProp['VALUE'];
 				}
 			}
-			$arResult['JS_DATA']['STORE_LIST'] = $arFilteredStoreList;
 		}
+
+		if (empty($arProductRegions)) {
+			return $arRestrictions;
+		}
+
+		$arRegionIds = [];
+		foreach ($arProductRegions as $regionIds) {
+			foreach ($regionIds as $regionId) {
+				$arRegionIds[] = $regionId;
+			}
+		}
+		$arRegionIds = array_unique($arRegionIds);
+
+		if (empty($arRegionIds)) {
+			return $arRestrictions;
+		}
+
+		$arRegions = Element::fetchList(
+			[
+				'IBLOCK_ID' => Regionality::REGIONALITY_IBLOCK_ID,
+				'ACTIVE'    => 'Y',
+				'ID'        => $arRegionIds,
+			],
+			[],
+			['STORES_LINK']
+		);
+
+		$arRegionStores = [];
+		foreach ($arRegions as $arRegion) {
+			$regionId = (int)$arRegion['ID'];
+
+			if (empty($arRegion['STORES_LINK'])) {
+				continue;
+			}
+
+			$regionStores = is_array($arRegion['STORES_LINK'])
+				? $arRegion['STORES_LINK']
+				: [$arRegion['STORES_LINK']];
+
+			foreach ($regionStores as $storeId) {
+				if ($storeId === null || $storeId === '') {
+					continue;
+				}
+				$arRegionStores[$regionId][] = (int)$storeId;
+			}
+
+			if (!empty($arRegionStores[$regionId])) {
+				$arRegionStores[$regionId] = array_values(array_unique($arRegionStores[$regionId]));
+			}
+		}
+
+		foreach ($arProductRegions as $productId => $regionIds) {
+			$productStores = [];
+			foreach ($regionIds as $regionId) {
+				if (!empty($arRegionStores[$regionId])) {
+					$productStores = array_merge($productStores, $arRegionStores[$regionId]);
+				}
+			}
+
+			if (!empty($productStores)) {
+				$arRestrictions[$productId] = $productStores;
+			} else {
+				$arRestrictions[$productId] = [];
+			}
+		}
+
+		return $arRestrictions;
 	}
 
 	public static function getActiveStoreIdsFromRegionality(): array
