@@ -30,6 +30,7 @@ class AxiShopSelectComponent extends CBitrixComponent implements Controllerable
 		];
 
 		$arCities = Section::fetchList($arFilter);
+		$arCities = ['ALL_STORES' => ['ID' => 'DEFAULT']] + $arCities;
 
 		$arSelect = [
 			'ACTIVE',
@@ -41,6 +42,13 @@ class AxiShopSelectComponent extends CBitrixComponent implements Controllerable
 		];
 
 		$arStores = Element::fetchList($arFilter, $arSelect, $arProperties);
+		array_unshift($arStores, [
+			'ID'                => 0,
+			'NAME'              => 'Все магазины',
+			'IBLOCK_SECTION_ID' => 'ALL_STORES',
+			'STORES_LINK'       => [0],
+			'ACTIVE'            => 'Y',
+		]);
 
 		foreach ($arStores as $arStore) {
 			$sectionId = $arStore['IBLOCK_SECTION_ID'];
@@ -87,7 +95,7 @@ class AxiShopSelectComponent extends CBitrixComponent implements Controllerable
 	public function setStoreAction($storeId): AjaxJson
 	{
 		App::setCookie(Regionality::COOKIE_SELECTED_SHOP_ID, $storeId);
-		BXClearCache(true);
+		BXClearCache();
 
 		return AjaxJson::createSuccess();
 	}

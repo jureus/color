@@ -29,7 +29,10 @@ $this->setFrameMode(true);
 								data-store-id="<?= $arStore["STORE_ID"] ?>"
 								onclick="Geo.setStore(event, this)"
 						>
-							<?= $arDisctrict["NAME"] ?> — <?= $arStore["NAME"] ?>
+							<?php if (!empty($arDisctrict["NAME"])): ?>
+								<?= $arDisctrict["NAME"] ?> —
+							<?php endif; ?>
+							<?= $arStore["NAME"] ?>
 						</span>
 						<?php if (!empty($arStore['ACTIVITY_CSS_CLASS'])): ?>
 							<span class="disabled-store">Онлайн-заказ сейчас недоступен</span>
