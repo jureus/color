@@ -3,10 +3,12 @@
 namespace Axi\Handler;
 
 use Axi\Fields;
+use Axi\Regionality;
+use Axi\Iblock\Element;
 use CIBlockElement;
-use CCatalogProduct;
 use Axi\Models\Catalog;
 use Bitrix\Catalog\MeasureRatioTable;
+use Bitrix\Catalog\StoreProductTable;
 
 class Iblock
 {
@@ -200,36 +202,53 @@ class Iblock
 				}
 			}
 
-			$arElement = CIBlockElement::GetByID($elementId)->GetNext();
-
-			if (empty($arElement)) {
-				return;
-			}
-
-			$isActive = $arElement['ACTIVE'] === 'Y';
-
 			if ($minQuantity === null) {
-				if (!$isActive) {
-					self::setElementActive($elementId, true, 'N');
-				}
 				return;
 			}
 
-			$arProduct       = CCatalogProduct::GetByID($elementId);
-			$currentQuantity = isset($arProduct['QUANTITY']) ? (int)$arProduct['QUANTITY'] : 0;
+			$storeIds = [];
+			$resStore = StoreProductTable::getList([
+				'select' => ['STORE_ID', 'AMOUNT'],
+				'filter' => [
+					'=PRODUCT_ID' => $elementId,
+					'>=AMOUNT'    => $minQuantity,
+				],
+			]);
 
-			if ($currentQuantity <= 0) {
-				if ($isActive) {
-					self::setElementActive($elementId, false, 'Y');
-				}
+			while ($row = $resStore->fetch()) {
+				$storeIds[] = $row['STORE_ID'];
+			}
+
+			if (empty($storeIds)) {
+				\CIBlockElement::SetPropertyValuesEx(
+					$elementId,
+					Catalog::CATALOG_IBLOCK_ID,
+					['LINK_REGION' => false]
+				);
 				return;
 			}
 
-			$newActive = $currentQuantity >= $minQuantity;
+			$regionIds = [];
 
-			if ($newActive !== $isActive) {
-				self::setElementActive($elementId, $newActive, $isActive ? 'Y' : 'N');
+			$arFilter = [
+				'IBLOCK_ID'            => Regionality::REGIONALITY_IBLOCK_ID,
+				'ACTIVE'               => 'Y',
+				'PROPERTY_STORES_LINK' => $storeIds,
+			];
+
+			$arRegions = Element::fetchList($arFilter);
+
+			foreach ($arRegions as $arRegion) {
+				if (!empty($arRegion['ID'])) {
+					$regionIds[] = (int)$arRegion['ID'];
+				}
 			}
+
+			\CIBlockElement::SetPropertyValuesEx(
+				$elementId,
+				Catalog::CATALOG_IBLOCK_ID,
+				['LINK_REGION' => !empty($regionIds) ? $regionIds : false]
+			);
 		} finally {
 			self::$handlerDisallow = false;
 		}
