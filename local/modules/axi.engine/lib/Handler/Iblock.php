@@ -3,11 +3,8 @@
 namespace Axi\Handler;
 
 use Axi\Fields;
-use Axi\Iblock\Element;
 use CIBlockElement;
-use CIBlockProperty;
 use CCatalogProduct;
-use Axi\Highloadblock;
 use Axi\Models\Catalog;
 use Bitrix\Catalog\MeasureRatioTable;
 
@@ -37,14 +34,8 @@ class Iblock
 			return false;
 		}
 
-		if ($iblockId === Catalog::CATALOG_OFFER_IBLOCK_ID) {
-			self::syncOfferColor($iblockId, $elementId, $arFields);
-			self::syncOfferMeasureRatioFromParent($elementId);
-		}
-
 		if ($iblockId === Catalog::CATALOG_IBLOCK_ID) {
 			$measureRatio = self::syncMeasureRatio($elementId, Catalog::CATALOG_RATIO_PROPERTY);
-			self::syncOffersMeasureRatio($elementId, $measureRatio);
 
 			self::checkElementActivity($elementId, Catalog::CATALOG_ACTIVITY_PROPERTY);
 
@@ -67,87 +58,11 @@ class Iblock
 		return true;
 	}
 
-	private static function syncOfferColor(int $iblockId, int $elementId, array &$arFields): void
-	{
-		$obProps     = CIBlockElement::GetProperty(
-			$iblockId,
-			$elementId,
-			[],
-			["CODE" => "COLOR"]
-		);
-		$sOfferColor = false;
-		if ($arProp = $obProps->Fetch()) {
-			$sOfferColor = $arProp["VALUE"];
-		}
-
-		if (!empty($sOfferColor)) {
-			$arProperty = CIBlockProperty::GetList(
-				[],
-				[
-					"IBLOCK_ID" => $iblockId,
-					"CODE"      => "COLOR_REF"
-				]
-			)->Fetch();
-
-			if (!empty($arProperty) && $arProperty['USER_TYPE'] === 'directory') {
-				$highloadblock = Highloadblock::getInstance();
-
-				$arFilter    = ['=UF_NAME' => $sOfferColor];
-				$arSelect    = ['UF_XML_ID'];
-				$arHlElement = $highloadblock->getElement(
-					Catalog::CATALOG_COLOR_REFERENCE_HLBLOCK_ID,
-					$arFilter,
-					$arSelect
-				);
-
-				if (!empty($arHlElement['UF_XML_ID'])) {
-					\CIBlockElement::SetPropertyValuesEx(
-						$elementId,
-						$iblockId,
-						['COLOR_REF' => $arHlElement['UF_XML_ID']]
-					);
-				}
-			}
-		}
-	}
-
 	private static function syncMeasureRatio(int $elementId, string $propertyCode): float
 	{
 		$measureRatio = self::getMeasureRatioValue($elementId, $propertyCode);
 		self::upsertMeasureRatio($elementId, $measureRatio);
 		return $measureRatio;
-	}
-
-	private static function syncOffersMeasureRatio(int $productId, float $measureRatio): void
-	{
-		$arOffers = Element::fetchList(
-			[
-				'IBLOCK_ID'           => Catalog::CATALOG_OFFER_IBLOCK_ID,
-				'=PROPERTY_CML2_LINK' => $productId,
-			],
-			['ID']
-		);
-
-		foreach ($arOffers as $arOffer) {
-			if (empty($arOffer['ID'])) {
-				continue;
-			}
-
-			self::upsertMeasureRatio($arOffer['ID'], $measureRatio);
-		}
-	}
-
-	private static function syncOfferMeasureRatioFromParent(int $offerId): void
-	{
-		$productId = self::getProductIdByOffer($offerId);
-
-		if (!$productId) {
-			return;
-		}
-
-		$measureRatio = self::getMeasureRatioValue($productId, Catalog::CATALOG_RATIO_PROPERTY);
-
-		self::upsertMeasureRatio($offerId, $measureRatio);
 	}
 
 	private static function getMeasureRatioValue(int $elementId, string $propertyCode): float
@@ -227,22 +142,6 @@ class Iblock
 		return $arRatio ?: null;
 	}
 
-	private static function getProductIdByOffer(int $offerId): ?int
-	{
-		$arProperty = CIBlockElement::GetProperty(
-			Catalog::CATALOG_OFFER_IBLOCK_ID,
-			$offerId,
-			[],
-			['CODE' => 'CML2_LINK']
-		)->Fetch();
-
-		if (empty($arProperty['VALUE'])) {
-			return null;
-		}
-
-		return (int)$arProperty['VALUE'];
-	}
-
 	private static function checkElementActivity(int $elementId, string $propertyCode): void
 	{
 		if (self::$handlerDisallow) {
@@ -320,13 +219,6 @@ class Iblock
 			$currentQuantity = isset($arProduct['QUANTITY']) ? (int)$arProduct['QUANTITY'] : 0;
 
 			if ($currentQuantity <= 0) {
-				$offerQuantity = self::getTotalQuantityFromOffers($elementId);
-				if ($offerQuantity > 0) {
-					$currentQuantity = $offerQuantity;
-				}
-			}
-
-			if ($currentQuantity <= 0) {
 				if ($isActive) {
 					self::setElementActive($elementId, false, 'Y');
 				}
@@ -359,28 +251,6 @@ class Iblock
 			],
 			self::LOG_ELEMENT_ACTIVITY
 		);
-	}
-
-	private static function getTotalQuantityFromOffers(int $productId): int
-	{
-		$totalQuantity = 0;
-
-		$arOffers = Element::fetchList(
-			[
-				'IBLOCK_ID'           => Catalog::CATALOG_OFFER_IBLOCK_ID,
-				'=PROPERTY_CML2_LINK' => $productId,
-			],
-			['ID']
-		);
-
-		foreach ($arOffers as $arOffer) {
-			$offerProduct = \CCatalogProduct::GetByID($arOffer['ID']);
-			if ($offerProduct && isset($offerProduct['QUANTITY'])) {
-				$totalQuantity += (int)$offerProduct['QUANTITY'];
-			}
-		}
-
-		return $totalQuantity;
 	}
 
 	public static function OnBeforeIBlockSectionUpdate(array &$arFields): void
