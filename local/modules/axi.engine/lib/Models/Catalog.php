@@ -4,6 +4,10 @@ namespace Axi\Models;
 
 use CCurrencyLang;
 use CCatalogProduct;
+use CPremier as Solution;
+use Bitrix\Main\Config\Option;
+use Aspro\Premier\Product\Common;
+use Aspro\Premier\Product\Quantity;
 
 class Catalog
 {
@@ -55,6 +59,139 @@ class Catalog
 		$ratioPrice = $currentPrice['DISCOUNT_VALUE'] * $ratio;
 
 		return CCurrencyLang::CurrencyFormat($ratioPrice, $currentPrice['CURRENCY']);
+	}
+
+	public static function getStatus(
+		$arOptions = ['ITEM' => [], 'PARAMS' => [], 'TOTAL_COUNT' => 0, 'MEASURE_ID' => false, 'IS_DETAIL' => false]
+	): array {
+		return self::getStatusFromCatalog($arOptions);
+	}
+
+	public static function getStatusFromCatalog(
+		$arOptions = ['ITEM' => [], 'PARAMS' => [], 'TOTAL_COUNT' => 0, 'MEASURE_ID' => false, 'IS_DETAIL' => false]
+	): array {
+		static $arQuantityOptions;
+
+		$arItem = $arOptions['ITEM'];
+
+		if (!isset($arQuantityOptions)) {
+			$arQuantityOptions = [
+				'EXPRESSION_FOR_EXISTS'                   => Option::get(
+					Solution::moduleID,
+					'EXPRESSION_FOR_EXISTS',
+					GetMessage('EXPRESSION_FOR_EXISTS_DEFAULT'),
+					SITE_ID
+				),
+				'EXPRESSION_FOR_NOTEXISTS'                => Option::get(
+					Solution::moduleID,
+					'EXPRESSION_FOR_NOTEXISTS',
+					GetMessage('EXPRESSION_FOR_NOTEXISTS_DEFAULT'),
+					SITE_ID
+				),
+				'EXPRESSION_FOR_OUT_OF_PRODUCTION_STATUS' => Option::get(
+					Solution::moduleID,
+					'EXPRESSION_FOR_OUT_OF_PRODUCTION_STATUS',
+					GetMessage('EXPRESSION_FOR_OUT_OF_PRODUCTION_STATUS_DEFAULT'),
+					SITE_ID
+				),
+				'EXPRESSION_FOR_MIN'                      => Option::get(
+					Solution::moduleID,
+					'EXPRESSION_FOR_MIN',
+					GetMessage('EXPRESSION_FOR_MIN_DEFAULT'),
+					SITE_ID
+				),
+				'EXPRESSION_FOR_MID'                      => Option::get(
+					Solution::moduleID,
+					'EXPRESSION_FOR_MID',
+					GetMessage('EXPRESSION_FOR_MID_DEFAULT'),
+					SITE_ID
+				),
+				'EXPRESSION_FOR_MAX'                      => Option::get(
+					Solution::moduleID,
+					'EXPRESSION_FOR_MAX',
+					GetMessage('EXPRESSION_FOR_MAX_DEFAULT'),
+					SITE_ID
+				),
+				'MAX_AMOUNT'                              => Option::get(
+					Solution::moduleID,
+					'MAX_AMOUNT',
+					'10',
+					SITE_ID
+				),
+				'MIN_AMOUNT'                              => Option::get(
+					Solution::moduleID,
+					'MIN_AMOUNT',
+					'2',
+					SITE_ID
+				),
+			];
+		}
+
+		$status = $statusCode = '';
+
+		if ($arItem['PRODUCT_ANALOG']) {
+			if (!$arOptions['IS_DETAIL']) {
+				$status     = $arQuantityOptions['EXPRESSION_FOR_OUT_OF_PRODUCTION_STATUS'];
+				$statusCode = Quantity::statusCode['outstock'];
+			}
+		} elseif (Quantity::canShow()) {
+			$totalCount = $arOptions['TOTAL_COUNT'];
+			$statusCode = $totalCount > 0 ? Quantity::statusCode['instock'] : Quantity::statusCode['outstock'];
+			$status     = $totalCount > 0 ? $arQuantityOptions['EXPRESSION_FOR_EXISTS'] : $arQuantityOptions['EXPRESSION_FOR_NOTEXISTS'];
+
+			if ($totalCount > 0 && Quantity::canShowCount()) {
+				if (Quantity::useWordExpression()) {
+					if ($totalCount > $arQuantityOptions['MAX_AMOUNT']) {
+						$status = $arQuantityOptions['EXPRESSION_FOR_MAX'];
+					} elseif ($totalCount < $arQuantityOptions['MIN_AMOUNT'] && $totalCount > 0) {
+						$status = $arQuantityOptions['EXPRESSION_FOR_MIN'];
+					} else {
+						$status = $arQuantityOptions['EXPRESSION_FOR_MID'];
+					}
+				} else {
+					$status .= ': ' . $totalCount;
+
+					if ($measureId = $arItem['PRODUCT']['MEASURE'] ?? $arItem['CATALOG_MEASURE'] ?? false) {
+						$status .= ' ' . ltrim(Common::showMeasure(Common::getMeasureById($measureId)), '/');
+					}
+				}
+			}
+
+			if (
+				$arOptions['IS_DETAIL']
+				&& $arOptions['PARAMS']['CATALOG_SHOW_AMOUNT_STORES'] !== 'N'
+			) {
+				$dataAmount = [
+					'ID'     => $arItem['ID'],
+					'STORES' => array_diff((array)$arOptions['PARAMS']['STORES'], [], ['']),
+					'PARAMS' => [
+						'SHOW_EMPTY'   => $arOptions['PARAMS']['SHOW_EMPTY_STORE'],
+						'SHOW_GENERAL' => $arOptions['PARAMS']['SHOW_GENERAL_STORE_INFORMATION'],
+						'USE_MIN'      => $arOptions['PARAMS']['USE_MIN_AMOUNT'],
+						'MIN'          => $arOptions['PARAMS']['MIN_AMOUNT'],
+						'FIELDS'       => array_diff((array)$arOptions['PARAMS']['FIELDS'], [], ['']),
+						'USER_FIELDS'  => array_diff((array)$arOptions['PARAMS']['USER_FIELDS'], [], ['']),
+						'PATH'         => urlencode($arOptions['PARAMS']['STORE_PATH']),
+						'TITLE'        => $arOptions['PARAMS']['MAIN_TITLE'],
+						'FILTER'       => $arOptions['PARAMS']['STORES_FILTER'],
+						'ORDER'        => $arOptions['PARAMS']['STORES_FILTER_ORDER'],
+					],
+				];
+
+				$dataAmount = $GLOBALS['APPLICATION']->ConvertCharsetArray($dataAmount, SITE_CHARSET, 'UTF-8');
+				$dataAmount = json_encode($dataAmount);
+				$dataAmount = htmlspecialcharsbx($dataAmount);
+
+				$bUseStore = $arOptions['PARAMS']['USE_STORE'] === 'Y';
+
+				$status .= ' <span><span class="status-amount--stores link-opacity-color link-opacity-color--hover' . ($bUseStore ? ' dotted animate-load color_dark' : '') . '"' . ($bUseStore ? ' data-event="jqm" data-name="stores" data-param-form_id="stores"' : '') . ' data-param-amount="' . $dataAmount . '"></span></span>';
+			}
+		}
+
+		return [
+			'NAME' => $status,
+			'CODE' => $statusCode,
+		];
 	}
 
 	public static function updatePriceProperty($productId, $price): void
