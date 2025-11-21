@@ -8,6 +8,8 @@ use CPremier as Solution;
 use Bitrix\Main\Config\Option;
 use Aspro\Premier\Product\Common;
 use Aspro\Premier\Product\Quantity;
+use Axi\Regionality;
+use Axi\Iblock\Element;
 
 class Catalog
 {
@@ -161,9 +163,54 @@ class Catalog
 				$arOptions['IS_DETAIL']
 				&& $arOptions['PARAMS']['CATALOG_SHOW_AMOUNT_STORES'] !== 'N'
 			) {
+				$arAllowedStoreIds = [];
+
+				if (!empty($arItem['ID']) && !empty($arItem['IBLOCK_ID'])) {
+					$arRegionIds  = [];
+					$rsPropRegion = \CIBlockElement::GetProperty(
+						$arItem['IBLOCK_ID'],
+						$arItem['ID'],
+						['CODE' => 'LINK_REGION']
+					);
+					while ($arPropRegion = $rsPropRegion->Fetch()) {
+						if (!empty($arPropRegion['VALUE'])) {
+							$arRegionIds[] = $arPropRegion['VALUE'];
+						}
+					}
+
+					if (!empty($arRegionIds)) {
+						$arFilter = [
+							'IBLOCK_ID' => Regionality::REGIONALITY_IBLOCK_ID,
+							'ACTIVE'    => 'Y',
+							'ID'        => $arRegionIds,
+						];
+
+						$arRegions = Element::fetchList($arFilter, [], ['STORES_LINK']);
+
+						foreach ($arRegions as $arRegion) {
+							if (!empty($arRegion['STORES_LINK'])) {
+								$regionStores = is_array($arRegion['STORES_LINK'])
+									? $arRegion['STORES_LINK']
+									: [$arRegion['STORES_LINK']];
+								foreach ($regionStores as $storeId) {
+									$arAllowedStoreIds[] = (int)$storeId;
+								}
+							}
+						}
+
+						$arAllowedStoreIds = array_unique($arAllowedStoreIds);
+
+						if (!empty($arAllowedStoreIds)) {
+							$arStores = $arAllowedStoreIds;
+						} else {
+							$arStores = [];
+						}
+					}
+				}
+
 				$dataAmount = [
 					'ID'     => $arItem['ID'],
-					'STORES' => array_diff((array)$arOptions['PARAMS']['STORES'], [], ['']),
+					'STORES' => $arStores,
 					'PARAMS' => [
 						'SHOW_EMPTY'   => $arOptions['PARAMS']['SHOW_EMPTY_STORE'],
 						'SHOW_GENERAL' => $arOptions['PARAMS']['SHOW_GENERAL_STORE_INFORMATION'],

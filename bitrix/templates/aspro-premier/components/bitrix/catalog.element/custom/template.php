@@ -252,7 +252,7 @@ $totalCount = TSolution\Product\Quantity::getTotalCount([
 	'ITEM'   => $arResult,
 	'PARAMS' => $quantityParams,
 ]);
-$arStatus   = TSolution\Product\Quantity::getStatus([
+$arStatus   = Catalog::getStatus([
 	'ITEM'        => $arResult,
 	'PARAMS'      => $arResult['HAS_SKU2'] ? array_merge($arParams, ['CATALOG_SHOW_AMOUNT_STORES' => 'N']) : $arParams,
 	'TOTAL_COUNT' => $totalCount,
