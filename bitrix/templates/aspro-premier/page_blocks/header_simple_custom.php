@@ -34,19 +34,38 @@ $headerHeight = '76px';
 				</div>
 				<?php /** */ ?>
 
-				<?php //show phone and callback?>
-				<?php
-				$blockOptions = [
-					'PARAM_NAME' => 'HEADER_TOGGLE_PHONE',
-					'BLOCK_TYPE' => 'PHONE',
-					'IS_AJAX'    => $bAjax,
-					'AJAX_BLOCK' => $ajaxBlock,
-					'VISIBLE'    => $bShowPhone && $bPhone,
-					'WRAPPER'    => 'line-block__item no-shrinked',
-					'CALLBACK'   => false,
-				];
-				?>
-				<?= \TSolution\Functions::showHeaderBlock($blockOptions); ?>
+				<div class="simple-header__wrap">
+					<?php //show phone and callback?>
+					<?php
+					$blockOptions = [
+						'PARAM_NAME' => 'HEADER_TOGGLE_PHONE',
+						'BLOCK_TYPE' => 'PHONE',
+						'IS_AJAX'    => $bAjax,
+						'AJAX_BLOCK' => $ajaxBlock,
+						'VISIBLE'    => $bShowPhone && $bPhone,
+						'WRAPPER'    => 'line-block__item no-shrinked',
+						'CALLBACK'   => false,
+					];
+					?>
+					<?= \TSolution\Functions::showHeaderBlock($blockOptions); ?>
+
+
+					<?php /* cabinet */ ?>
+					<?php $blockOptions = [
+						'PARAM_NAME'     => 'HEADER_TOGGLE_CABINET',
+						'BLOCK_TYPE'     => 'CABINET',
+						'IS_AJAX'        => $bAjax,
+						'AJAX_BLOCK'     => $ajaxBlock,
+						'VISIBLE'        => $bCabinet,
+						'WRAPPER'        => 'line-block__item',
+						'CABINET_PARAMS' => [
+							'TEXT_LOGIN'    => 'login',
+							'TEXT_NO_LOGIN' => GetMessage("LOGIN"),
+							'CLASS_LINK'    => 'fill-dark-light-block banner-light-icon-fill banner-light-text flexbox flexbox--direction-column flexbox--align-center',
+						],
+					]; ?>
+					<?php \TSolution\Functions::showHeaderBlock($blockOptions); ?>
+				</div>
 			</div>
 		</div>
 

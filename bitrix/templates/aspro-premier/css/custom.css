@@ -99,3 +99,9 @@ form[name='catalog-delivery'] .catalog-delivery-fields {
 .contacts-list-template .contacts-list__section-content {
     display: none;
 }
+
+.header_simple .simple-header__wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
