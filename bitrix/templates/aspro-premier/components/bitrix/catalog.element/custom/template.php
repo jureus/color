@@ -854,7 +854,6 @@ if ($arParams['USE_GIFTS_DETAIL'] === 'Y') {
 								<?php endif; ?>
 
 								<?php // status?>
-								<?dtf($status)?>
 								<?php if (strlen($status)): ?>
 									<div class="grid-list__item">
 										<?php TSolution\Product\Quantity::show(
