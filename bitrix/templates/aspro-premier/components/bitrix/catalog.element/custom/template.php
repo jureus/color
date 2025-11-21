@@ -9,6 +9,8 @@ $this->setFrameMode(true);
 global $arTheme;
 
 use Axi\Models\Catalog;
+use Axi\App;
+use Axi\Regionality;
 use Bitrix\Main\Localization\Loc;
 
 $bUseSchema            = !(isset($arParams['NO_USE_SHCEMA_ORG']) && $arParams['NO_USE_SHCEMA_ORG'] == 'Y');
@@ -239,10 +241,16 @@ $templateData = [
 <?php
 $article = $arResult['DISPLAY_PROPERTIES']['CML2_ARTICLE']['VALUE'];
 
-// unset($arResult['OFFERS']); // get correct totalCount
+$shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
+$quantityParams = $arParams;
+
+if (!empty($shopIdCookie)) {
+	$quantityParams['USE_REGION'] = 'Y';
+	$quantityParams['STORES'] = [$shopIdCookie];
+}
 $totalCount = TSolution\Product\Quantity::getTotalCount([
 	'ITEM'   => $arResult,
-	'PARAMS' => $arParams,
+	'PARAMS' => $quantityParams,
 ]);
 $arStatus   = TSolution\Product\Quantity::getStatus([
 	'ITEM'        => $arResult,
@@ -322,7 +330,7 @@ if ($bShowSelectOffer) {
 
 	$totalCount = TSolution\Product\Quantity::getTotalCount([
 		'ITEM'   => $arCurrentOffer,
-		'PARAMS' => $arParams,
+		'PARAMS' => $quantityParams,
 	]);
 	$arStatus                = TSolution\Product\Quantity::getStatus([
 		'ITEM'        => $arCurrentOffer,
@@ -846,6 +854,7 @@ if ($arParams['USE_GIFTS_DETAIL'] === 'Y') {
 								<?php endif; ?>
 
 								<?php // status?>
+								<?dtf($status)?>
 								<?php if (strlen($status)): ?>
 									<div class="grid-list__item">
 										<?php TSolution\Product\Quantity::show(
