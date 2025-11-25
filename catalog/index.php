@@ -2,12 +2,7 @@
 
 use Axi\App;
 use Axi\Regionality;
-use Axi\Models\Catalog;
 use Axi\Iblock\Element;
-use Bitrix\Iblock\ElementTable;
-use Bitrix\Catalog\ProductTable;
-use Bitrix\Catalog\StoreProductTable;
-use Bitrix\Main\Entity\ReferenceField;
 
 /** @global CMain $APPLICATION */
 
@@ -21,64 +16,6 @@ global $arRegionLink, $searchFilter;
 $shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
 
 if (!empty($shopIdCookie)) {
-	$storeProductIds = [];
-
-	$storeIterator = StoreProductTable::getList([
-		'select' => ['PRODUCT_ID'],
-		'filter' => [
-			'=STORE_ID' => (int)$shopIdCookie,
-			'>AMOUNT'   => 0,
-		],
-	]);
-
-	while ($storeProduct = $storeIterator->fetch()) {
-		$storeProductIds[] = (int)$storeProduct['PRODUCT_ID'];
-	}
-
-	$validSetIds = [];
-
-	$setIterator = ProductTable::getList([
-		'select'  => ['ID'],
-		'filter'  => [
-			'=TYPE'                     => ProductTable::TYPE_SET,
-			'=IBLOCK_ELEMENT.ACTIVE'    => 'Y',
-			'=IBLOCK_ELEMENT.IBLOCK_ID' => Catalog::CATALOG_IBLOCK_ID,
-		],
-		'runtime' => [
-			new ReferenceField(
-				'IBLOCK_ELEMENT',
-				ElementTable::class,
-				['=this.ID' => 'ref.ID']
-			),
-		],
-	]);
-
-	while ($set = $setIterator->fetch()) {
-		$setId        = (int)$set['ID'];
-		$allHaveStock = true;
-
-		$sets = \CCatalogProductSet::getAllSetsByProduct($setId, \CCatalogProductSet::TYPE_SET);
-		if (!empty($sets)) {
-			foreach ($sets as $s) {
-				foreach ($s['ITEMS'] as $item) {
-					$itemId = (int)$item['ITEM_ID'];
-					if (!in_array($itemId, $storeProductIds, true)) {
-						$allHaveStock = false;
-						break 2;
-					}
-				}
-			}
-		} else {
-			$allHaveStock = false;
-		}
-
-		if ($allHaveStock) {
-			$validSetIds[] = $setId;
-		}
-	}
-
-	$includeIds = !empty($validSetIds) ? array_unique($validSetIds) : [];
-
 	$arFilter = [
 		'IBLOCK_ID'            => Regionality::REGIONALITY_IBLOCK_ID,
 		'PROPERTY_STORES_LINK' => $shopIdCookie,
@@ -87,31 +24,14 @@ if (!empty($shopIdCookie)) {
 
 	$arRegion = Element::fetchItem($arFilter);
 
-	$storeAmountFilter = [">STORE_AMOUNT_$shopIdCookie" => 0];
-
 	if (!empty($arRegion['ID'])) {
-		$storeAmountFilter = [
-			'LOGIC' => 'AND',
-			$storeAmountFilter,
-			[
-				'LOGIC' => 'OR',
-				['PROPERTY_LINK_REGION' => $arRegion['ID']],
-				['PROPERTY_LINK_REGION' => false],
-			],
-		];
-	}
-
-	if (!empty($includeIds)) {
-		$arRegionLink[] = [
-			'LOGIC' => 'OR',
-			$storeAmountFilter,
-			['ID' => $includeIds],
-		];
+		$storeAmountFilter = ['PROPERTY_LINK_REGION' => $arRegion['ID']];
 	} else {
-		$arRegionLink[] = $storeAmountFilter;
+		$storeAmountFilter = ['!PROPERTY_LINK_REGION' => false];
 	}
 
-	$searchFilter = $arRegionLink;
+	$arRegionLink[] = $storeAmountFilter;
+	$searchFilter   = $arRegionLink;
 }
 
 ?><?$APPLICATION->IncludeComponent(
