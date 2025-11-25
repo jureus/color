@@ -9,6 +9,7 @@ use CIBlockElement;
 use Axi\Models\Catalog;
 use Bitrix\Catalog\MeasureRatioTable;
 use Bitrix\Catalog\StoreProductTable;
+use Bitrix\Catalog\ProductTable;
 
 class Iblock
 {
@@ -51,7 +52,7 @@ class Iblock
 				$sActive = $arProperty['VALUE'];
 
 				if ($sActive === Catalog::CATALOG_ACTIVITY_PROPERTY_SUCESS_STATUS) {
-					self::checkIrreducibleBalance($elementId, Catalog::CATALOG_IRREDUCIBLE_BALANCE_PROPERTY);
+					self::checkProductIrreducibleBalance($elementId);
 				}
 			}
 		}
@@ -302,6 +303,17 @@ class Iblock
 			return;
 		}
 
+		$product = ProductTable::getList([
+			'select' => ['TYPE'],
+			'filter' => ['=ID' => $productId],
+			'limit'  => 1,
+		])->fetch();
+
+		if ($product && (int)$product['TYPE'] === ProductTable::TYPE_SET) {
+			self::checkSetRegions($productId);
+			return;
+		}
+
 		$obProps = CIBlockElement::GetProperty(
 			Catalog::CATALOG_IBLOCK_ID,
 			$productId,
@@ -314,7 +326,133 @@ class Iblock
 
 			if ($sActive === Catalog::CATALOG_ACTIVITY_PROPERTY_SUCESS_STATUS) {
 				self::checkIrreducibleBalance($productId, Catalog::CATALOG_IRREDUCIBLE_BALANCE_PROPERTY);
+				self::updateSetsContainingProduct($productId);
 			}
+		}
+	}
+
+	private static function checkSetRegions(int $setId): void
+	{
+		if (self::$handlerDisallow) {
+			return;
+		}
+
+		self::$handlerDisallow = true;
+
+		try {
+			$arSets = \CCatalogProductSet::getAllSetsByProduct($setId, \CCatalogProductSet::TYPE_SET);
+
+			if (empty($arSets)) {
+				\CIBlockElement::SetPropertyValuesEx(
+					$setId,
+					Catalog::CATALOG_IBLOCK_ID,
+					['LINK_REGION' => false]
+				);
+				return;
+			}
+
+			$itemIds = [];
+			foreach ($arSets as $arSet) {
+				if (!empty($arSet['ITEMS']) && is_array($arSet['ITEMS'])) {
+					foreach ($arSet['ITEMS'] as $item) {
+						$itemId = (int)($item['ITEM_ID'] ?? 0);
+						if ($itemId > 0) {
+							$itemIds[] = $itemId;
+						}
+					}
+				}
+			}
+
+			if (empty($itemIds)) {
+				\CIBlockElement::SetPropertyValuesEx(
+					$setId,
+					Catalog::CATALOG_IBLOCK_ID,
+					['LINK_REGION' => false]
+				);
+				return;
+			}
+
+			$allRegionsByItem = [];
+			foreach ($itemIds as $itemId) {
+				$obProps = CIBlockElement::GetProperty(
+					Catalog::CATALOG_IBLOCK_ID,
+					$itemId,
+					[],
+					['CODE' => 'LINK_REGION']
+				);
+
+				$itemRegions = [];
+				while ($arProperty = $obProps->Fetch()) {
+					if (!empty($arProperty['VALUE'])) {
+						$itemRegions[] = (int)$arProperty['VALUE'];
+					}
+				}
+
+				if (empty($itemRegions)) {
+					\CIBlockElement::SetPropertyValuesEx(
+						$setId,
+						Catalog::CATALOG_IBLOCK_ID,
+						['LINK_REGION' => false]
+					);
+					return;
+				}
+
+				$allRegionsByItem[] = array_unique($itemRegions);
+			}
+
+			if (empty($allRegionsByItem)) {
+				\CIBlockElement::SetPropertyValuesEx(
+					$setId,
+					Catalog::CATALOG_IBLOCK_ID,
+					['LINK_REGION' => false]
+				);
+				return;
+			}
+
+			$commonRegions = $allRegionsByItem[0];
+
+			for ($i = 1; $i < count($allRegionsByItem); $i++) {
+				$commonRegions = array_intersect($commonRegions, $allRegionsByItem[$i]);
+			}
+
+			\CIBlockElement::SetPropertyValuesEx(
+				$setId,
+				Catalog::CATALOG_IBLOCK_ID,
+				['LINK_REGION' => !empty($commonRegions) ? array_values($commonRegions) : false]
+			);
+		} finally {
+			self::$handlerDisallow = false;
+		}
+	}
+
+	private static function updateSetsContainingProduct(int $productId): void
+	{
+		$sets = \CCatalogProductSet::getList(
+			[],
+			[
+				'ITEM_ID' => $productId,
+				'TYPE'    => \CCatalogProductSet::TYPE_SET,
+			],
+			false,
+			false,
+			['ID', 'OWNER_ID']
+		);
+
+		$setIds = [];
+		while ($set = $sets->Fetch()) {
+			if (!empty($set['OWNER_ID'])) {
+				$setIds[] = (int)$set['OWNER_ID'];
+			}
+		}
+
+		if (empty($setIds)) {
+			return;
+		}
+
+		$setIds = array_unique($setIds);
+
+		foreach ($setIds as $setId) {
+			self::checkSetRegions($setId);
 		}
 	}
 }
