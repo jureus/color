@@ -23,6 +23,10 @@ $arEventsMap = [
 		"Bitrix\Catalog\Model\Price::OnAfterUpdate",
 		"Bitrix\Catalog\Model\Price::OnAfterAdd",
 		"\Bitrix\Catalog\MeasureRatio::OnBeforeUpdate",
+		"OnStoreProductAdd",
+		"OnStoreProductUpdate",
+		"OnBeforeStoreProductDelete",
+		"OnStoreProductDelete",
 	],
 	"sale"                  => [
 		"onSaleDeliveryRestrictionsClassNamesBuildList",

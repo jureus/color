@@ -6,9 +6,12 @@ use CIBlockElement;
 use Axi\Iblock\Element;
 use Bitrix\Main\Application;
 use Bitrix\Main\Event;
+use Bitrix\Catalog\StoreProductTable;
 
 class Catalog
 {
+	private static array $deletedProductIds = [];
+
 	public static function PriceOnAfterAdd(Event $event): void
 	{
 		self::PriceOnAfterAddAndUpdate($event);
@@ -46,5 +49,43 @@ class Catalog
 		}
 
 		return $result;
+	}
+
+	public static function OnStoreProductAdd($id, $arFields): void
+	{
+		$productId = (int)($arFields['PRODUCT_ID'] ?? 0);
+		if (!empty($productId)) {
+			Iblock::checkProductIrreducibleBalance($productId);
+		}
+	}
+
+	public static function OnStoreProductUpdate($id, $arFields): void
+	{
+		$productId = (int)($arFields['PRODUCT_ID'] ?? 0);
+		if (!empty($productId)) {
+			Iblock::checkProductIrreducibleBalance($productId);
+		}
+	}
+
+	public static function OnBeforeStoreProductDelete($id): void
+	{
+		$storeProduct = StoreProductTable::getList([
+			'select' => ['PRODUCT_ID'],
+			'filter' => ['=ID' => $id],
+			'limit'  => 1,
+		])->fetch();
+
+		if ($storeProduct && !empty($storeProduct['PRODUCT_ID'])) {
+			self::$deletedProductIds[$id] = (int)$storeProduct['PRODUCT_ID'];
+		}
+	}
+
+	public static function OnStoreProductDelete($id): void
+	{
+		if (isset(self::$deletedProductIds[$id])) {
+			$productId = self::$deletedProductIds[$id];
+			unset(self::$deletedProductIds[$id]);
+			Iblock::checkProductIrreducibleBalance($productId);
+		}
 	}
 }

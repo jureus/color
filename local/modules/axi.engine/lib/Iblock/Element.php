@@ -7,7 +7,7 @@ use CIBlockElement;
 
 class Element
 {
-	public const CACHE_TTL = '1 month';
+	public const CACHE_TTL = '1 hour';
 
 	public static function fetchList(
 		$arFilter,

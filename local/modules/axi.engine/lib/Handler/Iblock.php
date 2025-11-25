@@ -37,8 +37,7 @@ class Iblock
 		}
 
 		if ($iblockId === Catalog::CATALOG_IBLOCK_ID) {
-			$measureRatio = self::syncMeasureRatio($elementId, Catalog::CATALOG_RATIO_PROPERTY);
-
+			self::syncMeasureRatio($elementId, Catalog::CATALOG_RATIO_PROPERTY);
 			self::checkElementActivity($elementId, Catalog::CATALOG_ACTIVITY_PROPERTY);
 
 			$obProps = CIBlockElement::GetProperty(
@@ -211,7 +210,7 @@ class Iblock
 				'select' => ['STORE_ID', 'AMOUNT'],
 				'filter' => [
 					'=PRODUCT_ID' => $elementId,
-					'>=AMOUNT'    => $minQuantity,
+					'>AMOUNT'     => $minQuantity,
 				],
 			]);
 
@@ -289,6 +288,33 @@ class Iblock
 		if (!empty($arFields['NAME']) && !empty($arRenameMap[$arFields['NAME']])) {
 			$arFields['CODE'] = Fields::translit($arRenameMap[$arFields['NAME']]);
 			$arFields['NAME'] = $arRenameMap[$arFields['NAME']];
+		}
+	}
+
+	public static function checkProductIrreducibleBalance(int $productId): void
+	{
+		$obElement = CIBlockElement::GetByID($productId);
+		if (!$arElement = $obElement->Fetch()) {
+			return;
+		}
+
+		if ((int)$arElement['IBLOCK_ID'] !== Catalog::CATALOG_IBLOCK_ID) {
+			return;
+		}
+
+		$obProps = CIBlockElement::GetProperty(
+			Catalog::CATALOG_IBLOCK_ID,
+			$productId,
+			[],
+			['CODE' => Catalog::CATALOG_ACTIVITY_PROPERTY]
+		);
+
+		if ($arProperty = $obProps->Fetch()) {
+			$sActive = $arProperty['VALUE'];
+
+			if ($sActive === Catalog::CATALOG_ACTIVITY_PROPERTY_SUCESS_STATUS) {
+				self::checkIrreducibleBalance($productId, Catalog::CATALOG_IRREDUCIBLE_BALANCE_PROPERTY);
+			}
 		}
 	}
 }
