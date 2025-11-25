@@ -2,8 +2,6 @@
 
 namespace Axi\Handler;
 
-use Axi\MailChecker;
-use Bitrix\Main\Context;
 use Bitrix\Main\Diag\ExceptionHandlerFormatter;
 use Bitrix\Main\Diag\FileExceptionHandlerLog;
 use Bitrix\Main\Diag\LogFormatter;
@@ -15,25 +13,38 @@ class Error extends FileExceptionHandlerLog
 	public function write($exception, $logType): void
 	{
 		$text = ExceptionHandlerFormatter::format($exception, false);
-		$text .= "REQUEST: " . Json::encode($_REQUEST) . "\n";
+		$text .= "REQUEST: " . Json::encode($_REQUEST ?? []) . "\n";
 
-		$server = Context::getCurrent()->getServer();
-		$host   = str_replace([':80', ':443'], '', $server->getHttpHost());
-		$page   = $host . $server->getRequestUri();
+		$context   = \Bitrix\Main\Context::getCurrent();
+		$isConsole = $context === null || php_sapi_name() === 'cli';
 
-		$remote = $server->getRemoteAddr();
-		global $USER;
-		if ($USER instanceof CUser && $USER->IsAuthorized()) {
-			$remote = $USER->GetID();
+		if ($isConsole) {
+			$host          = 'console';
+			$page          = $_SERVER['SCRIPT_NAME'] ?? 'console';
+			$method        = 'CLI';
+			$remote        = 'console';
+			$referencePage = '';
+		} else {
+			$server        = $context->getServer();
+			$host          = str_replace([':80', ':443'], '', $server->getHttpHost());
+			$page          = $host . $server->getRequestUri();
+			$method        = $server->getRequestMethod();
+			$remote        = $server->getRemoteAddr();
+			$referencePage = $server->get('HTTP_REFERER') ?? '';
+
+			global $USER;
+			if ($USER instanceof CUser && $USER->IsAuthorized()) {
+				$remote = $USER->GetID();
+			}
 		}
 
-		$context = [
+		$logContext = [
 			'date'          => date('Y-m-d H:i:s'),
 			'type'          => static::logTypeToString($logType),
 			'host'          => $host,
-			'method'        => $server->getRequestMethod(),
+			'method'        => $method,
 			'page'          => $page,
-			'referencePage' => $server->get('HTTP_REFERER'),
+			'referencePage' => $referencePage,
 			'userId'        => $remote,
 		];
 
@@ -41,12 +52,17 @@ class Error extends FileExceptionHandlerLog
 
 		$message = "{date} - Page: [{method}] {page} ({referencePage}) - User: {userId} - {type} - {$text}\n";
 
-		$this->logger->log($logLevel, $message, $context);
+		$this->logger->log($logLevel, $message, $logContext);
 
 		$formatter = new LogFormatter();
-		$sMessage  = $formatter->format($message, $context);
+		$sMessage  = $formatter->format($message, $logContext);
 
-		(new MailChecker())->runtime($sMessage);
+		if (class_exists(\Axi\MailChecker::class)) {
+			try {
+				(new \Axi\MailChecker())->runtime($sMessage);
+			} catch (\Throwable $e) {
+			}
+		}
 	}
 }
 
