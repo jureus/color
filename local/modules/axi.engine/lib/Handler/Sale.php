@@ -11,7 +11,9 @@ use Axi\Regionality;
 use Axi\App;
 use Axi\Iblock\Element;
 use Bitrix\Main\Event;
+use Bitrix\Sale\BasketBase;
 use Bitrix\Main\EventResult;
+use Bitrix\Catalog\ProductTable;
 use Bitrix\Catalog\StoreTable;
 use Bitrix\Catalog\StoreProductTable;
 
@@ -60,7 +62,7 @@ class Sale
 
 	public static function OnSaleBasketBeforeSaved(Event $event): void
 	{
-		/** @var \Bitrix\Sale\BasketBase $basket */
+		/** @var BasketBase $basket */
 		$basket = $event->getParameter("ENTITY");
 		Basket::saveBasket($basket);
 	}
@@ -75,7 +77,7 @@ class Sale
 
 	public static function OnSaleBasketSaved(Event $event): void
 	{
-		/** @var \Bitrix\Sale\BasketBase $basket */
+		/** @var BasketBase $basket */
 		$basket         = $event->getParameter("ENTITY");
 		$previousBasket = Basket::getSavedBasket($basket);
 		YandexMetrkia::registerBasketActions($basket, $previousBasket);
@@ -107,9 +109,21 @@ class Sale
 			return;
 		}
 
+		$basketItems = self::buildBasketItemsData($obBasket);
+		if (empty($basketItems)) {
+			$arResult['JS_DATA']['AVAILABLE_STORES'] = [];
+			return;
+		}
+
 		$arProductIds = [];
-		foreach ($obBasket as $obItem) {
-			$arProductIds[] = $obItem->getProductId();
+		foreach ($basketItems as $item) {
+			if (!empty($item['IS_SET']) && !empty($item['SET_ITEMS'])) {
+				foreach ($item['SET_ITEMS'] as $setItem) {
+					$arProductIds[] = $setItem['ID'];
+				}
+			} else {
+				$arProductIds[] = $item['PRODUCT_ID'];
+			}
 		}
 		$arProductIds = array_unique($arProductIds);
 
@@ -151,28 +165,7 @@ class Sale
 
 		$arAvailableStores = [];
 		foreach ($arStores as $storeId => $arAmounts) {
-			$bAllAvailable = true;
-			foreach ($obBasket as $obItem) {
-				$productId = $obItem->getProductId();
-				$quantity  = $obItem->getQuantity();
-
-				if (($arAmounts[$productId] ?? 0) < $quantity) {
-					$bAllAvailable = false;
-					break;
-				}
-
-				if (array_key_exists($productId, $arProductStoreRestrictions)) {
-					$allowedStores = $arProductStoreRestrictions[$productId];
-
-					if ($allowedStores !== null &&
-						(empty($allowedStores) || !in_array($storeId, $allowedStores))) {
-						$bAllAvailable = false;
-						break;
-					}
-				}
-			}
-
-			if ($bAllAvailable) {
+			if (self::isStoreAvailableForBasket($storeId, $arAmounts, $basketItems, $arProductStoreRestrictions)) {
 				$arAvailableStores[] = $storeId;
 			}
 		}
@@ -309,6 +302,130 @@ class Sale
 		return $arRestrictions;
 	}
 
+	protected static function buildBasketItemsData(BasketBase $basket): array
+	{
+		$arProductIds = [];
+		foreach ($basket as $basketItem) {
+			$arProductIds[] = $basketItem->getProductId();
+		}
+		$arProductIds = array_unique($arProductIds);
+
+		$productTypes = [];
+		if (!empty($arProductIds)) {
+			$productIterator = ProductTable::getList([
+				'select' => ['ID', 'TYPE'],
+				'filter' => ['=ID' => $arProductIds],
+			]);
+			while ($arProduct = $productIterator->fetch()) {
+				$productTypes[(int)$arProduct['ID']] = (int)$arProduct['TYPE'];
+			}
+		}
+
+		$basketItems = [];
+		foreach ($basket as $basketItem) {
+			$productId = $basketItem->getProductId();
+			$item      = [
+				'PRODUCT_ID' => $productId,
+				'QUANTITY'   => $basketItem->getQuantity(),
+				'IS_SET'     => false,
+				'SET_ITEMS'  => [],
+			];
+
+			if (($productTypes[$productId] ?? ProductTable::TYPE_PRODUCT) === ProductTable::TYPE_SET) {
+				$setItems = self::getSetItems($productId);
+				if (!empty($setItems)) {
+					$item['IS_SET']    = true;
+					$item['SET_ITEMS'] = $setItems;
+				}
+			}
+
+			$basketItems[] = $item;
+		}
+
+		return $basketItems;
+	}
+
+	protected static function getSetItems(int $setProductId): array
+	{
+		static $cache = [];
+
+		if (isset($cache[$setProductId])) {
+			return $cache[$setProductId];
+		}
+
+		$result = [];
+		$sets   = \CCatalogProductSet::getAllSetsByProduct($setProductId, \CCatalogProductSet::TYPE_SET);
+		if (!empty($sets)) {
+			$set = reset($sets);
+			if (!empty($set['ITEMS']) && is_array($set['ITEMS'])) {
+				foreach ($set['ITEMS'] as $item) {
+					$itemId = (int)($item['ITEM_ID'] ?? 0);
+					if ($itemId <= 0) {
+						continue;
+					}
+					$quantity = (float)($item['QUANTITY'] ?? 1);
+					$result[] = [
+						'ID'       => $itemId,
+						'QUANTITY' => $quantity > 0 ? $quantity : 1,
+					];
+				}
+			}
+		}
+
+		return $cache[$setProductId] = $result;
+	}
+
+	protected static function isStoreAvailableForBasket(
+		int $storeId,
+		array $storeAmounts,
+		array $basketItems,
+		array $productStoreRestrictions
+	): bool {
+		foreach ($basketItems as $item) {
+			if (!empty($item['IS_SET']) && !empty($item['SET_ITEMS'])) {
+				foreach ($item['SET_ITEMS'] as $setItem) {
+					$productId       = $setItem['ID'];
+					$requiredAmount  = $setItem['QUANTITY'] * $item['QUANTITY'];
+					$availableAmount = $storeAmounts[$productId] ?? 0;
+
+					if ($availableAmount < $requiredAmount) {
+						return false;
+					}
+
+					if (array_key_exists($productId, $productStoreRestrictions)) {
+						$allowedStores = $productStoreRestrictions[$productId];
+						if (
+							$allowedStores !== null
+							&& (empty($allowedStores) || !in_array($storeId, $allowedStores, true))
+						) {
+							return false;
+						}
+					}
+				}
+			} else {
+				$productId       = $item['PRODUCT_ID'];
+				$requiredAmount  = $item['QUANTITY'];
+				$availableAmount = $storeAmounts[$productId] ?? 0;
+
+				if ($availableAmount < $requiredAmount) {
+					return false;
+				}
+
+				if (array_key_exists($productId, $productStoreRestrictions)) {
+					$allowedStores = $productStoreRestrictions[$productId];
+					if (
+						$allowedStores !== null
+						&& (empty($allowedStores) || !in_array($storeId, $allowedStores, true))
+					) {
+						return false;
+					}
+				}
+			}
+		}
+
+		return true;
+	}
+
 	public static function getActiveStoreIdsFromRegionality(): array
 	{
 		$arFilter = [
@@ -354,3 +471,4 @@ class Sale
 		}
 	}
 }
+
