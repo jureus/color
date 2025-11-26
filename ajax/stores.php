@@ -13,6 +13,8 @@ if ($amount["ID"] <= 0) {
 
 $arFields = $amount['PARAMS']['FIELDS'] ?: [];
 $arUserFields = $amount['PARAMS']['USER_FIELDS'] ?: [];
+$isSet = (!empty($amount['IS_SET']) && $amount['IS_SET'] === 'Y');
+$setItems = $amount['SET_ITEMS'] ?? [];
 ?>
 <?$APPLICATION->IncludeComponent(
     "bitrix:catalog.store.amount",
@@ -34,6 +36,8 @@ $arUserFields = $amount['PARAMS']['USER_FIELDS'] ?: [];
         "STORES" => $amount['STORES'],
         "STORES_FILTER" => $amount['PARAMS']['FILTER'],
         "STORES_FILTER_ORDER" => $amount['PARAMS']['ORDER'] ?: [],
+        "IS_SET" => $isSet ? 'Y' : 'N',
+        "SET_ITEMS" => $setItems,
     ),
     false
 );?>

@@ -5,6 +5,7 @@ namespace Axi\Models;
 use CCurrencyLang;
 use CCatalogProduct;
 use CPremier as Solution;
+use Bitrix\Catalog\ProductTable;
 use Bitrix\Main\Config\Option;
 use Aspro\Premier\Product\Common;
 use Aspro\Premier\Product\Quantity;
@@ -208,6 +209,9 @@ class Catalog
 					}
 				}
 
+				$isSet    = self::isSetProduct($arItem);
+				$setItems = $isSet ? self::getSetItemsData($arItem['ID']) : [];
+
 				$dataAmount = [
 					'ID'     => $arItem['ID'],
 					'STORES' => $arStores,
@@ -224,6 +228,11 @@ class Catalog
 						'ORDER'        => $arOptions['PARAMS']['STORES_FILTER_ORDER'],
 					],
 				];
+
+				if ($isSet && !empty($setItems)) {
+					$dataAmount['IS_SET']    = 'Y';
+					$dataAmount['SET_ITEMS'] = $setItems;
+				}
 
 				$dataAmount = $GLOBALS['APPLICATION']->ConvertCharsetArray($dataAmount, SITE_CHARSET, 'UTF-8');
 				$dataAmount = json_encode($dataAmount);
@@ -243,5 +252,50 @@ class Catalog
 
 	public static function updatePriceProperty($productId, $price): void
 	{
+	}
+
+	private static function isSetProduct(array $arItem): bool
+	{
+		$productType = $arItem['PRODUCT']['TYPE'] ?? null;
+
+		if ($productType === null && !empty($arItem['ID'])) {
+			$product = ProductTable::getRow([
+				'select' => ['TYPE'],
+				'filter' => ['=ID' => (int)$arItem['ID']],
+			]);
+			$productType = $product['TYPE'] ?? null;
+		}
+
+		return (int)$productType === ProductTable::TYPE_SET;
+	}
+
+	private static function getSetItemsData(int $productId): array
+	{
+		static $cache = [];
+
+		if (isset($cache[$productId])) {
+			return $cache[$productId];
+		}
+
+		$result = [];
+		$arSets = \CCatalogProductSet::getAllSetsByProduct($productId, \CCatalogProductSet::TYPE_SET);
+		if (!empty($arSets)) {
+			$arSet = reset($arSets);
+			if (!empty($arSet['ITEMS']) && is_array($arSet['ITEMS'])) {
+				foreach ($arSet['ITEMS'] as $item) {
+					$itemId = $item['ITEM_ID'] ?? 0;
+					if ($itemId <= 0) {
+						continue;
+					}
+					$quantity = $item['QUANTITY'] ?? 1;
+					$result[] = [
+						'ID'       => $itemId,
+						'QUANTITY' => $quantity > 0 ? $quantity : 1,
+					];
+				}
+			}
+		}
+
+		return $cache[$productId] = $result;
 	}
 }
