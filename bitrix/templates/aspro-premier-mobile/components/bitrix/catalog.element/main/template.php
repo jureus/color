@@ -6,6 +6,10 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 $this->setFrameMode(true);
 
 global $arTheme;
+
+use Axi\App;
+use Axi\Regionality;
+use Axi\Models\Catalog;
 use Bitrix\Main\Localization\Loc;
 
 $bUseSchema = !(isset($arParams['NO_USE_SHCEMA_ORG']) && $arParams['NO_USE_SHCEMA_ORG'] == 'Y');
@@ -205,11 +209,20 @@ $templateData = [
 $article = $arResult['DISPLAY_PROPERTIES']['CML2_ARTICLE']['VALUE'];
 
 // unset($arResult['OFFERS']); // get correct totalCount
+
+$shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
+$quantityParams = $arParams;
+
+if (!empty($shopIdCookie)) {
+	$quantityParams['USE_REGION'] = 'Y';
+	$quantityParams['STORES'] = [$shopIdCookie];
+}
+
 $totalCount = TSolution\Product\Quantity::getTotalCount([
     'ITEM' => $arResult,
-    'PARAMS' => $arParams,
+    'PARAMS' => $quantityParams,
 ]);
-$arStatus = TSolution\Product\Quantity::getStatus([
+$arStatus = Catalog::getStatus([
     'ITEM' => $arResult,
     'PARAMS' => $arResult['HAS_SKU2'] ? array_merge($arParams, ['CATALOG_SHOW_AMOUNT_STORES' => 'N']) : $arParams,
     'TOTAL_COUNT' => $totalCount,
@@ -283,7 +296,7 @@ if ($bShowSelectOffer) {
 
     $totalCount = TSolution\Product\Quantity::getTotalCount([
         'ITEM' => $arCurrentOffer,
-        'PARAMS' => $arParams,
+        'PARAMS' => $quantityParams,
     ]);
     $arStatus = TSolution\Product\Quantity::getStatus([
         'ITEM' => $arCurrentOffer,
