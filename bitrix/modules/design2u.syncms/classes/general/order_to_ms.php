@@ -223,7 +223,9 @@ class CSyncOrders
                     $arProp['VALUE'] = $arProp['VALUE'] == 'Y';
                 }
                 if (in_array($this->relationPropsByPersonType[$arProp['CODE']], self::LIST_NATIVE_PROPS_MS)) {
-                    $this->formatOrderBodyToMS[$this->relationPropsByPersonType[$arProp['CODE']]] = $arProp['VALUE'];
+                    if ($this->relationPropsByPersonType[$arProp['CODE']] !== 'shipmentAddress') {
+                        $this->formatOrderBodyToMS[$this->relationPropsByPersonType[$arProp['CODE']]] = $arProp['VALUE'];
+                    }
                 } else {
                     $this->formatOrderBodyToMS['attributes'][$this->relationPropsByPersonType[$arProp['CODE']]] = $arProp['VALUE'];
                 }
@@ -233,7 +235,9 @@ class CSyncOrders
                 if (array_key_exists($arProp['CODE'], $this->location)) {
                     if (!empty($this->location[$arProp['CODE']])) {
                         if (in_array($this->location[$arProp['CODE']], self::LIST_NATIVE_PROPS_MS)) {
-                            $this->formatOrderBodyToMS[$this->location[$arProp['CODE']]] = $arProp['VALUE'];
+                            if ($this->location[$arProp['CODE']] !== 'shipmentAddress') {
+                                $this->formatOrderBodyToMS[$this->location[$arProp['CODE']]] = $arProp['VALUE'];
+                            }
                         } else {
                             $this->formatOrderBodyToMS['attributes'][$this->location[$arProp['CODE']]] = $orderPropsCollection->getItemByOrderPropertyCode($arProp['CODE'])->getViewHtml();
                         }
@@ -262,7 +266,13 @@ class CSyncOrders
 		    }
 	    }
 
-        $addressParts = [];
+	    $addressComponents = [
+		    'city'      => '',
+		    'street'    => '',
+		    'house'     => '',
+		    'apartment' => '',
+		    'addInfo'   => []
+	    ];
 
         $mainAddress = '';
         foreach ($allOrderProps as $arProp) {
@@ -289,7 +299,16 @@ class CSyncOrders
         }
 
         if (!empty($mainAddress)) {
-            $addressParts[] = $mainAddress;
+            $parsedAddress = $this->parseMainAddress($mainAddress);
+            if (!empty($parsedAddress['city'])) {
+                $addressComponents['city'] = $parsedAddress['city'];
+            }
+            if (!empty($parsedAddress['street'])) {
+                $addressComponents['street'] = $parsedAddress['street'];
+            }
+            if (empty($parsedAddress['city']) && empty($parsedAddress['street'])) {
+                $addressComponents['addInfo'][] = $mainAddress;
+            }
         }
 
         $additionalPropsLabels = $this->orderConfigs->getAddressAdditionalPropsLabels();
@@ -306,44 +325,155 @@ class CSyncOrders
                 switch ($allOrderProps[$propCode]['TYPE']) {
                     case 'NUMBER':
                         if ($propCode === 'FLOOR') {
-                            $addressParts[] = 'этаж ' . $propValue;
+                            $addressComponents['addInfo'][] = 'этаж ' . $propValue;
                         } elseif ($propCode === 'FLAT') {
-                            $addressParts[] = 'кв. ' . $propValue;
+                            $addressComponents['apartment'] = $propValue;
+                        } elseif ($propCode === 'HOUSE') {
+                            $addressComponents['house'] = $propValue;
                         } else {
-                            $addressParts[] = (!empty($label) ? $label . ' ' : '') . $propValue;
+                            $addressComponents['addInfo'][] = (!empty($label) ? $label . ' ' : '') . $propValue;
                         }
                         break;
                     case 'Y/N':
                         if ($propValue === 'Y') {
                             if ($propCode === 'INTERCOM') {
-                                $addressParts[] = 'домофон есть';
+                                $addressComponents['addInfo'][] = 'домофон есть';
                             } elseif (!empty($label)) {
-                                $addressParts[] = $label;
+                                $addressComponents['addInfo'][] = $label;
                             }
                         }
                         break;
                     case 'STRING':
                     default:
-		                if ($propCode === 'HOUSE') {
-			                $addressParts[] = 'дом ' . $propValue;
-		                } elseif ($propCode === 'NAME_RECIPIENT') {
-                            $addressParts[] = 'Получатель: ' . $propValue;
+                        if ($propCode === 'HOUSE') {
+                            $addressComponents['house'] = $propValue;
+                        } elseif ($propCode === 'FLAT') {
+                            $addressComponents['apartment'] = $propValue;
+                        } elseif ($propCode === 'NAME_RECIPIENT') {
+                            $addressComponents['addInfo'][] = 'Получатель: ' . $propValue;
                         } elseif ($propCode === 'PHONE_RECIPIENT') {
-                            $addressParts[] = 'Тел. получателя: ' . $propValue;
+                            $addressComponents['addInfo'][] = 'Тел. получателя: ' . $propValue;
                         } elseif (!empty($label)) {
-                            $addressParts[] = $label . ': ' . $propValue;
+                            $addressComponents['addInfo'][] = $label . ': ' . $propValue;
                         } else {
-                            $addressParts[] = $propValue;
+                            $addressComponents['addInfo'][] = $propValue;
                         }
                         break;
                 }
             }
         }
 
-        if (!empty($addressParts)) {
-            $fullAddress = implode(', ', $addressParts);
-            $this->formatOrderBodyToMS['shipmentAddress'] = $fullAddress;
+        $hasAddressData = !empty($addressComponents['city']) || !empty($addressComponents['street']) || 
+            !empty($addressComponents['house']) || !empty($addressComponents['apartment']) || 
+            !empty($addressComponents['addInfo']);
+        
+        if ($hasAddressData) {
+            $shipmentAddressFullObj = [];
+            
+            if (!empty($addressComponents['city'])) {
+                $shipmentAddressFullObj['city'] = trim($addressComponents['city']);
+            }
+            if (!empty($addressComponents['street'])) {
+                $shipmentAddressFullObj['street'] = trim($addressComponents['street']);
+            }
+            if (!empty($addressComponents['house'])) {
+                $shipmentAddressFullObj['house'] = trim($addressComponents['house']);
+            }
+            if (!empty($addressComponents['apartment'])) {
+                $shipmentAddressFullObj['apartment'] = trim($addressComponents['apartment']);
+            }
+            if (!empty($addressComponents['addInfo'])) {
+                $addInfoStr = implode(', ', $addressComponents['addInfo']);
+                if (!empty(trim($addInfoStr))) {
+                    $shipmentAddressFullObj['addInfo'] = trim($addInfoStr);
+                }
+            }
+            
+            if (!empty($shipmentAddressFullObj)) {
+                $shipmentAddressFullObj = array_filter($shipmentAddressFullObj, function($value) {
+                    return $value !== '' && $value !== null;
+                });
+                
+                if (!empty($shipmentAddressFullObj)) {
+                    $this->formatOrderBodyToMS['shipmentAddressFull'] = $shipmentAddressFullObj;
+                }
+            }
         }
+    }
+
+    private function parseMainAddress(string $address): array
+    {
+        $result = ['city' => '', 'street' => ''];
+        
+        $address = trim($address);
+        
+        $parts = array_map('trim', explode(',', $address));
+        
+        foreach ($parts as $part) {
+            if (preg_match('/^(г\.?\s+|город\s+)(.+)$/iu', $part, $cityMatches)) {
+                $cityName = trim($cityMatches[2]);
+                if (!preg_match('/(ул\.?|улица|проспект|пр\.?|переулок|пер\.?|бульвар|б-р|шоссе|ш\.?|проезд|площадь|пл\.?)/iu', $cityName)) {
+                    $result['city'] = $cityName;
+                    break;
+                }
+            }
+        }
+
+        if (empty($result['city']) && count($parts) > 0) {
+            $firstPart = $parts[0];
+            if (preg_match('/^(г\.?\s*|город\s*)(.+)$/iu', $firstPart, $matches)) {
+                $potentialCity = trim($matches[2]);
+                if (!preg_match('/(ул\.?|улица|проспект|пр\.?|переулок|пер\.?|бульвар|б-р|шоссе|ш\.?|проезд|площадь|пл\.?)/iu', $potentialCity)) {
+                    $result['city'] = $potentialCity;
+                }
+            }
+        }
+
+        foreach ($parts as $part) {
+            if (preg_match('/^р-н\s+/iu', $part)) {
+                continue;
+            }
+            
+            if (preg_match('/^(ул\.?\s+|улица\s+|проспект\s+|пр-?\.?кт\s+|пр-?д\s+|переулок\s+|пер\.?\s+|бульвар\s+|б-р\s+|шоссе\s+|ш\.?\s+|проезд\s+|площадь\s+|пл\.?\s+)(.+)$/iu', $part, $streetMatches)) {
+                $streetName = trim($streetMatches[2]);
+                if (!empty($streetName)) {
+                    $result['street'] = $part;
+                    break;
+                }
+            }
+            elseif (preg_match('/^(.+)\s+(ул\.?|улица|проспект|пр-?\.?кт|пр-?д|переулок|пер\.?|бульвар|б-р|шоссе|ш\.?|проезд|площадь|пл\.?)$/iu', $part, $streetMatches)) {
+                $streetName = trim($streetMatches[1]);
+                if (!empty($streetName) && !preg_match('/^(г\.?\s*|город\s*|р-н\s*)/iu', $streetName)) {
+                    $result['street'] = $part;
+                    break;
+                }
+            }
+            elseif (preg_match('/\b(пр-?\.?кт|проспект|пр-?д)\b/iu', $part) && !preg_match('/^(г\.?\s*|город\s*|р-н\s*)/iu', $part)) {
+                $result['street'] = $part;
+                break;
+            }
+        }
+
+        if (empty($result['street']) && count($parts) > 0) {
+            foreach ($parts as $part) {
+                if (!empty($result['city']) && strpos($part, $result['city']) !== false) {
+                    continue;
+                }
+                if (preg_match('/^(г\.?\s*|город\s*)/iu', $part)) {
+                    continue;
+                }
+                if (preg_match('/^р-н\s+/iu', $part)) {
+                    continue;
+                }
+                if (preg_match('/\b(область|край|республика|округ)\b/iu', $part)) {
+                    continue;
+                }
+                $result['street'] = $part;
+                break;
+            }
+        }
+        
+        return $result;
     }
 
     public function getMSOrder(): self
@@ -1096,8 +1226,29 @@ class CSyncOrders
     public function clearBodyBeforeSendToMS(array $arBody): array
     {
         foreach (self::LIST_NATIVE_PROPS_MS as $codeStandartField) {
-            if (empty($arBody[$codeStandartField])) {
-                unset($arBody[$codeStandartField]);
+            if ($codeStandartField === 'shipmentAddress') {
+                if (isset($arBody[$codeStandartField])) {
+                    if (is_string($arBody[$codeStandartField])) {
+                        if (empty(trim($arBody[$codeStandartField]))) {
+                            unset($arBody[$codeStandartField]);
+                        }
+                    } elseif (is_array($arBody[$codeStandartField])) {
+                        $hasValue = false;
+                        foreach ($arBody[$codeStandartField] as $key => $value) {
+                            if (!empty($value) && $value !== '') {
+                                $hasValue = true;
+                                break;
+                            }
+                        }
+                        if (!$hasValue) {
+                            unset($arBody[$codeStandartField]);
+                        }
+                    }
+                }
+            } else {
+                if (empty($arBody[$codeStandartField])) {
+                    unset($arBody[$codeStandartField]);
+                }
             }
         }
 
