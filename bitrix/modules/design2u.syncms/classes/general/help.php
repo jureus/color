@@ -35,6 +35,36 @@ class CAprixitHelp
 
         return true;
     }
+
+	public static function ClearLogs(): string
+	{
+		$rootDir = $_SERVER['DOCUMENT_ROOT'];
+		$mainLogSaveCountDay = COption::GetOptionString("design2u.syncms", "mainLogSaveCountDay", "10");
+		$logSaveCountDay = COption::GetOptionString("design2u.syncms", "logSaveCountDay", "5");
+
+		$entities = [
+			'products',
+			'sections',
+			'bundles',
+			'variants',
+			'quantity',
+			'images',
+			'orders',
+			'discounts',
+			'settings'
+		];
+
+		foreach ($entities as $codeEntity) {
+			\Design2u\Syncms\Logger\Logger::clearLogsByDate(
+				$mainLogSaveCountDay,
+				$logSaveCountDay,
+				$rootDir,
+				$codeEntity
+			);
+		}
+
+		return "CAprixitHelp::ClearLogs();";
+	}
 }
 
 ?>
