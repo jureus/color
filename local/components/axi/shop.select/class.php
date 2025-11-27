@@ -7,6 +7,8 @@ use Axi\Iblock\Section;
 use Bitrix\Main\Engine\ActionFilter;
 use Bitrix\Main\Engine\Contract\Controllerable;
 use Bitrix\Main\Engine\Response\AjaxJson;
+use Bitrix\Sale\Basket;
+use Bitrix\Sale\Fuser;
 
 if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true) {
 	die();
@@ -95,8 +97,29 @@ class AxiShopSelectComponent extends CBitrixComponent implements Controllerable
 	public function setStoreAction($storeId): AjaxJson
 	{
 		App::setCookie(Regionality::COOKIE_SELECTED_SHOP_ID, $storeId);
-		BXClearCache(true,'/catalog/');
+		$this->clearCurrentBasket();
+		BXClearCache(true, '/catalog/');
 
 		return AjaxJson::createSuccess();
+	}
+
+	private function clearCurrentBasket(): void
+	{
+		$fUserId = Fuser::getId();
+
+		if (empty($fUserId)) {
+			return;
+		}
+
+		$basket = Basket::loadItemsForFUser($fUserId, SITE_ID);
+		if ($basket->isEmpty()) {
+			return;
+		}
+
+		foreach ($basket as $basketItem) {
+			$basketItem->delete();
+		}
+
+		$basket->save();
 	}
 }
