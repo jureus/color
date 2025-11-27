@@ -4,10 +4,15 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     exit;
 }
 
+use Axi\App;
+use Axi\Regionality;
+use Bitrix\Catalog\Model\Product;
 use Bitrix\Main\Config\Option;
 use Bitrix\Main\Localization\Loc;
+use Bitrix\Main\Loader;
 use Bitrix\Sale\PriceMaths;
 use TSolution\Itemaction;
+use TSolution\Product\Quantity;
 
 // need for solution class and variables
 if (!include_once ($_SERVER['DOCUMENT_ROOT'].SITE_TEMPLATE_PATH.'/vendor/php/solution.php')) {
@@ -98,7 +103,23 @@ $arServices = $arItems = [
     'SUMM' => 0,
 ];
 
+$quantityParams = [
+    'USE_REGION' => $this->arParams['USE_REGION'] ?? (Option::get(TSolution::moduleID, 'USE_REGIONALITY', 'N') === 'Y' ? 'Y' : 'N'),
+    'STORES' => (array) ($this->arParams['STORES'] ?? explode(',', TSolution::GetFrontParametrValue('STORES'))),
+];
+$quantityParams['STORES'] = array_values(array_filter($quantityParams['STORES']));
+
+$selectedShopId = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
+if (!empty($selectedShopId)) {
+    $quantityParams['USE_REGION'] = 'Y';
+    $quantityParams['STORES'] = [$selectedShopId];
+}
+
+$catalogModuleIncluded = Loader::includeModule('catalog');
+$productQuantityCache = [];
+
 foreach ($this->basketItems as $row) {
+    $calculatedQuantity = (float) $row['AVAILABLE_QUANTITY'];
     $buyServices = false;
     $isServices = false;
 
@@ -212,6 +233,33 @@ foreach ($this->basketItems as $row) {
             }
         }
 
+        if (!$isServices) {
+            $productId = $row['PRODUCT_ID'];
+            if ($productId > 0) {
+                if (!isset($productQuantityCache[$productId]) && $catalogModuleIncluded) {
+                    $productQuantityCache[$productId] = Product::getList([
+                        'select' => ['ID', 'TYPE', 'QUANTITY'],
+                        'filter' => ['=ID' => $productId],
+                    ])->fetch() ?: null;
+                }
+
+                $productData = $productQuantityCache[$productId] ?? null;
+                $quantityItem = [
+                    'ID' => $productId,
+                    'CATALOG_QUANTITY' => $productData['QUANTITY'] ?? $row['AVAILABLE_QUANTITY'],
+                ];
+
+                if ($productData && isset($productData['TYPE'])) {
+                    $quantityItem['PRODUCT']['TYPE'] = $productData['TYPE'];
+                }
+
+                $calculatedQuantity = Quantity::getTotalCount([
+                    'ITEM' => $quantityItem,
+                    'PARAMS' => $quantityParams,
+                ]);
+            }
+        }
+
         if ($isServices) {
             $arServices['COUNT'] += $row['QUANTITY'];
             $arServices['SUMM'] += $row['PRICE'] * $row['QUANTITY'];
@@ -250,7 +298,7 @@ foreach ($this->basketItems as $row) {
         'SUM_DISCOUNT_PRICE_FORMATED' => $row['SUM_DISCOUNT_PRICE_FORMATED'],
         'MEASURE_RATIO' => isset($row['MEASURE_RATIO']) ? $row['MEASURE_RATIO'] : 1,
         'MEASURE_TEXT' => $row['MEASURE_TEXT'],
-        'AVAILABLE_QUANTITY' => $row['AVAILABLE_QUANTITY'],
+        'AVAILABLE_QUANTITY' => $calculatedQuantity,
         'CHECK_MAX_QUANTITY' => $row['CHECK_MAX_QUANTITY'],
         'MODULE' => $row['MODULE'],
         'PRODUCT_PROVIDER_CLASS' => $row['PRODUCT_PROVIDER_CLASS'],
