@@ -7634,6 +7634,7 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 
 			switch (propertyDesc) {
 				case "Дата и время доставки":
+				case "Дата и время самовывоза":
 					this.insertDateProperty(property, propsItemNode, disabled);
 					break;
 			}
