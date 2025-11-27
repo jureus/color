@@ -76,7 +76,7 @@ class Iblock
 			['CODE' => $propertyCode]
 		);
 
-		$measureRatio = 0.0;
+		$measureRatio = 1.0;
 		if ($arProperty = $obProps->Fetch()) {
 			$value = (string)$arProperty['VALUE'];
 			$value = str_replace(',', '.', $value);
@@ -220,6 +220,8 @@ class Iblock
 			}
 
 			if (empty($storeIds)) {
+				self::ensureElementActiveState($elementId, false);
+
 				\CIBlockElement::SetPropertyValuesEx(
 					$elementId,
 					Catalog::CATALOG_IBLOCK_ID,
@@ -227,6 +229,8 @@ class Iblock
 				);
 				return;
 			}
+
+			self::ensureElementActiveState($elementId, true);
 
 			$regionIds = [];
 
@@ -270,6 +274,17 @@ class Iblock
 			],
 			self::LOG_ELEMENT_ACTIVITY
 		);
+	}
+
+	private static function ensureElementActiveState(int $elementId, bool $shouldBeActive): void
+	{
+		$obElement = CIBlockElement::GetByID($elementId);
+		if ($arElement = $obElement->Fetch()) {
+			$targetState = $shouldBeActive ? 'Y' : 'N';
+			if ($arElement['ACTIVE'] !== $targetState) {
+				self::setElementActive($elementId, $shouldBeActive, $arElement['ACTIVE']);
+			}
+		}
 	}
 
 	public static function OnBeforeIBlockSectionUpdate(array &$arFields): void
