@@ -2,7 +2,10 @@
     exit;
 }?>
 <?$this->setFrameMode(true); ?>
-<?use Bitrix\Main\Localization\Loc;
+<? use Axi\App;
+use Axi\Regionality;
+use Axi\Models\Catalog;
+use Bitrix\Main\Localization\Loc;
 
 ?>
 <?if($arResult['ITEMS']):?>
@@ -170,12 +173,20 @@ $bShowActionIcons = ($arParams['DISPLAY_COMPARE'] == 'Y' || $arParams['SHOW_FAVO
 
             $article = $arItem['DISPLAY_PROPERTIES']['CML2_ARTICLE']['VALUE'] ?? $arItem['DISPLAY_PROPERTIES']['ARTICLE']['VALUE'];
 
+	        $shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
+	        $quantityParams = $arParams;
+
+	        if (!empty($shopIdCookie)) {
+		        $quantityParams['USE_REGION'] = 'Y';
+		        $quantityParams['STORES'] = [$shopIdCookie];
+	        }
+
             // unset($arItem['OFFERS']); // get correct totalCount
             $totalCount = TSolution\Product\Quantity::getTotalCount([
                 'ITEM' => $arItem,
-                'PARAMS' => $arParams,
+                'PARAMS' => $quantityParams,
             ]);
-            $arStatus = TSolution\Product\Quantity::getStatus([
+	        $arStatus = Catalog::getStatus([
                 'ITEM' => $arItem,
                 'PARAMS' => $arParams,
                 'TOTAL_COUNT' => $totalCount,

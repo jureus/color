@@ -3,6 +3,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     exit;
 }
 
+use Axi\App;
+use Axi\Regionality;
+use Axi\Models\Catalog;
 use Bitrix\Main\Web\Json;
 
 $this->setFrameMode(true);
@@ -162,12 +165,20 @@ if ($arParams['BORDERED'] !== 'N') {
 
             $article = $arItem['DISPLAY_PROPERTIES']['CML2_ARTICLE']['VALUE'];
 
+	        $shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
+	        $quantityParams = $arParams;
+
+	        if (!empty($shopIdCookie)) {
+		        $quantityParams['USE_REGION'] = 'Y';
+		        $quantityParams['STORES'] = [$shopIdCookie];
+	        }
+
             // unset($arItem['OFFERS']); // get correct totalCount
             $totalCount = TSolution\Product\Quantity::getTotalCount([
                 'ITEM' => $arItem,
-                'PARAMS' => $arParams,
+                'PARAMS' => $quantityParams,
             ]);
-            $arStatus = TSolution\Product\Quantity::getStatus([
+	        $arStatus = Catalog::getStatus([
                 'ITEM' => $arItem,
                 'PARAMS' => $arParams,
                 'TOTAL_COUNT' => $totalCount,
