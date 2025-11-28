@@ -53,6 +53,8 @@ class Iblock
 
 				if ($sActive === Catalog::CATALOG_ACTIVITY_PROPERTY_SUCESS_STATUS) {
 					self::checkProductIrreducibleBalance($elementId);
+				} else {
+					self::updateSetsContainingProduct($elementId);
 				}
 			}
 		}
@@ -326,6 +328,7 @@ class Iblock
 
 		if ($product && (int)$product['TYPE'] === ProductTable::TYPE_SET) {
 			self::checkSetRegions($productId);
+			self::checkSetItemsActivity($productId);
 			return;
 		}
 
@@ -468,6 +471,90 @@ class Iblock
 
 		foreach ($setIds as $setId) {
 			self::checkSetRegions($setId);
+			self::checkSetItemsActivity($setId);
+		}
+	}
+
+	private static function checkSetItemsActivity(int $setId): void
+	{
+		if (self::$handlerDisallow) {
+			return;
+		}
+
+		self::$handlerDisallow = true;
+
+		try {
+			$obElement = CIBlockElement::GetByID($setId);
+			if (!$arElement = $obElement->Fetch()) {
+				return;
+			}
+
+			if ((int)$arElement['IBLOCK_ID'] !== Catalog::CATALOG_IBLOCK_ID) {
+				return;
+			}
+
+			$product = ProductTable::getList([
+				'select' => ['TYPE'],
+				'filter' => ['=ID' => $setId],
+				'limit'  => 1,
+			])->fetch();
+
+			if (!$product || (int)$product['TYPE'] !== ProductTable::TYPE_SET) {
+				return;
+			}
+
+			$arSets = \CCatalogProductSet::getAllSetsByProduct($setId, \CCatalogProductSet::TYPE_SET);
+
+			if (empty($arSets)) {
+				return;
+			}
+
+			$itemIds = [];
+			foreach ($arSets as $arSet) {
+				if (!empty($arSet['ITEMS']) && is_array($arSet['ITEMS'])) {
+					foreach ($arSet['ITEMS'] as $arItem) {
+						$itemId = $arItem['ITEM_ID'] ?? 0;
+						if ($itemId > 0) {
+							$itemIds[] = $itemId;
+						}
+					}
+				}
+			}
+
+			if (empty($itemIds)) {
+				return;
+			}
+
+			$arFilter = [
+				'ID'        => $itemIds,
+				'ACTIVE'    => 'Y',
+				'IBLOCK_ID' => Catalog::CATALOG_IBLOCK_ID,
+			];
+
+			$arActiveItems = Element::fetchList($arFilter, ['ID']);
+			$activeItemIds = array_keys($arActiveItems);
+
+			$allItemsActive = (count($itemIds) === count($activeItemIds));
+
+			if (!$allItemsActive) {
+				self::ensureElementActiveState($setId, false);
+			} else {
+				$obProps = CIBlockElement::GetProperty(
+					Catalog::CATALOG_IBLOCK_ID,
+					$setId,
+					[],
+					['CODE' => Catalog::CATALOG_ACTIVITY_PROPERTY]
+				);
+
+				if ($arProperty = $obProps->Fetch()) {
+					$sActive = $arProperty['VALUE'];
+					if ($sActive === Catalog::CATALOG_ACTIVITY_PROPERTY_SUCESS_STATUS) {
+						self::ensureElementActiveState($setId, true);
+					}
+				}
+			}
+		} finally {
+			self::$handlerDisallow = false;
 		}
 	}
 }
