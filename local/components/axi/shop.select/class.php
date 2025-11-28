@@ -98,7 +98,7 @@ class AxiShopSelectComponent extends CBitrixComponent implements Controllerable
 	{
 		App::setCookie(Regionality::COOKIE_SELECTED_SHOP_ID, $storeId);
 		$this->clearCurrentBasket();
-		BXClearCache(true, '/catalog/');
+		BXClearCache(true);
 
 		return AjaxJson::createSuccess();
 	}
