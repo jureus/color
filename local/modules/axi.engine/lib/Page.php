@@ -23,7 +23,7 @@ class Page
 		$assets->addString('<meta name="format-detection" content="telephone=no"/>');
 		$assets->addString('<meta name="author" content="web-studio «AXI»"/>');
 		$assets->addString('<meta name="cmsmagazine" content="3409e31470885128bfae3a42b9f15a2b"/>');
-		$assets->addString('<meta name="yandex-verification" content=""/>');
+		$assets->addString('<meta name="yandex-verification" content="5e78a3bff122a475"/>');
 	}
 
 	public static function removeLogoLinkOnMainPage(&$content): void
