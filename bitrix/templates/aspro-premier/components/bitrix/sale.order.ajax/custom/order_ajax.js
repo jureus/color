@@ -8425,7 +8425,23 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				arProperty,
 				data,
 				dataPhone,
-				i;
+				i,
+				allProps;
+
+			if (blockNode === this.deliveryBlockNode) {
+				allProps = blockNode.querySelectorAll("[data-property-id-row]");
+				var propsSet = new Set();
+				for (i = 0; i < props.length; i++) {
+					propsSet.add(props[i]);
+				}
+				for (i = 0; i < allProps.length; i++) {
+					if (allProps[i].querySelector("input, textarea, select") ||
+					    allProps[i].querySelector(".soa-property-container")) {
+						propsSet.add(allProps[i]);
+					}
+				}
+				props = Array.from(propsSet);
+			}
 
 			for (i = 0; i < props.length; i++) {
 				id = props[i].getAttribute("data-property-id-row");
@@ -8433,13 +8449,32 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				if (!!excludeLocation && this.locations[id]) continue;
 
 				propContainer = props[i].querySelector(".soa-property-container");
+				if (!propContainer && blockNode === this.deliveryBlockNode) {
+					propContainer = props[i];
+				}
+				
 				if (propContainer) {
 					arProperty = this.validation.properties[id];
-					data = this.getValidationData(arProperty, propContainer);
-					dataPhone = this.getValidationDataPhone(arProperty, propContainer);
-					data = $.extend({}, data, dataPhone);
+					
+					if (arProperty) {
+						var searchContainer = propContainer;
+						if (blockNode === this.deliveryBlockNode && 
+						    (arProperty.CODE === "DATE" || (arProperty.NAME && arProperty.NAME.indexOf("Дата") !== -1))) {
+							var inputsInPropContainer = propContainer.querySelectorAll("input[type=text]");
+							if (inputsInPropContainer.length === 0) {
+								searchContainer = props[i];
+							}
+						}
+						
+						data = this.getValidationData(arProperty, searchContainer);
+						dataPhone = this.getValidationDataPhone(arProperty, propContainer);
+						data = $.extend({}, data, dataPhone);
 
-					propsErrors = propsErrors.concat(this.isValidProperty(data, true, notShowError));
+						if (data && data.inputs && data.inputs.length) {
+							var propErrors = this.isValidProperty(data, true, notShowError);
+							propsErrors = propsErrors.concat(propErrors);
+						}
+					}
 				}
 			}
 
@@ -8501,8 +8536,34 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 			var data = {},
 				inputs;
 
+			var isDateField = false;
+			if (arProperty.TYPE === "DATE" || 
+			    (arProperty.CODE && arProperty.CODE === "DATE") ||
+			    (arProperty.NAME && (arProperty.NAME.indexOf("Дата") !== -1 || arProperty.NAME.indexOf("дата") !== -1))) {
+				isDateField = true;
+			}
+
 			switch (arProperty.TYPE) {
 				case "STRING":
+					if (isDateField) {
+						inputs = propContainer.querySelectorAll("input[type=text]");
+						if (inputs.length === 0 && propContainer.parentNode) {
+							inputs = propContainer.parentNode.querySelectorAll("input[type=text]");
+						}
+						if (inputs.length === 0 && arProperty.CODE) {
+							inputs = propContainer.querySelectorAll('input[name*="' + arProperty.CODE + '"]');
+							if (inputs.length === 0 && propContainer.parentNode) {
+								inputs = propContainer.parentNode.querySelectorAll('input[name*="' + arProperty.CODE + '"]');
+							}
+						}
+						data.inputs = inputs;
+						data.action = "change";
+						data.func = BX.delegate(function (input, fieldName) {
+							return this.validateDate(input, arProperty, fieldName);
+						}, this);
+						break;
+					}
+					
 					data.action = "change";
 					data.func = BX.delegate(function (input, fieldName) {
 						return this.validateString(input, arProperty, fieldName);
