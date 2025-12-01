@@ -1,8 +1,8 @@
 <?
 $aMenuLinks = Array(
 	Array(
-		"Информация", 
-		SITE_DIR."/info/", 
+		"&nbsp;", 
+		"/", 
 		Array(), 
 		Array(), 
 		"" 

@@ -2,79 +2,44 @@
 $aMenuLinks = Array(
 	Array(
 		"Каталог", 
-		SITE_DIR."/catalog/", 
+		"//catalog/", 
 		Array(), 
 		Array(), 
 		"" 
 	),
 	Array(
-		"Акции", 
-		SITE_DIR."/sales/", 
+		"О компании", 
+		"/company/",
 		Array(), 
 		Array(), 
 		"" 
 	),
 	Array(
-		"Бренды", 
-		SITE_DIR."/brands/", 
+		"Доставка и оплата", 
+		"/delivery/",
 		Array(), 
 		Array(), 
 		"" 
 	),
 	Array(
-		"Услуги", 
-		SITE_DIR."/services/", 
-		Array(), 
-		Array(), 
-		"" 
-	),
-	Array(
-		"Блог", 
-		SITE_DIR."/blog/", 
-		Array(), 
-		Array(), 
-		"" 
-	),
-	Array(
-		"Условия оплаты", 
-		SITE_DIR."/help/payment/", 
-		Array(), 
-		Array(), 
-		"" 
-	),
-	Array(
-		"Условия доставки", 
-		SITE_DIR."/help/delivery/", 
+		"Советы покупателям", 
+		"/company/ukhod-za-srezannymi-tsvetami/",
 		Array(), 
 		Array(), 
 		"" 
 	),
 	Array(
 		"Контакты", 
-		SITE_DIR."/contacts/", 
-		Array(), 
-		Array(), 
-		"" 
-    ),
-    Array(
-		"Магазины", 
-		SITE_DIR."/contacts/stores/", 
+		"/contacts/",
 		Array(), 
 		Array(), 
 		"" 
 	),
-    Array(
-		"Гарантия на товар", 
-		SITE_DIR."/help/warranty/", 
+	Array(
+		"Реквизиты", 
+		"/company/requisites/",
 		Array(), 
 		Array(), 
 		"" 
-	),
-    Array(
-		"Документы", 
-		SITE_DIR."/company/docs/", 
-		Array(), 
-		Array(), 
-		"" 
-	),
-);?>
+	)
+);
