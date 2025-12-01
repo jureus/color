@@ -61,8 +61,12 @@ $APPLICATION->SetTitle("Личный кабинет");
 		"PATH_TO_HELP" => "/help/faq/",
 		"PER_PAGE" => "20",
 		"PROP_1" => [
+			0 => "27",
+			1 => "28",
 		],
 		"PROP_2" => [
+			0 => "29",
+			1 => "30",
 		],
 		"PROP_1_PROFILE_LIST" => [
 			0 => "1",
