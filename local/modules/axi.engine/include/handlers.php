@@ -34,6 +34,7 @@ $arEventsMap = [
 		"OnSaleBasketBeforeSaved",
 		"OnSaleBasketItemBeforeSaved",
 		"OnSaleBasketSaved",
+		"OnSaleOrderBeforeSaved",
 		"OnSaleOrderSaved",
 		"OnSaleComponentOrderJsData",
 		"OnOrderNewSendEmail",

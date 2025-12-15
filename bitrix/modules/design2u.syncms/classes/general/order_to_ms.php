@@ -744,6 +744,12 @@ class CSyncOrders
 		    if (empty($storeId)) {
 			    $shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
 
+			    if (empty($shopIdCookie)) {
+				    if (isset($allOrderProps['SELECTED_SHOP_ID'])) {
+					    $shopIdCookie = $allOrderProps['SELECTED_SHOP_ID']['VALUE'];
+				    }
+			    }
+
 			    $shopToStoreMap = [
 				    2 => Catalog::MC_STORE_ID_TOLYATTI,
 				    3 => Catalog::MC_STORE_ID_KOSIGINA,
