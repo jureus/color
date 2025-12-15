@@ -363,13 +363,13 @@ class CSyncOrders
             }
         }
 
-        $hasAddressData = !empty($addressComponents['city']) || !empty($addressComponents['street']) || 
-            !empty($addressComponents['house']) || !empty($addressComponents['apartment']) || 
+        $hasAddressData = !empty($addressComponents['city']) || !empty($addressComponents['street']) ||
+            !empty($addressComponents['house']) || !empty($addressComponents['apartment']) ||
             !empty($addressComponents['addInfo']);
-        
+
         if ($hasAddressData) {
             $shipmentAddressFullObj = [];
-            
+
             if (!empty($addressComponents['city'])) {
                 $shipmentAddressFullObj['city'] = trim($addressComponents['city']);
             }
@@ -388,12 +388,12 @@ class CSyncOrders
                     $shipmentAddressFullObj['addInfo'] = trim($addInfoStr);
                 }
             }
-            
+
             if (!empty($shipmentAddressFullObj)) {
                 $shipmentAddressFullObj = array_filter($shipmentAddressFullObj, function($value) {
                     return $value !== '' && $value !== null;
                 });
-                
+
                 if (!empty($shipmentAddressFullObj)) {
                     $this->formatOrderBodyToMS['shipmentAddressFull'] = $shipmentAddressFullObj;
                 }
@@ -404,11 +404,11 @@ class CSyncOrders
     private function parseMainAddress(string $address): array
     {
         $result = ['city' => '', 'street' => ''];
-        
+
         $address = trim($address);
-        
+
         $parts = array_map('trim', explode(',', $address));
-        
+
         foreach ($parts as $part) {
             if (preg_match('/^(г\.?\s+|город\s+)(.+)$/iu', $part, $cityMatches)) {
                 $cityName = trim($cityMatches[2]);
@@ -433,7 +433,7 @@ class CSyncOrders
             if (preg_match('/^р-н\s+/iu', $part)) {
                 continue;
             }
-            
+
             if (preg_match('/^(ул\.?\s+|улица\s+|проспект\s+|пр-?\.?кт\s+|пр-?д\s+|переулок\s+|пер\.?\s+|бульвар\s+|б-р\s+|шоссе\s+|ш\.?\s+|проезд\s+|площадь\s+|пл\.?\s+)(.+)$/iu', $part, $streetMatches)) {
                 $streetName = trim($streetMatches[2]);
                 if (!empty($streetName)) {
@@ -472,7 +472,7 @@ class CSyncOrders
                 break;
             }
         }
-        
+
         return $result;
     }
 
@@ -1263,61 +1263,72 @@ class CSyncOrders
             ]));
         }
 
-        $this->checkAgentBeforeSend();
-        $this->formatOrderBodyToMS['attributes'] = array_values($this->formatOrderBodyToMS['attributes']);
-        $put_json = $this->clearBodyBeforeSendToMS($this->formatOrderBodyToMS);
-        $handlers = EventManager::getInstance()->findEventHandlers("design2u.syncms", "OnBeforeAprixSendOrderToMS");
+        $flagWasSetHere = empty($GLOBALS['MS_SYNCING_ORDER']);
+        if ($flagWasSetHere) {
+            $GLOBALS['MS_SYNCING_ORDER'] = $this->order_id;
+        }
 
-        if ($this->must_create) {
-            foreach ($handlers as $event) {
-                ExecuteModuleEventEx($event, ["CREATE", &$put_json]);
-            }
+        try {
+            $this->checkAgentBeforeSend();
+            $this->formatOrderBodyToMS['attributes'] = array_values($this->formatOrderBodyToMS['attributes']);
+            $put_json = $this->clearBodyBeforeSendToMS($this->formatOrderBodyToMS);
+            $handlers = EventManager::getInstance()->findEventHandlers("design2u.syncms", "OnBeforeAprixSendOrderToMS");
 
-            $this->orderLogger->infoSmart($put_json, Loc::getMessage("TITLE_LINK_ORDER_CREATE_REQUEST"));
+            if ($this->must_create) {
+                foreach ($handlers as $event) {
+                    ExecuteModuleEventEx($event, ["CREATE", &$put_json]);
+                }
 
-            $result = CustomerOrder::createByDefaultConnection()
-                ->setDisabledWebhookByPrefix(Helper::getFullDomainByPriority())
-                ->setAllBodyFields($put_json)
-                ->jsonPost()
-                ->getResponse();
+                $this->orderLogger->infoSmart($put_json, Loc::getMessage("TITLE_LINK_ORDER_CREATE_REQUEST"));
 
-            if (!empty($result['errors'])) {
-                if ($result['errors'][0]['code'] == '3006') {
-                    $put_json['name'] .= ' (2)';
+                $result = CustomerOrder::createByDefaultConnection()
+                    ->setDisabledWebhookByPrefix(Helper::getFullDomainByPriority())
+                    ->setAllBodyFields($put_json)
+                    ->jsonPost()
+                    ->getResponse();
 
-                    CustomerOrder::createByDefaultConnection()
-                        ->setDisabledWebhookByPrefix(Helper::getFullDomainByPriority())
-                        ->setAllBodyFields($put_json)
-                        ->jsonPost()
-                        ->getResponse();
+                if (!empty($result['errors'])) {
+                    if ($result['errors'][0]['code'] == '3006') {
+                        $put_json['name'] .= ' (2)';
 
+                        CustomerOrder::createByDefaultConnection()
+                            ->setDisabledWebhookByPrefix(Helper::getFullDomainByPriority())
+                            ->setAllBodyFields($put_json)
+                            ->jsonPost()
+                            ->getResponse();
+
+                        $this->orderLogger->info(Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER_ADD') . $this->siteOrder->getId());
+                        $this
+                            ->syncAndSetPayment()
+                            ->syncAndSetDemand();
+                    } else {
+                        $this->orderLogger->info(Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER_NOT_ADD') . $this->siteOrder->getId());
+                    }
+                } else {
                     $this->orderLogger->info(Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER_ADD') . $this->siteOrder->getId());
                     $this
                         ->syncAndSetPayment()
                         ->syncAndSetDemand();
-                } else {
-                    $this->orderLogger->info(Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER_NOT_ADD') . $this->siteOrder->getId());
                 }
             } else {
-                $this->orderLogger->info(Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER_ADD') . $this->siteOrder->getId());
-                $this
-                    ->syncAndSetPayment()
-                    ->syncAndSetDemand();
-            }
-        } else {
-            foreach ($handlers as $event) {
-                ExecuteModuleEventEx($event, ["UPDATE", &$put_json]);
-            }
+                foreach ($handlers as $event) {
+                    ExecuteModuleEventEx($event, ["UPDATE", &$put_json]);
+                }
 
-            CustomerOrder::createByDefaultConnection()
-                ->setPersonalPartHref($this->extraMSOrderData['idOrder'])
-                ->setDisabledWebhookByPrefix(Helper::getFullDomainByPriority())
-                ->setAllBodyFields($put_json)
-                ->jsonPut()
-                ->getResponse();
+                CustomerOrder::createByDefaultConnection()
+                    ->setPersonalPartHref($this->extraMSOrderData['idOrder'])
+                    ->setDisabledWebhookByPrefix(Helper::getFullDomainByPriority())
+                    ->setAllBodyFields($put_json)
+                    ->jsonPut()
+                    ->getResponse();
 
-            $this->orderLogger->info(Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER') . $this->siteOrder->getId());
-            $this->syncAndSetDemand();
+                $this->orderLogger->info(Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER') . $this->siteOrder->getId());
+                $this->syncAndSetDemand();
+            }
+        } finally {
+            if ($flagWasSetHere) {
+                unset($GLOBALS['MS_SYNCING_ORDER']);
+            }
         }
 
         return $this;
