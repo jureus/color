@@ -1666,7 +1666,9 @@ body #bx-soa-order-main .bx-soa-tooltip-coupon {
 #bx-soa-properties [data-property-id-row="27"],
 #bx-soa-properties [data-property-id-row="28"],
 #bx-soa-properties [data-property-id-row="29"],
-#bx-soa-properties [data-property-id-row="30"] {
+#bx-soa-properties [data-property-id-row="30"],
+#bx-soa-properties [data-property-id-row="33"],
+#bx-soa-properties [data-property-id-row="34"] {
     display: none;
 }
 
