@@ -103,23 +103,13 @@ class Iblock
 					'IS_DEFAULT' => 'Y',
 				]
 			);
-
-			$context = 'measure_ratio_update';
 		} else {
-			$addResult = MeasureRatioTable::add([
+			MeasureRatioTable::add([
 				'PRODUCT_ID' => $elementId,
 				'RATIO'      => $measureRatio,
 				'IS_DEFAULT' => 'Y',
 			]);
-
-			$context = 'measure_ratio_add';
 		}
-
-		logtf([
-			'context'    => $context,
-			'element_id' => $elementId,
-			'ratio'      => $measureRatio,
-		], self::LOG_MEASURE_RATIO);
 	}
 
 	private static function getDefaultMeasureRatioRow(int $elementId): ?array
@@ -264,18 +254,7 @@ class Iblock
 	private static function setElementActive(int $elementId, bool $active, string $from = null): void
 	{
 		$el           = new CIBlockElement();
-		$updateResult = $el->Update($elementId, ['ACTIVE' => $active ? 'Y' : 'N']);
-
-		logtf(
-			[
-				'elementId'     => $elementId,
-				'from'          => $from ?? ($active ? 'N' : 'Y'),
-				'to'            => $active ? 'Y' : 'N',
-				'update_result' => $updateResult,
-				'last_error'    => $el->LAST_ERROR
-			],
-			self::LOG_ELEMENT_ACTIVITY
-		);
+		$el->Update($elementId, ['ACTIVE' => $active ? 'Y' : 'N']);
 	}
 
 	private static function ensureElementActiveState(int $elementId, bool $shouldBeActive): void
