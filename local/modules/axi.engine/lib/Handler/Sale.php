@@ -83,34 +83,6 @@ class Sale
 		YandexMetrkia::registerBasketActions($basket, $previousBasket);
 	}
 
-	public static function OnSaleOrderBeforeSaved(Event $event): void
-	{
-		$order = $event->getParameter('ENTITY');
-
-		if (!($order instanceof \Bitrix\Sale\Order)) {
-			return;
-		}
-
-		if ($order->isNew()) {
-			$shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
-
-			if (!empty($shopIdCookie)) {
-				$propertyCollection = $order->getPropertyCollection();
-
-				foreach ($propertyCollection as $property) {
-					if ($property->getField('CODE') === 'SELECTED_SHOP_ID') {
-						$shopIdProperty = $property;
-						break;
-					}
-				}
-
-				if (!empty($shopIdProperty)) {
-					$shopIdProperty->setValue($shopIdCookie);
-				}
-			}
-		}
-	}
-
 	public static function OnSaleOrderSaved(Event $event): void
 	{
 		$order = $event->getParameter('ENTITY');

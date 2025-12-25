@@ -15,6 +15,37 @@ BX.saleOrderAjax = {
 		var ctx = this;
 		this.options = options;
 
+		this.fillSelectedShopProp = function () {
+			try {
+				if (!BX.Sale || !BX.Sale.OrderAjaxComponent) {
+					return;
+				}
+				var propId = 0;
+				if (BX.Sale.OrderAjaxComponent.result && BX.Sale.OrderAjaxComponent.result.AXI_SELECTED_SHOP_PROP_ID) {
+					propId = parseInt(BX.Sale.OrderAjaxComponent.result.AXI_SELECTED_SHOP_PROP_ID, 10) || 0;
+				}
+				if (!propId) {
+					return;
+				}
+
+				var cookieVal = BX.getCookie('AXI_GEO_SELECTED_SHOP_ID');
+
+				if (cookieVal === null || typeof cookieVal === 'undefined') {
+					return;
+				}
+				var node = document.querySelector('input[name="ORDER_PROP_' + propId + '"], select[name="ORDER_PROP_' + propId + '"], textarea[name="ORDER_PROP_' + propId + '"]');
+				if (node) {
+					node.value = cookieVal;
+				}
+			} catch (e) {
+
+			}
+		};
+
+		BX.addCustomEvent('bx-soa-order-save-aspro', function () {
+			ctx.fillSelectedShopProp && ctx.fillSelectedShopProp();
+		});
+
 		window.submitFormProxy = BX.proxy(function () {
 			ctx.submitFormProxy.apply(ctx, arguments);
 		}, this);
@@ -41,6 +72,7 @@ BX.saleOrderAjax = {
 			BX.prepend(input, BX("bx-soa-order-main"));
 
 			ctx.BXCallAllowed = false;
+			ctx.fillSelectedShopProp && ctx.fillSelectedShopProp();
 			BX.Sale.OrderAjaxComponent.sendRequest();
 		});
 	},
@@ -77,6 +109,8 @@ BX.saleOrderAjax = {
 			code,
 			townInputFlag,
 			adapter;
+
+		this.fillSelectedShopProp && this.fillSelectedShopProp();
 
 		// first, init all controls
 		if (typeof window.BX.locationsDeferred != "undefined") {
@@ -349,6 +383,7 @@ BX.saleOrderAjax = {
 			if (this.BXCallAllowed) {
 				this.BXCallAllowed = false;
 				setTimeout(function () {
+					ctx.fillSelectedShopProp && ctx.fillSelectedShopProp();
 					BX.Sale.OrderAjaxComponent.sendRequest();
 				}, 20);
 			}
