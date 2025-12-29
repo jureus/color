@@ -598,26 +598,15 @@ class StartSync
             }
 
             $order_id = $order->getId();
-            
-            if (!empty($GLOBALS['MS_SYNCING_ORDER']) && $GLOBALS['MS_SYNCING_ORDER'] == $order_id) {
-                return;
-            }
-            
             if (COption::GetOptionInt(Helper::MODULE_ID, "aprixit_sync_start_orders") == 1 && !$GLOBALS['MS_WEBHOOK'] && CAprixitHelp::CheckOrderFromDate($order->getDateInsert()->format("d.m.Y"))) {
-                $GLOBALS['MS_SYNCING_ORDER'] = $order_id;
-                
-                try {
-                    $interZak = (new CSyncOrders($order_id))
-                        ->getSiteOrder()
-                        ->getMSOrder();
+                $interZak = (new CSyncOrders($order_id))
+                    ->getSiteOrder()
+                    ->getMSOrder();
 
-                    if ($interZak->must_create == false || COption::GetOptionInt(Helper::MODULE_ID, "aprixit_sync_types_from_site_by_order") == 1) {
-                        $interZak
-                            ->setDataToRequest()
-                            ->executeSync();
-                    }
-                } finally {
-                    unset($GLOBALS['MS_SYNCING_ORDER']);
+                if ($interZak->must_create == false || COption::GetOptionInt(Helper::MODULE_ID, "aprixit_sync_types_from_site_by_order") == 1) {
+                    $interZak
+                        ->setDataToRequest()
+                        ->executeSync();
                 }
             }
         } catch (SkipProcessException $exception) {
