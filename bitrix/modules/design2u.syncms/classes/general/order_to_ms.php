@@ -1269,72 +1269,72 @@ class CSyncOrders
             ]));
         }
 
-        $flagWasSetHere = empty($GLOBALS['MS_SYNCING_ORDER']);
-        if ($flagWasSetHere) {
-            $GLOBALS['MS_SYNCING_ORDER'] = $this->order_id;
-        }
+        $this->checkAgentBeforeSend();
+        $this->formatOrderBodyToMS['attributes'] = array_values($this->formatOrderBodyToMS['attributes']);
+        $put_json                                = $this->clearBodyBeforeSendToMS($this->formatOrderBodyToMS);
+        $handlers                                = EventManager::getInstance()->findEventHandlers(
+            "design2u.syncms",
+            "OnBeforeAprixSendOrderToMS"
+        );
 
-        try {
-            $this->checkAgentBeforeSend();
-            $this->formatOrderBodyToMS['attributes'] = array_values($this->formatOrderBodyToMS['attributes']);
-            $put_json = $this->clearBodyBeforeSendToMS($this->formatOrderBodyToMS);
-            $handlers = EventManager::getInstance()->findEventHandlers("design2u.syncms", "OnBeforeAprixSendOrderToMS");
+        if ($this->must_create) {
+            foreach ($handlers as $event) {
+                ExecuteModuleEventEx($event, ["CREATE", &$put_json]);
+            }
 
-            if ($this->must_create) {
-                foreach ($handlers as $event) {
-                    ExecuteModuleEventEx($event, ["CREATE", &$put_json]);
-                }
+            $this->orderLogger->infoSmart($put_json, Loc::getMessage("TITLE_LINK_ORDER_CREATE_REQUEST"));
 
-                $this->orderLogger->infoSmart($put_json, Loc::getMessage("TITLE_LINK_ORDER_CREATE_REQUEST"));
+            $result = CustomerOrder::createByDefaultConnection()
+                ->setDisabledWebhookByPrefix(Helper::getFullDomainByPriority())
+                ->setAllBodyFields($put_json)
+                ->jsonPost()
+                ->getResponse();
 
-                $result = CustomerOrder::createByDefaultConnection()
-                    ->setDisabledWebhookByPrefix(Helper::getFullDomainByPriority())
-                    ->setAllBodyFields($put_json)
-                    ->jsonPost()
-                    ->getResponse();
+            if (!empty($result['errors'])) {
+                if ($result['errors'][0]['code'] == '3006') {
+                    $put_json['name'] .= ' (2)';
 
-                if (!empty($result['errors'])) {
-                    if ($result['errors'][0]['code'] == '3006') {
-                        $put_json['name'] .= ' (2)';
+                    CustomerOrder::createByDefaultConnection()
+                        ->setDisabledWebhookByPrefix(Helper::getFullDomainByPriority())
+                        ->setAllBodyFields($put_json)
+                        ->jsonPost()
+                        ->getResponse();
 
-                        CustomerOrder::createByDefaultConnection()
-                            ->setDisabledWebhookByPrefix(Helper::getFullDomainByPriority())
-                            ->setAllBodyFields($put_json)
-                            ->jsonPost()
-                            ->getResponse();
-
-                        $this->orderLogger->info(Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER_ADD') . $this->siteOrder->getId());
-                        $this
-                            ->syncAndSetPayment()
-                            ->syncAndSetDemand();
-                    } else {
-                        $this->orderLogger->info(Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER_NOT_ADD') . $this->siteOrder->getId());
-                    }
-                } else {
-                    $this->orderLogger->info(Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER_ADD') . $this->siteOrder->getId());
+                    $this->orderLogger->info(
+                        Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER_ADD') . $this->siteOrder->getId()
+                    );
                     $this
                         ->syncAndSetPayment()
                         ->syncAndSetDemand();
+                } else {
+                    $this->orderLogger->info(
+                        Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER_NOT_ADD') . $this->siteOrder->getId()
+                    );
                 }
             } else {
-                foreach ($handlers as $event) {
-                    ExecuteModuleEventEx($event, ["UPDATE", &$put_json]);
-                }
-
-                CustomerOrder::createByDefaultConnection()
-                    ->setPersonalPartHref($this->extraMSOrderData['idOrder'])
-                    ->setDisabledWebhookByPrefix(Helper::getFullDomainByPriority())
-                    ->setAllBodyFields($put_json)
-                    ->jsonPut()
-                    ->getResponse();
-
-                $this->orderLogger->info(Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER') . $this->siteOrder->getId());
-                $this->syncAndSetDemand();
+                $this->orderLogger->info(
+                    Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER_ADD') . $this->siteOrder->getId()
+                );
+                $this
+                    ->syncAndSetPayment()
+                    ->syncAndSetDemand();
             }
-        } finally {
-            if ($flagWasSetHere) {
-                unset($GLOBALS['MS_SYNCING_ORDER']);
+        } else {
+            foreach ($handlers as $event) {
+                ExecuteModuleEventEx($event, ["UPDATE", &$put_json]);
             }
+
+            CustomerOrder::createByDefaultConnection()
+                ->setPersonalPartHref($this->extraMSOrderData['idOrder'])
+                ->setDisabledWebhookByPrefix(Helper::getFullDomainByPriority())
+                ->setAllBodyFields($put_json)
+                ->jsonPut()
+                ->getResponse();
+
+            $this->orderLogger->info(
+                Loc::getMessage('SITE_MS') . Loc::getMessage('LOG_ORDER') . $this->siteOrder->getId()
+            );
+            $this->syncAndSetDemand();
         }
 
         return $this;
