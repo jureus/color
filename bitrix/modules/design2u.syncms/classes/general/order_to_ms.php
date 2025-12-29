@@ -745,6 +745,22 @@ class CSyncOrders
 			    $shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
 
 			    if (empty($shopIdCookie)) {
+				    $obProps = OrderPropsValueTable::getList([
+					    "filter" => [
+						    "ORDER_ID" => $this->siteOrder->getId()
+					    ],
+					    "select" => [
+						    "VALUE",
+						    "CODE",
+						    "TYPE" => "PROPERTY.TYPE"
+					    ]
+				    ]);
+
+				    $allOrderProps = [];
+				    while ($arProp = $obProps->Fetch()) {
+					    $allOrderProps[$arProp['CODE']] = $arProp;
+				    }
+
 				    if (isset($allOrderProps['SELECTED_SHOP_ID'])) {
 					    $shopIdCookie = $allOrderProps['SELECTED_SHOP_ID']['VALUE'];
 				    }
