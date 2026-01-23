@@ -590,6 +590,7 @@ class StartSync
 
         self::checkEnvironmentAndLog($ordersLogger);
 
+        $lockedOrderId = 0;
         try {
             $order = $event->getParameter("ENTITY");
 
@@ -598,7 +599,11 @@ class StartSync
             }
 
             $order_id = $order->getId();
+            $lockedOrderId = (int)$order_id;
             if (COption::GetOptionInt(Helper::MODULE_ID, "aprixit_sync_start_orders") == 1 && !$GLOBALS['MS_WEBHOOK'] && CAprixitHelp::CheckOrderFromDate($order->getDateInsert()->format("d.m.Y"))) {
+                if (!ConcurrencyGuard::lockOrderThread($lockedOrderId)) {
+                    return;
+                }
                 $interZak = (new CSyncOrders($order_id))
                     ->getSiteOrder()
                     ->getMSOrder();
@@ -613,6 +618,10 @@ class StartSync
             $ordersLogger->info($exception->getMessage());
         } catch (Throwable $e) {
             self::processException($e, $ordersLogger);
+        } finally {
+            if ($lockedOrderId > 0) {
+                ConcurrencyGuard::unlockOrderThread($lockedOrderId);
+            }
         }
     }
 
@@ -749,17 +758,25 @@ class StartSync
                 }
                 foreach ($orders_ids as $order_id) {
                     if (!in_array($order_id, $ms_order_externals)) {
-                        $order = Order::load($order_id);
-                        $order_id = $order->getId();
-                        $price_order = $order->getPrice();
-                        $price_deliv = $order->getDeliveryPrice();
+                        $lockedOrderId = (int)$order_id;
+                        if (!ConcurrencyGuard::lockOrderThread($lockedOrderId)) {
+                            continue;
+                        }
+                        try {
+                            $order = Order::load($order_id);
+                            $order_id = $order->getId();
+                            $price_order = $order->getPrice();
+                            $price_deliv = $order->getDeliveryPrice();
 
-                        if (COption::GetOptionInt(Helper::MODULE_ID, "aprixit_sync_start_orders") == 1 && !$GLOBALS['MS_WEBHOOK'] && $price_order != $price_deliv) {
-                            (new CSyncOrders($order_id))
-                                ->getSiteOrder()
-                                ->getMSOrder()
-                                ->setDataToRequest()
-                                ->executeSync();
+                            if (COption::GetOptionInt(Helper::MODULE_ID, "aprixit_sync_start_orders") == 1 && !$GLOBALS['MS_WEBHOOK'] && $price_order != $price_deliv) {
+                                (new CSyncOrders($order_id))
+                                    ->getSiteOrder()
+                                    ->getMSOrder()
+                                    ->setDataToRequest()
+                                    ->executeSync();
+                            }
+                        } finally {
+                            ConcurrencyGuard::unlockOrderThread($lockedOrderId);
                         }
                     }
                 }

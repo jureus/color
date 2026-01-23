@@ -6,6 +6,7 @@ use Design2u\Syncms\Configurations\Main;
 
 class ConcurrencyGuard
 {
+    private static array $orderLocks = [];
     const WEBHOOKS_MUTEX_SETTING = "webhooksWorkerMutexFlag";
     const PRODUCT_FOLDER_MUTEX_SETTING = "productFolderWorkerMutexFlag";
     const PRODUCT_MUTEX_SETTING = "productWorkerMutexFlag";
@@ -188,4 +189,56 @@ class ConcurrencyGuard
             self::WEBHOOKS_MUTEX_TIMER_SETTING
         );
     }
+
+	public static function lockOrderThread(int $orderId): bool
+	{
+		if ($orderId <= 0) {
+			return false;
+		}
+
+		if (isset(self::$orderLocks[$orderId])) {
+			return true;
+		}
+
+		$root = rtrim((string)($_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
+		if ($root === '') {
+			return false;
+		}
+
+		$dir = $root . '/upload/design2u.syncms/locks/orders';
+		if (!is_dir($dir)) {
+			@mkdir($dir, 0775, true);
+		}
+
+		$path = $dir . '/' . $orderId . '.lock';
+		$fh   = @fopen($path, 'c+');
+		if (!$fh) {
+			return false;
+		}
+
+		if (!@flock($fh, LOCK_EX | LOCK_NB)) {
+			@fclose($fh);
+			return false;
+		}
+
+		self::$orderLocks[$orderId] = $fh;
+		return true;
+	}
+
+	public static function unlockOrderThread(int $orderId): void
+	{
+		if ($orderId <= 0) {
+			return;
+		}
+		if (!isset(self::$orderLocks[$orderId])) {
+			return;
+		}
+		$fh = self::$orderLocks[$orderId];
+		unset(self::$orderLocks[$orderId]);
+		try {
+			@flock($fh, LOCK_UN);
+		} catch (\Throwable) {
+		}
+		@fclose($fh);
+	}
 }
