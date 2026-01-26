@@ -1,11 +1,11 @@
 <?
 $aMenuLinks = Array(
 	Array(
-		"Каталог", 
-		SITE_DIR."/catalog/", 
-		Array(), 
-		Array("CLASS"=>"catalog wide_menu", "WIDE_MENU"=>"Y"), 
-		"" 
+		"Каталог",
+		"/catalog/",
+		Array(),
+		Array("CLASS"=>"catalog wide_menu", "WIDE_MENU"=>"Y"),
+		""
 	)
 );
 ?>

@@ -1,45 +1,45 @@
 <?
 $aMenuLinks = Array(
 	Array(
-		"Каталог", 
-		"//catalog/", 
-		Array(), 
-		Array(), 
-		"" 
+		"Каталог",
+		"/catalog/",
+		Array(),
+		Array(),
+		""
 	),
 	Array(
-		"О компании", 
+		"О компании",
 		"/company/",
-		Array(), 
-		Array(), 
-		"" 
+		Array(),
+		Array(),
+		""
 	),
 	Array(
-		"Доставка и оплата", 
+		"Доставка и оплата",
 		"/delivery/",
-		Array(), 
-		Array(), 
-		"" 
+		Array(),
+		Array(),
+		""
 	),
 	Array(
-		"Советы покупателям", 
+		"Советы покупателям",
 		"/company/ukhod-za-srezannymi-tsvetami/",
-		Array(), 
-		Array(), 
-		"" 
+		Array(),
+		Array(),
+		""
 	),
 	Array(
-		"Контакты", 
+		"Контакты",
 		"/contacts/",
-		Array(), 
-		Array(), 
-		"" 
+		Array(),
+		Array(),
+		""
 	),
 	Array(
-		"Реквизиты", 
+		"Реквизиты",
 		"/company/requisites/",
-		Array(), 
-		Array(), 
-		"" 
+		Array(),
+		Array(),
+		""
 	)
 );
