@@ -1,8 +1,8 @@
 <?
 $aMenuLinks = Array(
 	Array(
-		"Каталог",
-		"//catalog/",
+		"Каталог", 
+		"//catalog/", 
 		Array(), 
 		Array(), 
 		"" 

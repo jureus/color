@@ -1,11 +1,13 @@
 <?
 require($_SERVER["DOCUMENT_ROOT"]."/bitrix/header.php");
-$APPLICATION->SetTitle("Сотрудники");
+$APPLICATION->SetPageProperty("description", "Профессиональные флористы ГЛАВЦВЕТТОРГ — мастера своего дела, создающие уникальные букеты и композиции.");
+$APPLICATION->SetPageProperty("title", "Флористы — ГЛАВЦВЕТТОРГ");
+$APPLICATION->SetTitle("Флористы");
 ?>
 <?$APPLICATION->IncludeComponent(
 	"bitrix:news", 
 	"staff", 
-	array(
+	[
 		"IBLOCK_TYPE" => "aspro_premier_content",
 		"IBLOCK_ID" => "16",
 		"NEWS_COUNT" => "20",
@@ -36,33 +38,33 @@ $APPLICATION->SetTitle("Сотрудники");
 		"USE_PERMISSIONS" => "N",
 		"PREVIEW_TRUNCATE_LEN" => "",
 		"LIST_ACTIVE_DATE_FORMAT" => "d.m.Y",
-		"LIST_FIELD_CODE" => array(
+		"LIST_FIELD_CODE" => [
 			0 => "NAME",
 			1 => "PREVIEW_TEXT",
 			2 => "PREVIEW_PICTURE",
 			3 => "",
-		),
-		"LIST_PROPERTY_CODE" => array(
+		],
+		"LIST_PROPERTY_CODE" => [
 			0 => "EMAIL",
 			1 => "POST",
 			2 => "SEND_MESSAGE_BUTTON",
 			3 => "PHONE",
 			4 => "",
-		),
-		"HIDE_LINK_WHEN_NO_DETAIL" => "N",
+		],
+		"HIDE_LINK_WHEN_NO_DETAIL" => "Y",
 		"DISPLAY_NAME" => "N",
 		"META_KEYWORDS" => "-",
 		"META_DESCRIPTION" => "-",
 		"BROWSER_TITLE" => "-",
 		"DETAIL_ACTIVE_DATE_FORMAT" => "d.m.Y",
-		"DETAIL_FIELD_CODE" => array(
+		"DETAIL_FIELD_CODE" => [
 			0 => "PREVIEW_TEXT",
 			1 => "PREVIEW_PICTURE",
 			2 => "DETAIL_TEXT",
 			3 => "DETAIL_PICTURE",
 			4 => "",
-		),
-		"DETAIL_PROPERTY_CODE" => array(
+		],
+		"DETAIL_PROPERTY_CODE" => [
 			0 => "EMAIL",
 			1 => "SOCIAL_VK",
 			2 => "SOCIAL_TELEGRAM",
@@ -76,19 +78,19 @@ $APPLICATION->SetTitle("Сотрудники");
 			10 => "SOCIAL_INST",
 			11 => "SOCIAL_GOOGLE",
 			12 => "SOCIAL_BITRIX",
-			13 => "POST",
-			14 => "LINK_NEWS",
-			15 => "LINK_REVIEWS",
-			16 => "SEND_MESSAGE_BUTTON",
-			17 => "LINK_PROJECTS",
-			18 => "LINK_GOODS_FILTER",
-			19 => "LINK_ARTICLES",
-			20 => "PHONE",
-			21 => "LINK_GOODS",
-			22 => "LINK_SERVICES",
+			13 => "LINK_NEWS",
+			14 => "LINK_PROJECTS",
+			15 => "LINK_GOODS_FILTER",
+			16 => "LINK_ARTICLES",
+			17 => "LINK_GOODS",
+			18 => "LINK_SERVICES",
+			19 => "POST",
+			20 => "LINK_REVIEWS",
+			21 => "SEND_MESSAGE_BUTTON",
+			22 => "PHONE",
 			23 => "LINK_PARTNERS",
 			24 => "",
-		),
+		],
 		"DETAIL_DISPLAY_TOP_PAGER" => "N",
 		"DETAIL_DISPLAY_BOTTOM_PAGER" => "Y",
 		"DETAIL_PAGER_TITLE" => "Страница",
@@ -109,7 +111,7 @@ $APPLICATION->SetTitle("Сотрудники");
 		"AJAX_OPTION_ADDITIONAL" => "",
 		"USE_REVIEW" => "N",
 		"ADD_ELEMENT_CHAIN" => "Y",
-		"SHOW_DETAIL_LINK" => "Y",
+		"SHOW_DETAIL_LINK" => "N",
 		"IMAGE_POSITION" => "left",
 		"COMPONENT_TEMPLATE" => "staff",
 		"SET_LAST_MODIFIED" => "N",
@@ -166,25 +168,25 @@ $APPLICATION->SetTitle("Сотрудники");
 		"T_REVIEWS" => "",
 		"T_GOODS" => "",
 		"T_ARTICLES" => "",
-		"DETAIL_BLOCKS_ORDER" => "articles,goods,news,projects,reviews,services,partners",
+		"DETAIL_BLOCKS_ORDER" => "articles,goods,news,projects,reviews,services",
 		"T_NEWS" => "",
 		"T_PARTNERS" => "",
 		"FILTER_NAME" => "",
-		"FILTER_FIELD_CODE" => array(
+		"FILTER_FIELD_CODE" => [
 			0 => "",
 			1 => "",
-		),
-		"FILTER_PROPERTY_CODE" => array(
+		],
+		"FILTER_PROPERTY_CODE" => [
 			0 => "",
 			1 => "",
-		),
+		],
 		"T_STAFF" => "",
-		"SEF_URL_TEMPLATES" => array(
+		"SEF_URL_TEMPLATES" => [
 			"news" => "",
 			"section" => "",
 			"detail" => "#ELEMENT_CODE#/",
-		)
-	),
+		]
+	],
 	false
 );?>
 <?require($_SERVER["DOCUMENT_ROOT"]."/bitrix/footer.php");?>

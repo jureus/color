@@ -78,14 +78,16 @@ return [
 			'sitemapXmlParams' => [
 				'IBLOCK' => [                             /* Инфоблоки */
 					[
-						'IBLOCK_ID'      => 1,            /* ID инфоблока */
+						/* Товары */
+						'IBLOCK_ID'      => 14,            /* ID инфоблока */
 						'SECTION'        => 'Y',          /* Y/N - влючать ли разделы инфоблока */
 						'SECTION_FILTER' => [],           /* Фильтр для разделов */
 						'DETAIL'         => 'Y',          /* Y/N - влючать ли страницы элементов инфоблока */
 						'DETAIL_FILTER'  => [],           /* Фильтр для элементов инфоблока */
 					],
 					[
-						'IBLOCK_ID'      => 2,
+						/* Магазины */
+						'IBLOCK_ID'      => 11,
 						'SECTION'        => 'N',
 						'SECTION_FILTER' => [],
 						'DETAIL'         => 'Y',
@@ -94,13 +96,15 @@ return [
 				],
 				'MENU' => [                     /* Пути до меню из которых взять ссылки */
 					'/.top.menu.php',
-					'/.bottom.menu.php',
+					'/.bottom5.menu.php',
+					'/company/.left.menu.php',
+					'/legal-info/.left.menu.php',
 				],
 				'URLS' => [                     /* URLs добавить */
-					'https://myhost.ru',
+					'https://xn--80aeabdl2b2assa8b.xn--p1ai/',
 				],
 				'IGNORE' => [                   /* Игнорируемые URLs */
-					'https://myhost.ru/info/',
+					'https://xn--80aeabdl2b2assa8b.xn--p1ai/info/',
 				],
 				'MAX_URLS_IN_SITEMAP' => 5000  /* Максимальное кол-во ссылок в одном файле */
 			],

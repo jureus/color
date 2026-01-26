@@ -1,3 +1,6 @@
 <?
-$sSectionName = "Новости";
+$sSectionName = "Советы покупателям";
+$arDirProperties = Array(
+
+);
 ?>

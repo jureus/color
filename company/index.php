@@ -1,21 +1,30 @@
 <? require($_SERVER["DOCUMENT_ROOT"] . "/bitrix/header.php");
-$APPLICATION->SetTitle("О компании"); ?><p>
- <img src="<?=SITE_DIR?>images/company/company.jpg" alt="" class="img image-rounded-x">
-</p>
+$APPLICATION->SetPageProperty("description", "ГЛАВЦВЕТТОРГ — сеть цветочных магазинов в Новокузнецке. Узнайте больше о нашей компании, миссии и заботе о клиентах.");
+$APPLICATION->SetPageProperty("title", "О компании — ГЛАВЦВЕТТОРГ");
+$APPLICATION->SetTitle("О компании"); ?><blockquote>
+	<div class="row">
+		<div class="col-md-6">
  <br>
+ <img width="1070" alt="image.jpg" src="/upload/medialibrary/3b3/epdgs0293qhfkwmgjy8wsk3s7j7e0exd/image.jpg" height="357" title="image.jpg" align="middle"><br>
+		</div>
+	</div>
+</blockquote>
+<blockquote class="danger">
+	 Сеть магазинов ГЛАВЦВЕТТОРГ уже давно стала неотъемлемой частью цветочного рынка Новокузнецка, и&nbsp;мы&nbsp;продолжаем активно развиваться. Сегодня в&nbsp;городе Новокузнецке открыто три больших цветочных магазина, и&nbsp;это только начало! Мы&nbsp;стремимся сделать наши цветочные магазины максимально доступными. С&nbsp;удобным местоположением, чтобы свежие цветы всегда радовали Вас.
+</blockquote>
 <div class="tizers-list">
 	<div class="tizers-list__items-wrapper grid-list grid-list--items grid-list--items-4-from-1200 grid-list--items-3-from-992 grid-list--items-2-from-601 mobile-scrolled mobile-offset mobile-scrolled--items-2">
 		<div class="tizers-list__item-wrapper grid-list__item outer-rounded-x bordered shadow-hovered shadow-no-border-hovered">
 			<div class="tizers-list__item p p--24 color-theme-parent-all tizers-list__item--column" id="bx_1373509569_889">
 				<div class="tizers-list__item-image-wrapper mb mb--40">
- <img src="<?=SITE_DIR?>images/company/besplatnys-consylt.png" alt="Конфиденциальность" title="Бесплатная консультация">
+ <img alt="Бесплатная консультация" src="/upload/medialibrary/380/q8fump1lmch7doss22s6t7tygddd4v2u/Frame-419-_17_.png" title="Бесплатная консультация">
 				</div>
 				<div class="tizers-list__item-text-wrapper">
 					<div class="tizers-list__item-name switcher-title color_dark font_16">
-						 Бесплатная консультация
+						 Оптовые цены
 					</div>
 					<div class="tizers-list__item-descr font_14 mt mt--8">
-						 Получите бесплатную консультацию по выбору товара и его техническим характеристикам
+						 Наш формат мелкого опта позволяет устанавливать низкие цены, без потери качества.
 					</div>
 				</div>
 			</div>
@@ -23,14 +32,14 @@ $APPLICATION->SetTitle("О компании"); ?><p>
 		<div class="tizers-list__item-wrapper grid-list__item outer-rounded-x bordered shadow-hovered shadow-no-border-hovered">
 			<div class="tizers-list__item p p--24 color-theme-parent-all tizers-list__item--column" id="bx_1373509569_889">
 				<div class="tizers-list__item-image-wrapper mb mb--40">
- <img src="<?=SITE_DIR?>images/company/garantia.png" alt="Конфиденциальность" title="Гарантия возврата">
+ <img alt="Широкий ассортимент цветов" src="/upload/medialibrary/7d9/28sh8ozyyvitr61e77c2w8pub5g8442z/Frame-419-_18_.png" title="Широкий ассортимент цветов">
 				</div>
 				<div class="tizers-list__item-text-wrapper">
 					<div class="tizers-list__item-name switcher-title color_dark font_16">
-						 Гарантия возврата
+						 Огромный выбор цветов
 					</div>
 					<div class="tizers-list__item-descr font_14 mt mt--8">
-						 Если по какой-то причине вы не довольны покупкой, мы вернем вам деньги
+						 Создайте свой неповторимый букет для&nbsp;любого повода.
 					</div>
 				</div>
 			</div>
@@ -38,14 +47,14 @@ $APPLICATION->SetTitle("О компании"); ?><p>
 		<div class="tizers-list__item-wrapper grid-list__item outer-rounded-x bordered shadow-hovered shadow-no-border-hovered">
 			<div class="tizers-list__item p p--24 color-theme-parent-all tizers-list__item--column" id="bx_1373509569_889">
 				<div class="tizers-list__item-image-wrapper mb mb--40">
- <img src="<?=SITE_DIR?>images/company/assortimen.png" alt="Конфиденциальность" title="Широкий ассортимент">
+ <img alt="Профессиональные флористы" src="/upload/medialibrary/b38/hnhzcmdhkkpksqcljbp6pnvu2lzb0rmm/Frame-419-_22_.png" title="Профессиональные флористы">
 				</div>
 				<div class="tizers-list__item-text-wrapper">
 					<div class="tizers-list__item-name switcher-title color_dark font_16">
-						 Широкий ассортимент
+						 Профессиональные флористы
 					</div>
 					<div class="tizers-list__item-descr font_14 mt mt--8">
-						 Мы постоянно расширяем наш ассортимент товаров, чтобы предложить вам самые интересные варианты
+						 В вашем букете не будет случайных элементов, только продуманная эстетика.
 					</div>
 				</div>
 			</div>
@@ -53,34 +62,35 @@ $APPLICATION->SetTitle("О компании"); ?><p>
 		<div class="tizers-list__item-wrapper grid-list__item outer-rounded-x bordered shadow-hovered shadow-no-border-hovered">
 			<div class="tizers-list__item p p--24 color-theme-parent-all tizers-list__item--column" id="bx_1373509569_889">
 				<div class="tizers-list__item-image-wrapper mb mb--40">
- <img src="<?=SITE_DIR?>images/company/24-7.png" alt="Конфиденциальность" title="Поддержка 24/7">
+ <img alt="Стандарт качества" src="/upload/medialibrary/ecc/cnlgoj9sqqwvqen8ctupydi1ttlf8qae/Frame-419-_23_.png" title="Стандарт качества">
 				</div>
 				<div class="tizers-list__item-text-wrapper">
 					<div class="tizers-list__item-name switcher-title color_dark font_16">
-						 Поддержка 24/7
+						 Стандарт качества
 					</div>
 					<div class="tizers-list__item-descr font_14 mt mt--8">
-						 Ваше время для нас важно — гарантируем качественное обслуживание
+						 Технологии хранения, которые сохраняют свежесть каждого бутона.
 					</div>
 				</div>
 			</div>
 		</div>
 	</div>
 </div>
-<p class="mt mt--40">
-	 Аспро: Премьер — интернет-магазин, где вы сможете найти все необходимое для вашего комфорта и уюта. Мы предлагаем широкий ассортимент товаров для дома, офиса, отдыха и творчества.
-</p>
-<h2>Чем мы можем быть вам полезны</h2>
-<ul>
-	<li>Удобная и быстрая доставка. Мы понимаем, что ваше время ценно, поэтому предлагаем быструю доставку заказов к дому. Можете быть уверены, что покупка прибудет к вам вовремя.</li>
-	<li>Профессиональный сервис. Наши менеджеры всегда готовы помочь в выборе товара, ответить на вопросы и предложить решения, которые подходят именно вам. Мы ценим каждого клиента и стремимся создать удобный сервис.</li>
-	<li>Гибкие условия оплаты. Выберите способ оплаты, который вам подходит: наличными, банковской картой или электронным переводом.</li>
-	<li>Постоянные акции и скидки. Часто проводим акции и предлагаем специальные скидки для наших клиентов. Это помогает вам сэкономить деньги и получить больше удовольствия от покупок в нашем магазине.</li>
-</ul>
-<h3>Аспро: Премьер — надежный партнер в покупках</h3>
+ <br>
 <p>
-	 В нашем интернет-магазине делаем упор на качество и надежность. Эти принципы лежат в основе нашей работы при выборе поставщиков и производителей. Мы глубоко ценим доверие наших клиентов и стремимся сотрудничать с теми партнерами, чья репутация и опыт безупречны.
+	 Наши покупатели часто отмечают, что ГЛАВЦВЕТТОРГ приятно удивляет высоким качеством и&nbsp;впечатляющим разнообразием. Главное, что неизменно отмечают все, кто приходит к&nbsp;нам&nbsp;— это исключительная свежесть наших цветов и большой выбор цветов. Мы&nbsp;не&nbsp;идем на&nbsp;компромиссы, когда дело касается качества, и&nbsp;тщательно отбираем поставщиков, с&nbsp;которыми нас связывают годы плодотворного сотрудничества. Наши цветы не&nbsp;из&nbsp;дешевых плантаций, а&nbsp;результат заботливого выращивания.
 </p>
 <p>
-	 Каждый товар в нашем магазине тщательно отобран, чтобы соответствовать высоким стандартам качества. Гарантируем, что каждая покупка принесет вам удовлетворение и радость.
+	 В&nbsp;ГЛАВЦВЕТТОРГе мы&nbsp;уделяем особое внимание каждому цветку. Наши флористы&nbsp;— настоящие мастера своего дела, которые неукоснительно соблюдают все правила ухода. Цветы хранятся в&nbsp;оптимальных температурных условиях, чтобы сохранить их&nbsp;свежесть и&nbsp;красоту на&nbsp;максимально долгий срок. Чистота воды и&nbsp;правильная подрезка&nbsp;— это те&nbsp;детали, которые мы&nbsp;никогда не&nbsp;упускаем из&nbsp;виду. Любой цветок, который не&nbsp;соответствует нашим высоким стандартам, незамедлительно списывается и&nbsp;утилизируется. Благодаря такому подходу, вы&nbsp;всегда можете быть уверены, что приобретаете у&nbsp;нас только самое лучшее.
+</p>
+<p>
+ <img alt="image.jpg" src="/upload/medialibrary/935/ixclmqvzc9aepqq478047lnzlax0ozho/image.jpg" align="left" title="image.jpg" class="img-responsive rounded-4"><br>
+</p>
+<p>
+</p>
+<p>
+	 Но&nbsp;ГЛАВЦВЕТТОРГ&nbsp;— это не&nbsp;только свежие срезанные цветы. У&nbsp;нас вы&nbsp;найдете широкий выбор готовых букетов и&nbsp;изысканных композиций, очаровательные горшечные растения, стильные сухоцветы, милые игрушки и&nbsp;множество других приятных мелочей, которые помогут выразить ваши чувства.
+</p>
+<p>
+	 Наши флористы&nbsp;— настоящие художники, способные воплотить в&nbsp;жизнь самые смелые идеи. Авторская флористика позволяет создавать уникальные и&nbsp;неповторимые шедевры. Они с&nbsp;удовольствием помогут вам подобрать идеальное сочетание растений, цветов, фактур и&nbsp;форм, чтобы ваш букет или композиция стали воплощением вашей мечты. Мы&nbsp;уважаем вас, поэтому в&nbsp;ГЛАВЦВЕТТОРГе вы&nbsp;всегда найдете только самое лучшее! Мы&nbsp;искренне ценим каждого нашего клиента и&nbsp;всегда прислушиваемся к&nbsp;вашим пожеланиям.
 </p><? require($_SERVER["DOCUMENT_ROOT"] . "/bitrix/footer.php"); ?>

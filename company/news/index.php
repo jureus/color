@@ -1,13 +1,13 @@
 <?
 require($_SERVER["DOCUMENT_ROOT"]."/bitrix/header.php");
-$APPLICATION->SetPageProperty("description", "Новости компании Главцветторг: свежие акции, события и полезные статьи о цветах.");
-$APPLICATION->SetPageProperty("title", "Новости — Главцветторг");
+$APPLICATION->SetPageProperty("description", "Новости компании ГЛАВЦВЕТТОРГ: свежие акции, события и полезные статьи о цветах.");
+$APPLICATION->SetPageProperty("title", "Новости — ГЛАВЦВЕТТОРГ");
 $APPLICATION->SetPageProperty("BLOG_PAGE", "Y");
-$APPLICATION->SetTitle("Новости");
+$APPLICATION->SetTitle("Советы покупателям");
 ?><?$APPLICATION->IncludeComponent(
-	"bitrix:news",
-	"news",
-	Array(
+	"bitrix:news", 
+	"news", 
+	[
 		"ADD_ELEMENT_CHAIN" => "Y",
 		"ADD_SECTIONS_CHAIN" => "Y",
 		"AJAX_MODE" => "N",
@@ -30,7 +30,7 @@ $APPLICATION->SetTitle("Новости");
 		"DETAIL_BLOCKS_TAB_ORDER" => "desc,char,video,docs,reviews,dops",
 		"DETAIL_DISPLAY_BOTTOM_PAGER" => "Y",
 		"DETAIL_DISPLAY_TOP_PAGER" => "N",
-		"DETAIL_FIELD_CODE" => array(
+		"DETAIL_FIELD_CODE" => [
 			0 => "ID",
 			1 => "TAGS",
 			2 => "PREVIEW_TEXT",
@@ -38,21 +38,21 @@ $APPLICATION->SetTitle("Новости");
 			4 => "DETAIL_PICTURE",
 			5 => "DATE_ACTIVE_FROM",
 			6 => "",
-		),
+		],
 		"DETAIL_PAGER_SHOW_ALL" => "Y",
 		"DETAIL_PAGER_TEMPLATE" => "",
 		"DETAIL_PAGER_TITLE" => "Страница",
-		"DETAIL_PROPERTY_CODE" => array(
+		"DETAIL_PROPERTY_CODE" => [
 			0 => "PHOTOPOS",
 			1 => "VIDEO_IFRAME",
 			2 => "VIDEO",
-			3 => "LINK_GOODS_FILTER",
-			4 => "LINK_ARTICLES",
-			5 => "LINK_TIZERS",
-			6 => "LINK_GOODS",
-			7 => "LINK_SERVICES",
-			8 => "LINK_SALE",
-			9 => "LINK_FAQ",
+			3 => "LINK_SALE",
+			4 => "LINK_FAQ",
+			5 => "LINK_GOODS_FILTER",
+			6 => "LINK_ARTICLES",
+			7 => "LINK_TIZERS",
+			8 => "LINK_GOODS",
+			9 => "LINK_SERVICES",
 			10 => "LINK_VACANCY",
 			11 => "LINK_PARTNERS",
 			12 => "LINK_REVIEWS",
@@ -91,9 +91,9 @@ $APPLICATION->SetTitle("Новости");
 			45 => "WIDTH_PROHOD",
 			46 => "WIDTH_PROEZD",
 			47 => "",
-		),
+		],
 		"DETAIL_SET_CANONICAL_URL" => "N",
-		"DETAIL_USE_COMMENTS" => "Y",
+		"DETAIL_USE_COMMENTS" => "N",
 		"DISPLAY_BOTTOM_PAGER" => "Y",
 		"DISPLAY_DATE" => "Y",
 		"DISPLAY_NAME" => "Y",
@@ -108,20 +108,20 @@ $APPLICATION->SetTitle("Новости");
 		"INCLUDE_IBLOCK_INTO_CHAIN" => "N",
 		"INCLUDE_SUBSECTIONS" => "Y",
 		"LIST_ACTIVE_DATE_FORMAT" => "j F Y",
-		"LIST_FIELD_CODE" => array(
+		"LIST_FIELD_CODE" => [
 			0 => "ID",
 			1 => "NAME",
 			2 => "PREVIEW_TEXT",
 			3 => "PREVIEW_PICTURE",
 			4 => "DATE_ACTIVE_FROM",
 			5 => "",
-		),
-		"LIST_PROPERTY_CODE" => array(
+		],
+		"LIST_PROPERTY_CODE" => [
 			0 => "REDIRECT",
 			1 => "POSITION_BLOCK",
 			2 => "PERIOD",
 			3 => "",
-		),
+		],
 		"MESSAGE_404" => "",
 		"META_DESCRIPTION" => "-",
 		"META_KEYWORDS" => "-",
@@ -146,7 +146,7 @@ $APPLICATION->SetTitle("Новости");
 		"SHOW_404" => "N",
 		"SHOW_BIG_GALLERY" => "Y",
 		"SHOW_DETAIL_LINK" => "Y",
-		"SHOW_DOPS" => "Y",
+		"SHOW_DOPS" => "N",
 		"SORT_BY1" => "ACTIVE_FROM",
 		"SORT_BY2" => "SORT",
 		"SORT_ORDER1" => "DESC",
@@ -172,7 +172,7 @@ $APPLICATION->SetTitle("Новости");
 		"USE_RATING" => "N",
 		"USE_RSS" => "N",
 		"USE_SEARCH" => "N",
-		"USE_SHARE" => "Y",
+		"USE_SHARE" => "N",
 		"YANDEX" => "N",
 		"COMPONENT_TEMPLATE" => "news",
 		"T_DOPS" => "",
@@ -186,16 +186,16 @@ $APPLICATION->SetTitle("Новости");
 		"SHOW_CATEGORY" => "Y",
 		"DETAIL_USE_TAGS" => "Y",
 		"FILTER_NAME" => "arRegionLink",
-		"FILTER_FIELD_CODE" => array(
+		"FILTER_FIELD_CODE" => [
 			0 => "",
 			1 => "",
-		),
-		"FILTER_PROPERTY_CODE" => array(
+		],
+		"FILTER_PROPERTY_CODE" => [
 			0 => "",
 			1 => "",
-		),
+		],
 		"SKU_IBLOCK_ID" => "15",
-		"SKU_PROPERTY_CODE" => array(
+		"SKU_PROPERTY_CODE" => [
 			0 => "FORM_ORDER",
 			1 => "STATUS",
 			2 => "PRICE_CURRENCY",
@@ -208,15 +208,15 @@ $APPLICATION->SetTitle("Новости");
 			9 => "VYLET_STRELY",
 			10 => "MARK_STEEL",
 			11 => "WIDTH",
-		),
-		"SKU_TREE_PROPS" => array(
+		],
+		"SKU_TREE_PROPS" => [
 			0 => "COLOR",
 			1 => "DIAMETER",
 			2 => "DLINA",
 			3 => "VYLET_STRELY",
 			4 => "THICKNESS_STEEL",
 			5 => "WIDTH",
-		),
+		],
 		"SKU_SORT_FIELD" => "sort",
 		"SKU_SORT_ORDER" => "asc",
 		"SKU_SORT_FIELD2" => "name",
@@ -231,11 +231,11 @@ $APPLICATION->SetTitle("Новости");
 		"S_ASK_QUESTION" => "",
 		"S_ORDER_SERVISE" => "",
 		"FORM_ID_ORDER_SERVISE" => "",
-		"SEF_URL_TEMPLATES" => array(
+		"SEF_URL_TEMPLATES" => [
 			"news" => "",
 			"section" => "#SECTION_CODE_PATH#/",
 			"detail" => "#ELEMENT_CODE#/",
-		)
-	),
+		]
+	],
 	false
 );?><?require($_SERVER["DOCUMENT_ROOT"]."/bitrix/footer.php");?>
