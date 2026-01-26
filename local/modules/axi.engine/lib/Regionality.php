@@ -184,6 +184,10 @@ class Regionality
 
 		$arStore = Element::fetchItem($arFilter, $arSelect);
 
+		if (empty($arStore['NAME'])) {
+			return 'Все магазины';
+		}
+
 		return $arStore['NAME'];
 	}
 }
