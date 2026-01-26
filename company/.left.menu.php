@@ -2,49 +2,21 @@
 $aMenuLinks = Array(
 	Array(
 		"О компании", 
-		SITE_DIR."/company/index.php", 
+		"//company/index.php", 
 		Array(), 
 		Array(), 
 		"" 
 	),
 	Array(
-		"Сотрудники", 
-		SITE_DIR."/company/staff/", 
+		"Флористы", 
+		"/company/floristy/", 
 		Array(), 
 		Array(), 
 		"" 
 	),
 	Array(
-		"Новости", 
-		SITE_DIR."/company/news/", 
-		Array(), 
-		Array(), 
-		"" 
-	),
-	Array(
-		"Отзывы", 
-		SITE_DIR."/company/reviews/", 
-		Array(), 
-		Array(), 
-		"" 
-	),
-	Array(
-		"Карьера", 
-		SITE_DIR."/company/vacancy/", 
-		Array(), 
-		Array(), 
-		"" 
-	),
-	Array(
-		"Лицензии", 
-		SITE_DIR."/company/licenses/", 
-		Array(), 
-		Array(), 
-		"" 
-	),
-	Array(
-		"Документы", 
-		SITE_DIR."/company/docs/", 
+		"Реквизиты", 
+		"/company/requisites/", 
 		Array(), 
 		Array(), 
 		"" 

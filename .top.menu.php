@@ -1,67 +1,32 @@
 <?
 $aMenuLinks = Array(
 	Array(
-		"Акции", 
-		SITE_DIR."/sales/", 
-		Array(), 
-		Array("ICON"=>"icon_discount"), 
-		"" 
+		"Компания",
+		"/company/",
+		Array(),
+		Array(),
+		""
 	),
 	Array(
-		"Бренды", 
-		SITE_DIR."/brands/", 
-		Array(), 
-		Array(), 
-		"" 
+		"Доставка и оплата",
+		"/delivery/",
+		Array(),
+		Array(),
+		""
 	),
 	Array(
-		"Услуги", 
-		SITE_DIR."/services/", 
-		Array(), 
-		Array(), 
-		"" 
+		"Советы покупателям",
+		"/company/ukhod-za-srezannymi-tsvetami/",
+		Array(),
+		Array(),
+		""
 	),
 	Array(
-		"Компания", 
-		SITE_DIR."/company/", 
-		Array(), 
-		Array(), 
-		"" 
-	),
-	Array(
-		"Блог", 
-		SITE_DIR."/blog/", 
-		Array(), 
-		Array(), 
-		"" 
-	),
-	Array(
-		"Образы", 
-		SITE_DIR."/lookbooks/", 
-		Array(), 
-		Array(), 
-		"" 
-	),
-	Array(
-		"Информация", 
-		SITE_DIR."/info/", 
-		Array(), 
-		Array(), 
-		"" 
-	),
-	Array(
-		"Галерея", 
-		SITE_DIR."/gallery/", 
-		Array(), 
-		Array(), 
-		"" 
-	),
-	Array(
-		"Контакты", 
-		SITE_DIR."/contacts/", 
-		Array(), 
-		Array(), 
-		"" 
+		"Контакты",
+		"/contacts/",
+		Array(),
+		Array(),
+		""
 	)
 );
 ?>
