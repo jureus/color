@@ -8,6 +8,7 @@ use Bitrix\Main\EventResult;
 use Axi\Page;
 use Axi\Seo\Page404;
 use Axi\Http\Response;
+use Bitrix\Sale\Order;
 
 class Main
 {
@@ -54,6 +55,27 @@ class Main
 		// For ASPRO example
 		 Page::removeLogoLinkOnMainPage($content);
 		// Page::replaceformLicenceLink($content);
+	}
+
+	public static function OnBeforeEventAdd(&$event, &$lid, &$arFields, &$message_id)
+	{
+		$blockedEvents = [
+			'SALE_STATUS_CHANGED_F',
+			'SALE_ORDER_PAID',
+		];
+
+		if (in_array($event, $blockedEvents)) {
+			$orderId = $arFields['ORDER_ID'];
+			$obOrder = Order::load($orderId);
+
+			if (empty($obOrder)) {
+				return false;
+			}
+
+			if (Sale::isSelfPickupOrder($obOrder)) {
+				return false;
+			}
+		}
 	}
 
 	public static function onMainGeoIpHandlersBuildList(): EventResult

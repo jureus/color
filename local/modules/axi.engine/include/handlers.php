@@ -11,6 +11,7 @@ $arEventsMap = [
 		"OnPageStart",
 		"onMainGeoIpHandlersBuildList",
 		"OnBeforeProlog",
+		"OnBeforeEventAdd",
 		"OnEndBufferContent",
 		"OnEpilog",
 	],

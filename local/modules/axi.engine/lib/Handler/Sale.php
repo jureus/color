@@ -19,6 +19,9 @@ use Bitrix\Catalog\StoreProductTable;
 
 class Sale
 {
+	public const SELF_PICKUP_EVENT = 'ORDER_SELF_PICKUP';
+	public const PICKUP_TIME_PROP_CODE = 'DATE';
+
 	public static function isSelectedShopActive(): bool
 	{
 		$shopIdCookie = App::getCookie(Regionality::COOKIE_SELECTED_SHOP_ID);
@@ -461,6 +464,21 @@ class Sale
 			return;
 		}
 
+		$isSelfPickup = self::isSelfPickupOrder($oborder);
+		if (!empty($isSelfPickup)) {
+			$pickupStore = self::getSelfPickupStoreData($oborder);
+			if (!empty($pickupStore)) {
+				$arFields['PICKUP_STORE_ADDRESS'] = $pickupStore['ADDRESS'] ?? '';
+			}
+
+			$pickupTime = self::getOrderPropertyValueByCode($oborder, self::PICKUP_TIME_PROP_CODE);
+			if (!empty($pickupTime)) {
+				$arFields['ORDER_PICKUP_TIME'] = $pickupTime;
+			}
+
+			$eventName = self::SELF_PICKUP_EVENT;
+		}
+
 		$deliveryPrice = $oborder->getDeliveryPrice();
 		$currency      = $oborder->getCurrency();
 
@@ -469,6 +487,75 @@ class Sale
 		} else {
 			$arFields['ORDER_PRICE_DELIVERY'] = 'Бесплатно';
 		}
+	}
+
+	public static function isSelfPickupOrder(Order $order): bool
+	{
+		$obShipmentCollection = $order->getShipmentCollection();
+		foreach ($obShipmentCollection as $obShipment) {
+			if ($obShipment->isSystem()) {
+				continue;
+			}
+
+			$deliveryName = $obShipment->getField('DELIVERY_NAME');
+			if (mb_stripos($deliveryName, 'самовывоз') !== false) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	public static function getSelfPickupStoreData(Order $order): false|array
+	{
+		$obShipmentCollection = $order->getShipmentCollection();
+
+		foreach ($obShipmentCollection as $obShipment) {
+			if ($obShipment->isSystem()) {
+				continue;
+			}
+
+			$storeId = $obShipment->getStoreId();
+			if (empty($storeId)) {
+				continue;
+			}
+
+			$store = StoreTable::getRow([
+				'filter' => [
+					'ID' => $storeId
+				],
+				'select' => [
+					'ADDRESS',
+				],
+			]);
+
+			if (!empty($store)) {
+				return $store;
+			}
+		}
+
+		return false;
+	}
+
+	public static function getOrderPropertyValueByCode(Order $order, string $propertyCode): ?string
+	{
+		$obPropertyCollection = $order->getPropertyCollection();
+		$propertyValueItem    = $obPropertyCollection->getItemByOrderPropertyCode($propertyCode);
+		if (empty($propertyValueItem)) {
+			foreach ($obPropertyCollection as $propertyItem) {
+				$propCode = $propertyItem->getField('CODE');
+				if ($propCode == $propertyCode) {
+					$propertyValueItem = $propertyItem;
+					break;
+				}
+			}
+		}
+
+		if (empty($propertyValueItem)) {
+			return null;
+		}
+
+		return $propertyValueItem->getValue();
 	}
 }
 
