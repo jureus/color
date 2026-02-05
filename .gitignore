@@ -83,6 +83,9 @@ test.php
 /bitrix/templates/*
 !/bitrix/templates/.default
 !/bitrix/templates/aspro-premier
+!/bitrix/templates/aspro-premier/vendor
+/bitrix/templates/aspro-premier/vendor/*
+!/bitrix/templates/aspro-premier/vendor/php
 !/bitrix/templates/aspro-premier-mobile
 
 # local
