@@ -50,18 +50,136 @@ class Catalog
 		return str_replace(',', '.', $ratio);
 	}
 
+	public static function getMatrixPricesForRatio($obPrice): array
+	{
+		$arMatrixPrices = $obPrice->getMatrixPrices();
+		if (empty($arMatrixPrices['MATRIX']) || empty($arMatrixPrices['COLS']) || empty($arMatrixPrices['ROWS'])) {
+			return [];
+		}
+
+		$idQuantityRow     = array_key_first($arMatrixPrices['ROWS']);
+		$idBasePriceColumn = false;
+		$idOldPriceColumn  = false;
+
+		foreach ($arMatrixPrices['COLS'] as $idColumn => $arPriceTypeInfo) {
+			if (empty($arMatrixPrices['MATRIX'][$idColumn][$idQuantityRow])) {
+				continue;
+			}
+
+			if (!empty($arPriceTypeInfo['BASE']) && $arPriceTypeInfo['BASE'] === 'Y') {
+				$idBasePriceColumn = $idColumn;
+			} else {
+				$idOldPriceColumn = $idColumn;
+			}
+		}
+
+		if ($idBasePriceColumn === false) {
+			$idBasePriceColumn = array_key_first($arMatrixPrices['MATRIX']);
+		}
+
+		$arBasePriceRow = $arMatrixPrices['MATRIX'][$idBasePriceColumn][$idQuantityRow] ?? [];
+		$arOldPriceRow  = ($idOldPriceColumn !== false && !empty($arMatrixPrices['MATRIX'][$idOldPriceColumn][$idQuantityRow]))
+			? $arMatrixPrices['MATRIX'][$idOldPriceColumn][$idQuantityRow]
+			: [];
+
+		return [
+			'BASE'     => $arBasePriceRow,
+			'OLD'      => $arOldPriceRow,
+			'CURRENCY' => $arBasePriceRow['CURRENCY'] ?? 'RUB',
+		];
+	}
+
+	public static function getItemPricesRowForRatio($obPrice): array
+	{
+		$arItemPrices = $obPrice->getItemPrices();
+
+		if (empty($arItemPrices) || !is_array($arItemPrices)) {
+			return [];
+		}
+
+		$arFirstRow = reset($arItemPrices);
+
+		return is_array($arFirstRow) ? $arFirstRow : [];
+	}
+
 	public static function getPrintRatioPrice($obPrice, $arResult)
 	{
-		$currentPrice = $obPrice->getCurrentPrice();
+		$arMatrixData = self::getMatrixPricesForRatio($obPrice);
+		if (!empty($arMatrixData['BASE'])) {
+			$ratio = self::getProductRatio($arResult['PROPERTIES'][self::CATALOG_RATIO_PROPERTY]['VALUE']);
+			$price = ($arMatrixData['BASE']['DISCOUNT_PRICE'] ?? $arMatrixData['BASE']['PRICE'] ?? 0);
+			if ($price > 0) {
+				return CCurrencyLang::CurrencyFormat($price * $ratio, $arMatrixData['CURRENCY']);
+			}
+		}
 
-		if (empty($currentPrice)) {
+		$arPriceRow = self::getItemPricesRowForRatio($obPrice);
+		if (!empty($arPriceRow)) {
+			if (!empty($arPriceRow['PRINT_RATIO_PRICE'])) {
+				return $arPriceRow['PRINT_RATIO_PRICE'];
+			}
+			$ratio = self::getProductRatio($arResult['PROPERTIES'][self::CATALOG_RATIO_PROPERTY]['VALUE']);
+			$price = $arPriceRow['PRICE'] ?? ($arPriceRow['DISCOUNT_VALUE'] ?? 0);
+			if ($price > 0) {
+				return CCurrencyLang::CurrencyFormat($price * $ratio, $arPriceRow['CURRENCY'] ?? 'RUB');
+			}
+		}
+
+		$arCurrentPrice = $obPrice->getCurrentPrice();
+
+		if (empty($arCurrentPrice)) {
 			return false;
 		}
 
 		$ratio      = self::getProductRatio($arResult['PROPERTIES'][self::CATALOG_RATIO_PROPERTY]['VALUE']);
-		$ratioPrice = $currentPrice['DISCOUNT_VALUE'] * $ratio;
+		$ratioPrice = $arCurrentPrice['DISCOUNT_VALUE'] * $ratio;
 
-		return CCurrencyLang::CurrencyFormat($ratioPrice, $currentPrice['CURRENCY']);
+		return CCurrencyLang::CurrencyFormat($ratioPrice, $arCurrentPrice['CURRENCY']);
+	}
+
+	public static function getPrintRatioPriceOld($obPrice, $arResult)
+	{
+		$arMatrixData = self::getMatrixPricesForRatio($obPrice);
+		if (!empty($arMatrixData['OLD'])) {
+			$ratio = self::getProductRatio($arResult['PROPERTIES'][self::CATALOG_RATIO_PROPERTY]['VALUE']);
+			$price = ($arMatrixData['OLD']['PRICE'] ?? $arMatrixData['old']['DISCOUNT_PRICE'] ?? 0);
+			if ($price > 0) {
+				return CCurrencyLang::CurrencyFormat($price * $ratio, $arMatrixData['CURRENCY']);
+			}
+		}
+
+		$arPriceRow = self::getItemPricesRowForRatio($obPrice);
+		if (!empty($arPriceRow)) {
+			$basePrice = $arPriceRow['BASE_PRICE'] ?? 0;
+			$price     = $arPriceRow['PRICE'] ?? $arPriceRow['DISCOUNT_VALUE'] ?? 0;
+
+			if ($basePrice > $price) {
+				if (!empty($arPriceRow['PRINT_RATIO_BASE_PRICE'])) {
+					return $arPriceRow['PRINT_RATIO_BASE_PRICE'];
+				}
+				$ratio = self::getProductRatio($arResult['PROPERTIES'][self::CATALOG_RATIO_PROPERTY]['VALUE']);
+				return CCurrencyLang::CurrencyFormat($basePrice * $ratio, $arPriceRow['CURRENCY'] ?? 'RUB');
+			}
+			return false;
+		}
+
+		$arCurrentPrice = $obPrice->getCurrentPrice();
+
+		if (empty($arCurrentPrice) || !isset($arCurrentPrice['VALUE'], $arCurrentPrice['DISCOUNT_VALUE'])) {
+			return false;
+		}
+
+		$valueOld = (float)$arCurrentPrice['VALUE'];
+		$valueNew = (float)$arCurrentPrice['DISCOUNT_VALUE'];
+
+		if ($valueOld <= $valueNew) {
+			return false;
+		}
+
+		$ratio         = self::getProductRatio($arResult['PROPERTIES'][self::CATALOG_RATIO_PROPERTY]['VALUE']);
+		$ratioPriceOld = $valueOld * $ratio;
+
+		return CCurrencyLang::CurrencyFormat($ratioPriceOld, $arCurrentPrice['CURRENCY']);
 	}
 
 	public static function getStatus(

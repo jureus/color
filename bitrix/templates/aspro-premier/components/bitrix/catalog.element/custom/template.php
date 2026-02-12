@@ -1042,6 +1042,7 @@ if ($arParams['USE_GIFTS_DETAIL'] === 'Y') {
 										     ); ?>'>
 											<?php
 											$printRatioPrice = Catalog::getPrintRatioPrice($prices, $arResult);
+											$printRatioPriceOld = Catalog::getPrintRatioPriceOld($prices, $arResult);
 											?>
 
 											<?php if ($printRatioPrice): ?>
@@ -1051,6 +1052,11 @@ if ($arParams['USE_GIFTS_DETAIL'] === 'Y') {
 														<?= $printRatioPrice; ?>
 													</span>
 													</div>
+													<?php if ($printRatioPriceOld): ?>
+														<div class="price__old fw-500">
+															<del class="price__old-val font_<?= $arPriceConfig['PRICEOLD_FONT'] ?> secondary-color"><?= $printRatioPriceOld ?></del>
+														</div>
+													<?php endif; ?>
 												</div>
 											<?php else: ?>
 												<?php $prices->show(); ?>
@@ -1366,9 +1372,11 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 		}
 
 		var priceElement = null;
+		var oldPriceElement = null;
 		var toCartElement = null;
 		var qtyInputEl = null;
 		var baseStepPrice = NaN;
+		var baseStepPriceOld = NaN;
 		var updateTimer = null;
 		var animRaf = null;
 		var syncMaxAttempts = 10;
@@ -1394,6 +1402,7 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 		function setPriceElement(newElement) {
 			if (!newElement) {
 				priceElement = null;
+				oldPriceElement = null;
 				return false;
 			}
 			priceElement = newElement;
@@ -1413,8 +1422,21 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 				storeTemplate(template);
 				priceElement.setAttribute('data-price-template', template);
 			}
+
+			oldPriceElement = buyBlock.querySelector('.catalog-detail__price .price__old-val');
+			if (oldPriceElement) {
+				var templateOld = oldPriceElement.getAttribute('data-price-template');
+				if (!templateOld) {
+					var textOld = oldPriceElement.textContent.trim();
+					if (textOld && /[\d\s.,]+₽/.test(textOld)) {
+						oldPriceElement.setAttribute('data-price-template', textOld);
+					}
+				}
+			}
+
 			refreshControls();
 			baseStepPrice = NaN;
+			baseStepPriceOld = NaN;
 			captureBaseStepPriceOnce(true);
 			updatePrice();
 			return true;
@@ -1484,9 +1506,12 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 			return Math.round(steps * 100000) / 100000;
 		}
 
-		function formatFromTemplate(value) {
-			var template = priceElement.getAttribute('data-price-template');
-
+		function formatFromTemplate(value, el) {
+			var targetEl = el || priceElement;
+			var template = targetEl ? targetEl.getAttribute('data-price-template') : null;
+			if (!template) {
+				return (value || 0).toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+			}
 			var formatted = (value || 0)
 				.toLocaleString('ru-RU', {
 					minimumFractionDigits: 0,
@@ -1512,9 +1537,6 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 		}
 
 		function captureBaseStepPriceOnce(force) {
-			if (!force && isFinite(baseStepPrice) && baseStepPrice > 0) {
-				return;
-			}
 			if (!priceElement) {
 				return;
 			}
@@ -1527,10 +1549,20 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 			if (!currentTotal || !isFinite(currentTotal) || steps <= 0) {
 				return;
 			}
-			baseStepPrice = currentTotal / steps;
+			if (force || !isFinite(baseStepPrice) || baseStepPrice <= 0) {
+				baseStepPrice = currentTotal / steps;
+			}
+			if (oldPriceElement && steps > 0) {
+				var currentTotalOld = parseNumber(oldPriceElement.textContent);
+				if (currentTotalOld && isFinite(currentTotalOld)) {
+					if (force || !isFinite(baseStepPriceOld) || baseStepPriceOld <= 0) {
+						baseStepPriceOld = currentTotalOld / steps;
+					}
+				}
+			}
 		}
 
-		function animatePrice(from, to) {
+		function animatePrice(fromNew, toNew, fromOld, toOld, animateOld) {
 			if (animRaf) {
 				cancelAnimationFrame(animRaf);
 			}
@@ -1542,8 +1574,12 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 					startTs = ts;
 				}
 				var p = Math.min(1, (ts - startTs) / DURATION);
-				var val = from + (to - from) * p;
-				priceElement.textContent = formatFromTemplate(val);
+				var valNew = fromNew + (toNew - fromNew) * p;
+				priceElement.textContent = formatFromTemplate(valNew);
+				if (animateOld && oldPriceElement) {
+					var valOld = fromOld + (toOld - fromOld) * p;
+					oldPriceElement.textContent = formatFromTemplate(valOld, oldPriceElement);
+				}
 				if (p < 1) {
 					animRaf = requestAnimationFrame(frame);
 				}
@@ -1566,11 +1602,30 @@ TSolution\Template\Page::showCountdown($templateData['USE_COUNTDOWN']);
 			var newTotal = baseStepPrice * steps;
 			var oldTotal = parseNumber(priceElement.textContent);
 
-			if (!isNaN(oldTotal) && oldTotal !== newTotal) {
-				animatePrice(oldTotal, newTotal);
-				return;
+			var newTotalOld;
+			var oldTotalOld;
+			if (oldPriceElement && isFinite(baseStepPriceOld) && baseStepPriceOld > 0) {
+				newTotalOld = baseStepPriceOld * steps;
+				oldTotalOld = parseNumber(oldPriceElement.textContent);
 			}
-			priceElement.textContent = formatFromTemplate(newTotal);
+
+			var needAnimateNew = !isNaN(oldTotal) && oldTotal !== newTotal;
+			var needAnimateOld = oldPriceElement && typeof newTotalOld === 'number' && !isNaN(oldTotalOld) && oldTotalOld !== newTotalOld;
+
+			if (needAnimateNew || needAnimateOld) {
+				animatePrice(
+					needAnimateNew ? oldTotal : newTotal,
+					newTotal,
+					needAnimateOld ? oldTotalOld : newTotalOld,
+					newTotalOld,
+					needAnimateOld
+				);
+			} else {
+				priceElement.textContent = formatFromTemplate(newTotal);
+				if (oldPriceElement && typeof newTotalOld === 'number') {
+					oldPriceElement.textContent = formatFromTemplate(newTotalOld, oldPriceElement);
+				}
+			}
 		}
 
 		function trySyncFromBasket() {
