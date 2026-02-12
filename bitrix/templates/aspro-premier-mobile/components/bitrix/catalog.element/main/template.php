@@ -887,7 +887,7 @@ if ($arParams['USE_GIFTS_DETAIL'] === 'Y') {
                         <div class="grid-list__item catalog-detail__previewtext" itemprop="description">
                             <div class="fw-500 font_14 color_222"><?=$arParams['T_DESC']; ?></div>
 
-                            <div class="text-block font_13 no-margin-p mt mt--8 lineclamp-4 js-preview-description">
+	                        <div class="text-block font_13 no-margin-p mt mt--8">
                                 <?if ($bSKUPreviewDescription):?>
                                     <?=$arResult['SKU']['CURRENT']['PREVIEW_TEXT']; ?>
                                 <?else:?>
