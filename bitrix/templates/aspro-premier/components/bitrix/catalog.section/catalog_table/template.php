@@ -490,7 +490,7 @@ $bShowActionIcons = ($arParams['DISPLAY_COMPARE'] == 'Y' || $arParams['SHOW_FAVO
                                         $prices = (new TSolution\Product\Prices(
                                             $arCurrentOffer ?: $arItem,
                                             $arParams,
-                                            $arPriceConfig
+                                            array_merge($arPriceConfig, ['SHOW_MEASURE' => empty($arResult['HIDE_MEASURE'])])
                                         ))->show();
                                         ?>
                                     </div>

@@ -426,7 +426,7 @@ if(!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                                     $prices = (new TSolution\Product\Prices(
                                         $arCurrentOffer ?: $arItem,
                                         $arParams,
-                                        $arPriceConfig
+                                        array_merge($arPriceConfig, ['SHOW_MEASURE' => empty($arResult['HIDE_MEASURE'])])
                                     ))->show();
                                     ?>
                                 </div>

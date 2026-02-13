@@ -24,6 +24,7 @@ class Catalog
 	public const MC_STORE_ID_TOLYATTI = '6ba3c0c9-c1c3-11ed-0a80-0753000060e8';
 	public const MC_STORE_ID_KOSIGINA = 'bb15ed2d-579a-11ee-0a80-1135000bc315';
 	public const MC_STORE_ID_OBNORSKOGO = 'c85af7a9-c1c6-11ed-0a80-08fe000093bc';
+	public const CATALOG_BOUQUET_SECTION_IDS = [230, 283];
 
 	public static function getProductPrice($productID, $qty = 1)
 	{

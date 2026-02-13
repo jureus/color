@@ -1,5 +1,8 @@
 <?php
 
+use Axi\Iblock\Section;
+use Axi\Models\Catalog;
+
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     exit;
 }
@@ -165,4 +168,34 @@ if (!empty($arResult['ITEMS'])) {
     $arResult['ITEMS'] = $arNewItemsList;
 
     unset($arNewItemsList);
+}
+
+$idCurrentSection = 0;
+if (!empty($arParams['SECTION_ID'])) {
+	$idCurrentSection = $arParams['SECTION_ID'];
+} elseif (!empty($arResult['ITEMS'])) {
+	$arFirst          = reset($arResult['ITEMS']);
+	$idCurrentSection = !empty($arFirst['IBLOCK_SECTION_ID']) ? $arFirst['IBLOCK_SECTION_ID'] : 0;
+}
+
+$bIsCurrentSection        = !empty($idCurrentSection) && in_array($idCurrentSection, Catalog::CATALOG_BOUQUET_SECTION_IDS);
+$arResult['HIDE_MEASURE'] = $bIsCurrentSection;
+
+if (!$arResult['HIDE_MEASURE'] && !empty($idCurrentSection) && !empty($arParams['IBLOCK_ID'])) {
+	$idSection = $idCurrentSection;
+	while ($idSection > 0) {
+		$arSections = Section::fetchList(
+			['IBLOCK_ID' => $arParams['IBLOCK_ID'], 'ID' => $idSection],
+			['IBLOCK_SECTION_ID']
+		);
+		$arSection  = reset($arSections) ?: [];
+		if (empty($arSection)) {
+			break;
+		}
+		if (in_array($arSection['ID'], Catalog::CATALOG_BOUQUET_SECTION_IDS)) {
+			$arResult['HIDE_MEASURE'] = true;
+			break;
+		}
+		$idSection = !empty($arSection['IBLOCK_SECTION_ID']) ? $arSection['IBLOCK_SECTION_ID'] : 0;
+	}
 }

@@ -89,6 +89,7 @@ global $arTheme;
                                     array_merge($arParams, ['SHOW_POPUP_PRICE' => 'Y']),
                                     [
                                         'STICKY' => ($arParams['POPUP_PRICE_STICKY'] ?? 'N') === 'Y',
+                                        'SHOW_MEASURE' => empty($arResult['HIDE_MEASURE']),
                                     ]
                                 ))->show();
                                 ?>
