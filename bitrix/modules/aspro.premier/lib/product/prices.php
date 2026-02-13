@@ -79,6 +79,7 @@ class Prices
             'SHOW_SCHEMA' => true,
             'SHOW_TABLE' => true,
             'SHOW_POPUP_DETAIL_BUTTON' => true,
+            'SHOW_MEASURE' => true,
             'PRICES' => [], // for custom prices
             'POPOVER_POSITION' => 'bottom',
         ];
@@ -868,7 +869,7 @@ class Prices
                             <?if ($bCatalogPrices):?>
                                 <?=Price::formatWithSchemaByTypes([
                                     'PRICE' => $row,
-                                    'CATALOG_MEASURE' => $row['CATALOG_MEASURE'],
+                                    'CATALOG_MEASURE' => ($this->options['SHOW_MEASURE'] ?? true) ? $row['CATALOG_MEASURE'] : '',
                                     'SHOW_SCHEMA' => $this->isShowSchema(),
                                 ]);?>
                             <?else:?>
