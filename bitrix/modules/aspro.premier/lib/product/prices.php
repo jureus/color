@@ -3,6 +3,7 @@
 namespace Aspro\Premier\Product;
 
 use Bitrix\Main\Loader;
+use Axi\Models\Catalog;
 use Bitrix\Main\Localization\Loc;
 use CPremier as Solution;
 
@@ -818,6 +819,12 @@ class Prices
     public function showRow(?array $row, $bWithPopup = false)
     {
         if ($row && is_array($row)) {
+	        if (empty($row['TITLE']) && !empty($row['PRICE_TYPE_ID'])) {
+		        $row['TITLE'] = $this->item['CATALOG_GROUP_NAME_' . $row['PRICE_TYPE_ID']] ?? '';
+		        if (empty($row['TITLE'])) {
+			        $row['TITLE'] = Catalog::getPriceTypeName($row['PRICE_TYPE_ID']);
+		        }
+	        }
             $bWithTitle = isset($row['TITLE']) && strlen($row['TITLE']);
             $bWithRange = isset($row['RANGE_TITLE']) && strlen($row['RANGE_TITLE']);
             $bDel = isset($row['IS_DISCOUNT']) && $row['IS_DISCOUNT'];
@@ -1120,6 +1127,13 @@ class Prices
                             'MEASURE' => $measure,
                         ];
 
+	                    $priceTitle = $this->item['CATALOG_GROUP_NAME_' . $price['PRICE_TYPE_ID']] ?? '';
+	                    if (empty($priceTitle)) {
+		                    $priceTitle = Catalog::getPriceTypeName($price['PRICE_TYPE_ID']);
+	                    }
+	                    if (!empty($priceTitle)) {
+		                    $row['TITLE'] = $priceTitle;
+	                    }
                         if ($bWithRange) {
                             $row['RANGE_TITLE'] = $rangeTitle;
                         }

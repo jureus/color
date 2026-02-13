@@ -4,7 +4,9 @@ namespace Axi\Models;
 
 use CCurrencyLang;
 use CCatalogProduct;
+use Bitrix\Main\Loader;
 use CPremier as Solution;
+use Bitrix\Catalog\GroupTable;
 use Bitrix\Catalog\ProductTable;
 use Bitrix\Main\Config\Option;
 use Aspro\Premier\Product\Common;
@@ -181,6 +183,32 @@ class Catalog
 		$ratioPriceOld = $valueOld * $ratio;
 
 		return CCurrencyLang::CurrencyFormat($ratioPriceOld, $arCurrentPrice['CURRENCY']);
+	}
+
+	public static function getPriceTypeName($priceTypeId): string
+	{
+		if (empty($priceTypeId)) {
+			return '';
+		}
+
+		static $cache = [];
+		$key = $priceTypeId;
+		if (!array_key_exists($key, $cache)) {
+			$price = GroupTable::getList([
+				'select' => [
+					'ID',
+					'NAME_LANG' => 'CURRENT_LANG.NAME'
+				],
+				'filter' => [
+					'ID' => $priceTypeId
+				],
+				'limit'  => 1,
+			])->fetch();
+
+			$cache[$key] = $price && !empty($price['NAME_LANG']) ? (string)$price['NAME_LANG'] : '';
+		}
+
+		return $cache[$key];
 	}
 
 	public static function getStatus(
