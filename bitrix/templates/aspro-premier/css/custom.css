@@ -36,7 +36,7 @@ form[name='catalog-delivery'] .catalog-delivery-fields {
     display: none;
 }
 
-.catalog_block_template  .section-gallery-wrapper__item {
+.catalog_block_template .section-gallery-wrapper__item {
     will-change: contents;
 }
 
@@ -104,4 +104,23 @@ form[name='catalog-delivery'] .catalog-delivery-fields {
     display: flex;
     align-items: center;
     gap: 16px;
+}
+
+.catalog-items .prices__table.flexbox.flexbox--direction-column,
+.catalog-detail .prices__table.flexbox.flexbox--direction-column {
+    flex-direction: row;
+}
+
+.catalog-items .prices__table.flexbox.flexbox--direction-column {
+    justify-content: space-between;
+}
+
+.catalog-detail .prices__table.flexbox.flexbox--direction-column {
+    row-gap: 12px;
+}
+
+.catalog-items .prices__table.flexbox.flexbox--direction-column span.price__new-val,
+.catalog-detail .prices__table.flexbox.flexbox--direction-column span.price__new-val {
+    font-size: clamp(1rem, 2vw, 1rem + 2px);
+    line-height: calc(1em + 8px);
 }
