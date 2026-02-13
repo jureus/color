@@ -614,7 +614,8 @@ if ($arParams['USE_GIFTS_DETAIL'] === 'Y') {
 									[
 										'PRICE_FONT'    => 16,
 										'PRICEOLD_FONT' => 14,
-										'SHOW_SCHEMA'   => false
+										'SHOW_SCHEMA'   => false,
+										'SHOW_MEASURE'  => empty($arResult['HIDE_MEASURE']),
 									]
 								);
 								?>
@@ -720,7 +721,8 @@ if ($arParams['USE_GIFTS_DETAIL'] === 'Y') {
 							[
 								'PRICE_FONT'    => 24,
 								'PRICEOLD_FONT' => 15,
-								'SHOW_SCHEMA'   => false
+								'SHOW_SCHEMA'   => false,
+								'SHOW_MEASURE'  => empty($arResult['HIDE_MEASURE']),
 							]
 						);
 						?>

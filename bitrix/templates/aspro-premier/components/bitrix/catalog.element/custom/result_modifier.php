@@ -1,6 +1,7 @@
 <?php
 
 use Axi\App;
+use Axi\Models\Catalog;
 use Axi\Regionality;
 use Bitrix\Catalog\StoreProductTable;
 
@@ -28,6 +29,25 @@ if (
 	}
 
 	$arResult['CATEGORY_PATH'] = implode('/', $arCategoryPath);
+}
+
+$bIsCurrentSection        = !empty($arResult['IBLOCK_SECTION_ID']) && in_array(
+		$arResult['IBLOCK_SECTION_ID'],
+		Catalog::CATALOG_BOUQUET_SECTION_IDS
+	);
+$bIsSectionFromPath       = !empty($arResult['SECTION']['ID']) && in_array(
+		$arResult['SECTION']['ID'],
+		Catalog::CATALOG_BOUQUET_SECTION_IDS
+	);
+$arResult['HIDE_MEASURE'] = $bIsCurrentSection || $bIsSectionFromPath;
+
+if (!$arResult['HIDE_MEASURE'] && !empty($arResult['SECTION']['PATH'])) {
+	foreach ($arResult['SECTION']['PATH'] as $arSection) {
+		if (!empty($arSection['ID']) && in_array($arSection['ID'], Catalog::CATALOG_BOUQUET_SECTION_IDS)) {
+			$arResult['HIDE_MEASURE'] = true;
+			break;
+		}
+	}
 }
 
 if (
