@@ -124,3 +124,18 @@ form[name='catalog-delivery'] .catalog-delivery-fields {
     font-size: clamp(1rem, 2vw, 1rem + 2px);
     line-height: calc(1em + 8px);
 }
+
+.sticker__item--stock {
+    --sticker_color: var(--theme-base-color);
+    color: #FFFFFF;
+}
+
+.sticker__item--wedding {
+    --sticker_color: #FFC0CB;
+    color: #FFFFFF;
+}
+
+.sticker__item--parting {
+    --sticker_color: #000000;
+    color: #FFFFFF;
+}
