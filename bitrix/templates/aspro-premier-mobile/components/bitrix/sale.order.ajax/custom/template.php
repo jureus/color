@@ -2,6 +2,17 @@
 	die();
 }
 
+// Вычисляем текущее время строго в часовом поясе Новокузнецка (UTC+7)
+$novokuznetskTime = new \DateTime('now', new \DateTimeZone('Asia/Novokuznetsk'));
+// Форматируем в строку, которая безошибочно парсится конструктором JS Date во всех браузерах
+$novokuznetskTimeStr = $novokuznetskTime->format('Y/m/d H:i:s');
+?>
+	<script>
+		// Глобальная переменная с текущим реальным временем магазина
+		window.GlavcvetShopTime = "<?=$novokuznetskTimeStr?>";
+	</script>
+
+<?php
 use Bitrix\Main,
 	Bitrix\Main\Localization\Loc;
 

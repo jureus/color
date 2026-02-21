@@ -8156,7 +8156,7 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 					return;
 				}
 
-				const now = new Date();
+				const now = window.GlavcvetShopTime ? new Date(window.GlavcvetShopTime) : new Date();
 				const minToday = new Date(now.getTime() + 1.5 * 60 * 60 * 1000); // +1.5 часа от текущего момента
 
 				// Ограничение рабочих часов 10–21
@@ -8167,7 +8167,7 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 					if (h < workStart || h >= workEnd) hoursDisabled.push(h);
 				}
 
-				const format = isDateTime ? "dd.mm.yyyy hh:ii" : "dd.mm.yyyy";
+				const format = isDateTime ? "dd.mm.yyyy hh:00" : "dd.mm.yyyy";
 				const options = {
 					weekStart: 1,
 					todayBtn: true,
@@ -8178,7 +8178,7 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 					format: format,
 					language: "ru",
 					keyboardNavigation: false,
-					minView: isDateTime ? 0 : 2,
+					minView: isDateTime ? 1 : 2,
 					startDate: minToday,
 					hoursDisabled: hoursDisabled
 				};
