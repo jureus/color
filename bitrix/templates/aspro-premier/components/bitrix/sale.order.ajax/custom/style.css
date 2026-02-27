@@ -2902,3 +2902,9 @@ label[data-bx-user-consent] input {
         position: static;
     }
 }
+
+
+
+#bx-soa-delivery .bx-soa-pp-company-inner { cursor: pointer; }
+#bx-soa-delivery .bx-soa-pp-company-inner .hint,
+#bx-soa-delivery .bx-soa-pp-company-inner .hint * { cursor: default; }
