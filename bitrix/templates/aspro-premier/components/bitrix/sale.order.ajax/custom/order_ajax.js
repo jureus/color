@@ -8093,11 +8093,10 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				return;
 			}
 
-			const isDateTime = true;
 			let addon = parentNode.querySelector(".input-group-addon");
 
 			BX.addClass(parentNode, "input-group");
-			BX.addClass(parentNode, isDateTime ? "datetime" : "date");
+			BX.addClass(parentNode, "datetime");
 
 			if (!addon) {
 				addon = BX.create("DIV", {
@@ -8113,22 +8112,22 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 			}
 
 			inputText.setAttribute("readonly", "readonly");
-			BX.addClass(inputText, "form-control bx-soa-customer-input bx-ios-fix");
-			BX.addClass(inputText, isDateTime ? "datetime" : "date");
+			BX.addClass(inputText, "form-control bx-soa-customer-input bx-ios-fix datetime");
 
 			// -------------------------
 			// helpers
 			// -------------------------
 			const getNow = () => (window.GlavcvetShopTime ? new Date(window.GlavcvetShopTime) : new Date());
-
 			const pad2 = (n) => String(n).padStart(2, "0");
 
-			const formatValue = (dt) =>
-				`${pad2(dt.getDate())}.${pad2(dt.getMonth() + 1)}.${dt.getFullYear()} ${pad2(dt.getHours())}:${pad2(dt.getMinutes())}`;
+			const formatDate = (dt) =>
+				`${pad2(dt.getDate())}.${pad2(dt.getMonth() + 1)}.${dt.getFullYear()}`;
 
-			const parseValue = (v) => {
+			const formatDateTime = (dt) =>
+				`${formatDate(dt)} ${pad2(dt.getHours())}:${pad2(dt.getMinutes())}`;
+
+			const parseDateOnly = (v) => {
 				if (!v) return null;
-
 				const parts = String(v).trim().split(" ");
 				const d = (parts[0] || "").split(".");
 				if (d.length !== 3) return null;
@@ -8137,18 +8136,9 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				const mm = parseInt(d[1], 10);
 				const yyyy = parseInt(d[2], 10);
 
-				let hh = 0;
-				let ii = 0;
-				if (parts[1]) {
-					const t = parts[1].split(":");
-					hh = parseInt(t[0] || "0", 10);
-					ii = parseInt(t[1] || "0", 10);
-					if (Number.isNaN(hh)) hh = 0;
-					if (Number.isNaN(ii)) ii = 0;
-				}
+				if (Number.isNaN(dd) || Number.isNaN(mm) || Number.isNaN(yyyy)) return null;
 
-				const dt = new Date(yyyy, mm - 1, dd, hh, ii, 0, 0);
-				// защита от "31.02"
+				const dt = new Date(yyyy, mm - 1, dd, 0, 0, 0, 0);
 				if (
 					dt.getFullYear() !== yyyy ||
 					dt.getMonth() !== (mm - 1) ||
@@ -8159,21 +8149,13 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				return dt;
 			};
 
-			const roundUpToHalfHour = (dt) => {
-				const m = dt.getMinutes();
-				if (m === 0 || m === 30) return dt;
-				if (m < 30) dt.setMinutes(30, 0, 0);
-				else dt.setHours(dt.getHours() + 1, 0, 0, 0);
-				return dt;
-			};
-
 			const buildLimits = () => {
 				const now = getNow();
 
 				// минимум: сегодня + 1.5 часа
 				const minToday = new Date(now.getTime() + 1.5 * 60 * 60 * 1000);
 
-				// максимум: +7 дней (включительно)
+				// максимум: +7 дней включительно
 				const maxDate = new Date(now);
 				maxDate.setDate(maxDate.getDate() + 7);
 				maxDate.setHours(23, 59, 59, 999);
@@ -8181,58 +8163,56 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				return { now, minToday, maxDate };
 			};
 
-			const clampToWindowOrNull = (dt) => {
-				const { now, minToday, maxDate } = buildLimits();
+			const sameDay = (a, b) =>
+				a.getFullYear() === b.getFullYear() &&
+				a.getMonth() === b.getMonth() &&
+				a.getDate() === b.getDate();
 
-				if (dt < minToday) return null;
-				if (dt > maxDate) return null;
+			// Слоты: 08:30, 09:30, ... , 20:30
+			const buildSlots = () => {
+				const slots = [];
+				for (let h = 8; h <= 20; h++) {
+					slots.push({ h: h, m: 30, label: `${h}:30` });
+				}
+				return slots;
+			};
 
-				// окно времени на любой день: 08:30–20:30
-				const start = new Date(dt);
-				start.setHours(8, 30, 0, 0);
+			// Минимально допустимое время для выбранной даты:
+			// - если не сегодня: 08:30
+			// - если сегодня: max(08:30, now+1.5h) округляем вверх до ближайшего HH:30
+			const getMinAllowedForDate = (selectedDate) => {
+				const { now, minToday } = buildLimits();
 
-				const end = new Date(dt);
-				end.setHours(20, 30, 0, 0);
+				const dayStart = new Date(selectedDate);
+				dayStart.setHours(8, 30, 0, 0);
 
-				// если "сегодня" — минимум это max(08:30, now+1.5h) с округлением вверх до 30 минут
-				const isSameDay =
-					dt.getFullYear() === now.getFullYear() &&
-					dt.getMonth() === now.getMonth() &&
-					dt.getDate() === now.getDate();
+				const dayEnd = new Date(selectedDate);
+				dayEnd.setHours(20, 30, 0, 0);
 
-				let minAllowed = start;
-				if (isSameDay) {
-					const minTodayLocal = new Date(now.getTime() + 1.5 * 60 * 60 * 1000);
-					minAllowed = minTodayLocal > start ? minTodayLocal : start;
-					minAllowed = roundUpToHalfHour(minAllowed);
+				if (!sameDay(selectedDate, now)) {
+					return dayStart;
 				}
 
-				// приводим к шагу 30 минут (вверх)
-				dt = roundUpToHalfHour(new Date(dt));
+				let min = minToday > dayStart ? new Date(minToday) : new Date(dayStart);
 
-				// зажимаем снизу
-				if (dt < minAllowed) dt = new Date(minAllowed);
+				// если уже позднее 20:30 — нет слотов
+				if (min > dayEnd) return null;
 
-				// верхняя граница
-				if (dt > end) return null;
+				const m = min.getMinutes();
+				const h = min.getHours();
 
-				// финальные защиты по минутам/границам
-				if (!(dt.getMinutes() === 0 || dt.getMinutes() === 30)) {
-					dt = roundUpToHalfHour(dt);
-					if (dt > end) return null;
+				if (m <= 30) {
+					min.setMinutes(30, 0, 0);
+				} else {
+					min.setHours(h + 1, 30, 0, 0);
 				}
 
-				if (dt.getHours() < 8) return null;
-				if (dt.getHours() === 8 && dt.getMinutes() < 30) {
-					dt.setMinutes(30, 0, 0);
-				}
-				if (dt.getHours() > 20) return null;
-				if (dt.getHours() === 20 && dt.getMinutes() > 30) return null;
-
-				return dt;
+				if (min > dayEnd) return null;
+				return min;
 			};
 
 			const get$ = () => (window.jQuery || window.$);
+
 			const get$Input = () => {
 				const $ = get$();
 				if (!$) return null;
@@ -8250,8 +8230,7 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 			};
 
 			let gcvReinitLock = false;
-
-			const tryReinitDateTimePicker = () => {
+			const tryReinitPicker = () => {
 				if (gcvReinitLock) return;
 				gcvReinitLock = true;
 
@@ -8263,15 +8242,11 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 						const $input = get$Input();
 						if (!$input) return;
 
-						// снести инстанс (разные сборки поддерживают по-разному)
 						try { $input.datetimepicker("hide"); } catch (e) {}
 						try { $input.datetimepicker("remove"); } catch (e) {}
 						try { $input.datetimepicker("destroy"); } catch (e) {}
-
-						// чтобы init не сделал ранний return
 						try { $input.removeData("datetimepicker"); } catch (e) {}
 
-						// заново инициализируем
 						initDateTimePicker();
 					} finally {
 						setTimeout(() => { gcvReinitLock = false; }, 300);
@@ -8279,38 +8254,8 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				}, 0);
 			};
 
-			const validateAndFixValue = () => {
-				const v = inputText.value;
-				if (!v) return;
-
-				const dt = parseValue(v);
-				if (!dt) return;
-
-				const { maxDate } = buildLimits();
-
-				// 1) максимум +7 дней
-				if (dt > maxDate) {
-					inputText.value = "";
-					hidePickerSafe();
-					tryReinitDateTimePicker();
-					return;
-				}
-
-				// 2) окно/шаг времени
-				const clamped = clampToWindowOrNull(dt);
-				if (!clamped) {
-					inputText.value = "";
-					hidePickerSafe();
-					tryReinitDateTimePicker();
-					return;
-				}
-
-				// 3) нормализация значения в поле
-				inputText.value = formatValue(clamped);
-			};
-
 			// -------------------------
-			// fallback календарь BX
+			// fallback BX.calendar
 			// -------------------------
 			const fallbackCalendar = () => {
 				if (addon.dataset.calendarBound) return;
@@ -8321,26 +8266,169 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 						node: addon,
 						field: inputText.name,
 						form: "",
-						bTime: isDateTime,
+						bTime: true,
 						bHideTime: false,
 					});
-
-					// после выбора — нормализуем (без alert)
-					setTimeout(validateAndFixValue, 0);
 				};
 
 				BX.bind(addon, "click", openCalendar);
 				BX.bind(inputText, "click", openCalendar);
-				BX.bind(inputText, "change", validateAndFixValue);
 			};
 
 			// -------------------------
-			// datetimepicker
+			// slots UI in picker
+			// -------------------------
+			const ensureTimePanel = (pickerEl) => {
+				if (!pickerEl) return null;
+
+				const days = pickerEl.querySelector(".datetimepicker-days");
+				if (!days) return null;
+
+				let panel = days.querySelector(".gcv-timepanel");
+				if (panel) return panel;
+
+				panel = document.createElement("div");
+				panel.className = "gcv-timepanel";
+				panel.style.padding = "10px 12px 12px";
+				panel.style.marginTop = "8px";
+				panel.style.borderTop = "1px solid rgba(0,0,0,0.08)";
+
+				const hint = document.createElement("div");
+				hint.className = "gcv-timepanel-hint";
+				hint.textContent = "По новокузнецкому времени (GMT+4)";
+				hint.style.fontSize = "12px";
+				hint.style.opacity = "0.75";
+				hint.style.marginBottom = "8px";
+
+				const grid = document.createElement("div");
+				grid.className = "gcv-timepanel-grid";
+				grid.style.display = "grid";
+				grid.style.gridTemplateColumns = "repeat(4, minmax(0, 1fr))";
+				grid.style.gap = "6px";
+
+				panel.appendChild(hint);
+				panel.appendChild(grid);
+
+				days.appendChild(panel);
+				return panel;
+			};
+
+			const getSelectedDateFromPicker = ($input) => {
+				try {
+					const inst = $input && $input.data("datetimepicker");
+					if (!inst) return null;
+
+					if (inst.date && inst.date instanceof Date) {
+						const d = new Date(inst.date);
+						d.setHours(0, 0, 0, 0);
+						return d;
+					}
+					if (typeof inst.getDate === "function") {
+						const d0 = inst.getDate();
+						if (d0 instanceof Date) {
+							const d = new Date(d0);
+							d.setHours(0, 0, 0, 0);
+							return d;
+						}
+					}
+				} catch (e) {}
+
+				// fallback: из value (если там дата)
+				const d = parseDateOnly(inputText.value);
+				if (d) return d;
+
+				return null;
+			};
+
+			const renderSlots = (pickerEl, selectedDate) => {
+				const panel = ensureTimePanel(pickerEl);
+				if (!panel) return;
+
+				const grid = panel.querySelector(".gcv-timepanel-grid");
+				if (!grid) return;
+
+				grid.innerHTML = "";
+
+				const { maxDate } = buildLimits();
+
+				// выбранная дата не должна быть позже +7 дней
+				if (selectedDate && selectedDate > maxDate) {
+					inputText.value = "";
+					hidePickerSafe();
+					tryReinitPicker();
+					return;
+				}
+
+				if (!selectedDate) {
+					return;
+				}
+
+				const minAllowed = getMinAllowedForDate(selectedDate);
+				const dayEnd = new Date(selectedDate);
+				dayEnd.setHours(20, 30, 0, 0);
+
+				// если слотов нет (сегодня уже поздно)
+				if (minAllowed === null) {
+					return;
+				}
+
+				const slots = buildSlots();
+
+				slots.forEach((s) => {
+					const slotDt = new Date(selectedDate);
+					slotDt.setHours(s.h, s.m, 0, 0);
+
+					// показываем только в [minAllowed; 20:30]
+					if (slotDt < minAllowed) return;
+					if (slotDt > dayEnd) return;
+
+					const btn = document.createElement("button");
+					btn.type = "button";
+					btn.className = "gcv-time-slot";
+					btn.textContent = s.label;
+
+					btn.style.padding = "8px 6px";
+					btn.style.borderRadius = "6px";
+					btn.style.border = "1px solid rgba(0,0,0,0.12)";
+					btn.style.background = "#fff";
+					btn.style.cursor = "pointer";
+					btn.style.fontSize = "13px";
+					btn.style.lineHeight = "1";
+
+					btn.addEventListener("click", (e) => {
+						e.preventDefault();
+						e.stopPropagation();
+
+						const { maxDate } = buildLimits();
+						if (slotDt > maxDate) {
+							inputText.value = "";
+							hidePickerSafe();
+							tryReinitPicker();
+							return;
+						}
+
+						const minAllowed2 = getMinAllowedForDate(selectedDate);
+						if (minAllowed2 === null || slotDt < minAllowed2) {
+							inputText.value = "";
+							hidePickerSafe();
+							tryReinitPicker();
+							return;
+						}
+
+						inputText.value = formatDateTime(slotDt);
+						hidePickerSafe();
+					});
+
+					grid.appendChild(btn);
+				});
+			};
+
+			// -------------------------
+			// init datetimepicker (DATE ONLY) + slots
 			// -------------------------
 			const initDateTimePicker = () => {
 				const $ = get$();
 				if (!$ || typeof $.fn.datetimepicker !== "function") {
-					// fallback
 					fallbackCalendar();
 					return;
 				}
@@ -8359,74 +8447,96 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 
 				const { minToday, maxDate } = buildLimits();
 
-				// ограничение часов: 08–20 (21+ отключаем), + отдельно минутами вырубим всё кроме 00/30
-				const workStartHour = 8;
-				const workEndHourExclusive = 21;
-				const hoursDisabled = [];
-				for (let h = 0; h < 24; h++) {
-					if (h < workStartHour || h >= workEndHourExclusive) hoursDisabled.push(h);
-				}
+				const startDate = new Date(minToday);
+				startDate.setHours(0, 0, 0, 0);
 
-				const format = isDateTime ? "dd.mm.yyyy hh:ii" : "dd.mm.yyyy";
+				// сохраняем значение ДО клика по дате (чтобы не давать плагину писать дату в инпут)
+				let gcvPrevValue = inputText.value || "";
 
 				const options = {
 					weekStart: 1,
 					todayBtn: true,
-					autoclose: true,
+
+					// КРИТИЧНО: не закрывать по выбору даты — слот выберут в этом же окне
+					autoclose: false,
+
 					todayHighlight: true,
 					startView: 2,
 					forceParse: 0,
-					format: format,
+
+					// date-only
+					format: "dd.mm.yyyy",
+					minView: 2,
+
 					language: "ru",
 					keyboardNavigation: false,
 
-					// важно: минутный выбор нужен, иначе 08:30 не сделать
-					minView: isDateTime ? 0 : 2,
-
-					startDate: minToday,
+					startDate: startDate,
 					endDate: maxDate,
-
-					hoursDisabled: hoursDisabled,
-
-					// шаг 30 минут (если поддерживается)
-					minuteStep: 30,
-
-					// если поддерживается — гасим лишние минуты, чтобы не было 5-минутных "уточнений"
-					disabledMinutes: [5, 10, 15, 20, 25, 35, 40, 45, 50, 55],
 				};
 
-				$input.datetimepicker(options).on("show", (ev) => {
-					const dataPicker = $(ev.currentTarget).data("datetimepicker");
-					if (dataPicker?.picker) {
-						dataPicker.picker
-							.removeClass("datetimepicker-dropdown-bottom-right datetimepicker-dropdown-top-right")
-							.addClass("datetimepicker-dropdown-bottom-right");
-					}
-				});
+				$input
+					.on("show", () => {
+						// фиксируем старое значение (чтобы не оставлять "голую дату" после клика по календарю)
+						gcvPrevValue = inputText.value || "";
+					})
+					.datetimepicker(options)
+					.on("show", (ev) => {
+						const inst = $(ev.currentTarget).data("datetimepicker");
+						if (inst?.picker) {
+							inst.picker
+								.removeClass("datetimepicker-dropdown-bottom-right datetimepicker-dropdown-top-right")
+								.addClass("datetimepicker-dropdown-bottom-right");
 
-				// перенос виджета внутрь группы (как у вас было)
+							const selectedDate = getSelectedDateFromPicker($input) || startDate;
+							renderSlots(inst.picker[0], selectedDate);
+						}
+					});
+
 				const $group = $input.closest(".bx-soa-customer-field");
 				const pickerInstance = $input.data("datetimepicker");
 				if ($group.length && pickerInstance?.picker) {
 					$group.append(pickerInstance.picker.detach());
 
-					// фикс бага "Сегодня": после клика по Today нормализуем значение без alert,
-					// а при ошибке — hide + reinit, чтобы не серело
+					// today click => refresh slots
 					if (!pickerInstance.picker[0].dataset.gcvTodayBound) {
 						pickerInstance.picker[0].dataset.gcvTodayBound = "Y";
-
 						pickerInstance.picker.on("click", ".today, .today-btn", function () {
 							setTimeout(() => {
-								// validate может очистить поле и дернуть reinit, если "сейчас" не в окне/шаге
-								validateAndFixValue();
+								const selectedDate = getSelectedDateFromPicker($input) || startDate;
+								renderSlots(pickerInstance.picker[0], selectedDate);
 							}, 0);
 						});
 					}
 				}
 
-				// валидация/нормализация (без alert)
-				$input.on("changeDate", validateAndFixValue);
-				$input.on("change", validateAndFixValue);
+				// При выборе ДАТЫ плагин сам пишет dd.mm.yyyy в инпут — нам это НЕ нужно.
+				// Мы тут же восстанавливаем прежнее значение и просто обновляем слоты.
+				$input.on("changeDate", () => {
+					const inst = $input.data("datetimepicker");
+					if (!inst?.picker) return;
+
+					const selectedDate = getSelectedDateFromPicker($input);
+					if (!selectedDate) return;
+
+					// НЕ оставляем "голую дату" в поле
+					inputText.value = gcvPrevValue;
+
+					renderSlots(inst.picker[0], selectedDate);
+
+					// Если в поле был datetime с другой датой — очищаем (чтобы пользователь не отправил "старую дату")
+					const prevDt = (function () {
+						const v = String(gcvPrevValue || "").trim();
+						if (!v) return null;
+						const parts = v.split(" ");
+						if (!parts[0]) return null;
+						return parseDateOnly(parts[0]);
+					})();
+					if (prevDt && !sameDay(prevDt, selectedDate)) {
+						inputText.value = "";
+						gcvPrevValue = "";
+					}
+				});
 
 				bindCalendarOpen(addon, $input);
 				bindCalendarOpen(inputText, $input);
@@ -8680,20 +8790,20 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				if (!propContainer && blockNode === this.deliveryBlockNode) {
 					propContainer = props[i];
 				}
-				
+
 				if (propContainer) {
 					arProperty = this.validation.properties[id];
-					
+
 					if (arProperty) {
 						var searchContainer = propContainer;
-						if (blockNode === this.deliveryBlockNode && 
+						if (blockNode === this.deliveryBlockNode &&
 						    (arProperty.CODE === "DATE" || (arProperty.NAME && arProperty.NAME.indexOf("Дата") !== -1))) {
 							var inputsInPropContainer = propContainer.querySelectorAll("input[type=text]");
 							if (inputsInPropContainer.length === 0) {
 								searchContainer = props[i];
 							}
 						}
-						
+
 						data = this.getValidationData(arProperty, searchContainer);
 						dataPhone = this.getValidationDataPhone(arProperty, propContainer);
 						data = $.extend({}, data, dataPhone);
@@ -8765,7 +8875,7 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 				inputs;
 
 			var isDateField = false;
-			if (arProperty.TYPE === "DATE" || 
+			if (arProperty.TYPE === "DATE" ||
 			    (arProperty.CODE && arProperty.CODE === "DATE") ||
 			    (arProperty.NAME && (arProperty.NAME.indexOf("Дата") !== -1 || arProperty.NAME.indexOf("дата") !== -1))) {
 				isDateField = true;
@@ -8791,7 +8901,7 @@ BX.namespace("BX.Sale.OrderAjaxComponent");
 						}, this);
 						break;
 					}
-					
+
 					data.action = "change";
 					data.func = BX.delegate(function (input, fieldName) {
 						return this.validateString(input, arProperty, fieldName);
