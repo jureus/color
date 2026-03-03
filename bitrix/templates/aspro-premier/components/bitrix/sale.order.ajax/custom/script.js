@@ -440,3 +440,275 @@ BX.saleOrderAjax = {
 		});
 	},
 };
+
+(function () {
+	"use strict";
+
+	function gcvIsValidEmail(email) {
+		return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+	}
+
+	function gcvBaseDomain(host) {
+		host = String(host || "")
+			.toLowerCase()
+			.replace(/:\d+$/, "")
+			.trim();
+
+		var parts = host.split(".").filter(Boolean);
+
+		// c93glavcvettorg.axitest.ru -> axitest.ru
+		if (parts.length >= 2) {
+			return parts.slice(-2).join(".");
+		}
+
+		// на крайний случай
+		return host || "example.com";
+	}
+
+	function gcvBuildFakeEmail(phone) {
+		var digits = String(phone || "").replace(/\D+/g, "");
+		var local;
+
+		// ВАЖНО: local-part должен содержать буквы — некоторые платёжки режут "чисто цифры"
+		if (digits.length >= 6) {
+			local = "noemail-" + digits;
+		} else {
+			local =
+				"noemail-order-" +
+				Date.now().toString() +
+				"-" +
+				Math.floor(Math.random() * 1000000).toString();
+		}
+
+		// Домен берём “реальный” (база домена сайта), чтобы платёжка не ругалась
+		var domain = gcvBaseDomain(window.location.hostname);
+
+		// Ограничим local-part до 64 символов (RFC)
+		if (local.length > 64) {
+			local = local.slice(0, 64);
+		}
+
+		return local + "@" + domain;
+	}
+
+	function gcvEnsureCheckoutEmail() {
+		// Ваши поля: email = ORDER_PROP_2, телефон = ORDER_PROP_3
+		var emailInput = document.querySelector('input[name="ORDER_PROP_2"]');
+		if (!emailInput) return;
+
+		var phoneInput = document.querySelector('input[name="ORDER_PROP_3"]');
+		var email = (emailInput.value || "").trim();
+
+		if (!email || !gcvIsValidEmail(email)) {
+			var phoneVal = phoneInput ? phoneInput.value : "";
+			var fakeEmail = gcvBuildFakeEmail(phoneVal);
+
+			// 1) В свойство заказа (именно его часто берут платёжные обработчики)
+			emailInput.value = fakeEmail;
+
+			// 2) В поля авторегистрации, если они есть в DOM
+			var authEmail = document.querySelector('#bx-soa-auth input[name="NEW_EMAIL"]');
+			if (authEmail && !(authEmail.value || "").trim()) {
+				authEmail.value = fakeEmail;
+			}
+
+			var authLogin = document.querySelector('#bx-soa-auth input[name="NEW_LOGIN"]');
+			if (authLogin && !(authLogin.value || "").trim()) {
+				authLogin.value = fakeEmail;
+			}
+		}
+	}
+
+	function gcvHookOrderAjax() {
+		if (!(window.BX && BX.Sale && BX.Sale.OrderAjaxComponent)) return false;
+
+		var c = BX.Sale.OrderAjaxComponent;
+
+		if (!c.__gcvEmailHooked && typeof c.sendRequest === "function") {
+			c.__gcvEmailHooked = true;
+			c.__gcvOldSendRequest = c.sendRequest;
+
+			c.sendRequest = function (action, params) {
+				if (action === "saveOrderAjax") {
+					gcvEnsureCheckoutEmail();
+				}
+				return c.__gcvOldSendRequest.apply(this, arguments);
+			};
+		}
+
+		return true;
+	}
+
+	var tries = 0;
+	var timer = setInterval(function () {
+		tries++;
+		if (gcvHookOrderAjax() || tries >= 50) {
+			clearInterval(timer);
+		}
+	}, 100);
+})();
+
+(function () {
+	"use strict";
+
+	function gcvGetConsentCheckboxes() {
+		var a = document.getElementById("licenses_order");
+		var b = document.getElementById("offer_order");
+		var res = [];
+		if (a && a.type === "checkbox") res.push(a);
+		if (b && b.type === "checkbox") res.push(b);
+		return res;
+	}
+
+	function gcvUncheckConsents() {
+		var cbs = gcvGetConsentCheckboxes();
+		if (!cbs.length) return;
+
+		cbs.forEach(function (cb) {
+			// Снимаем только если реально отмечено
+			if (cb.checked) {
+				cb.checked = false;
+				// чтобы Aspro/валидатор увидели изменение
+				cb.dispatchEvent(new Event("change", { bubbles: true }));
+			}
+		});
+	}
+
+	function gcvShowConsentErrors() {
+		// Показываем тексты ошибок, которые уже есть в DOM
+		var licErr = document.querySelector('label[data-for="licenses_order"]');
+		var offErr = document.querySelector('label[data-for="offer_order"]');
+
+		if (licErr) {
+			licErr.classList.remove("hidden");
+			licErr.classList.add("error");
+		}
+		if (offErr) {
+			offErr.classList.remove("hidden");
+			offErr.classList.add("error");
+		}
+	}
+
+	function gcvHideConsentErrorsIfOk() {
+		var lic = document.getElementById("licenses_order");
+		var off = document.getElementById("offer_order");
+		var licErr = document.querySelector('label[data-for="licenses_order"]');
+		var offErr = document.querySelector('label[data-for="offer_order"]');
+
+		if (lic && lic.checked && licErr) {
+			licErr.classList.add("hidden");
+		}
+		if (off && off.checked && offErr) {
+			offErr.classList.add("hidden");
+		}
+	}
+
+	function gcvBindConsentGuards() {
+		var form =
+			document.querySelector('form[name="ORDER_FORM"]') ||
+			document.querySelector("form.bx-soa-order-form") ||
+			document.querySelector("form");
+
+		if (!form || form.__gcvConsentsBound) return;
+		form.__gcvConsentsBound = true;
+
+		// Убираем ошибки при ручной отметке
+		["licenses_order", "offer_order"].forEach(function (id) {
+			var el = document.getElementById(id);
+			if (el && !el.__gcvConsentChangeBound) {
+				el.__gcvConsentChangeBound = true;
+				el.addEventListener("change", function () {
+					gcvHideConsentErrorsIfOk();
+				});
+			}
+		});
+
+		// Страховка: Aspro иногда отправляет ajax минуя submit,
+		// поэтому перехватываем клики по кнопкам оформления.
+		document.addEventListener(
+			"click",
+			function (e) {
+				var btn = e.target && e.target.closest
+					? e.target.closest('button, input[type="submit"], a')
+					: null;
+				if (!btn) return;
+
+				// Кнопка оформления/продолжения (ловим по тексту и типовым классам Aspro)
+				var text = (btn.textContent || "").toLowerCase();
+				var isOrderButton =
+					btn.matches('button[type="submit"], input[type="submit"]') ||
+					btn.classList.contains("btn") ||
+					btn.classList.contains("btn-default") ||
+					btn.classList.contains("btn-lg");
+
+				if (!isOrderButton) return;
+
+				// Срабатываем только на релевантных кнопках
+				if (
+					text.indexOf("оформ") === -1 &&
+					text.indexOf("продол") === -1 &&
+					text.indexOf("заказ") === -1
+				) {
+					return;
+				}
+
+				var lic = document.getElementById("licenses_order");
+				var off = document.getElementById("offer_order");
+
+				if ((lic && !lic.checked) || (off && !off.checked)) {
+					e.preventDefault();
+					e.stopPropagation();
+					gcvShowConsentErrors();
+					alert("Для оформления заказа необходимо подтвердить согласие с политикой конфиденциальности и публичной офертой.");
+					return false;
+				}
+			},
+			true
+		);
+
+		// Обычный submit (на случай если форма отправляется классически)
+		form.addEventListener(
+			"submit",
+			function (e) {
+				var lic = document.getElementById("licenses_order");
+				var off = document.getElementById("offer_order");
+
+				if ((lic && !lic.checked) || (off && !off.checked)) {
+					e.preventDefault();
+					e.stopPropagation();
+					gcvShowConsentErrors();
+					return false;
+				}
+			},
+			true
+		);
+	}
+
+	function gcvInitConsents() {
+		gcvUncheckConsents();
+		gcvBindConsentGuards();
+	}
+
+	// Инициализация при загрузке
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", gcvInitConsents);
+	} else {
+		gcvInitConsents();
+	}
+
+	// Переинициализация при ajax-перерисовках Bitrix/Aspro
+	if (window.BX && typeof BX.addCustomEvent === "function") {
+		BX.addCustomEvent("onAjaxSuccess", function () {
+			setTimeout(gcvInitConsents, 0);
+		});
+	}
+
+	// Доп. страховка: если блок условий подгружается/меняется мутациями
+	var root = document.querySelector(".bx-soa-cart-conditions") || document.querySelector(".bx-soa") || document.body;
+	if (root && window.MutationObserver) {
+		var mo = new MutationObserver(function () {
+			gcvInitConsents();
+		});
+		mo.observe(root, { childList: true, subtree: true });
+	}
+})();
